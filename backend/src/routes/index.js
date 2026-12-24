@@ -1,8 +1,22 @@
 import { Router } from "express";
 import healthRoutes from "./health.routes.js";
+import authRoutes from "./auth.routes.js";
+import courseRoutes from "./course.routes.js";
+import lessonRoutes from "./lesson.routes.js";
+import quizRoutes from "./quiz.routes.js";
+import progressRoutes from "./progress.routes.js";
+import statsRoutes from "./stats.routes.js";
+import adminRoutes from "./admin.routes.js";
 
 const router = Router();
 
 router.use(healthRoutes);
+router.use(authRoutes);
+router.use(courseRoutes);
+router.use(lessonRoutes);
+router.use(quizRoutes);
+router.use(progressRoutes);
+router.use(statsRoutes);
+router.use(adminRoutes);
 
 export default router;

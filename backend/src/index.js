@@ -2,6 +2,10 @@ import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { pingDatabase } from "./config/db.js";
 
+if (!env.jwtSecret) {
+  console.warn("JWT_SECRET manquant : les routes d'authentification échoueront.");
+}
+
 const app = createApp();
 
 const server = app.listen(env.port, () => {

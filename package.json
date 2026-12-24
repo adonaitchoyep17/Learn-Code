@@ -13,6 +13,9 @@
     "dev:frontend": "npm run dev -w frontend",
     "build": "npm run build -w frontend",
     "lint": "npm run lint -w backend",
+    "test": "npm run test -w backend",
+    "migrate": "npm run migrate -w backend",
+    "seed": "npm run seed -w backend",
     "start": "npm run start -w backend"
   },
   "engines": {

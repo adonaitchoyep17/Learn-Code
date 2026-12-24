@@ -29,6 +29,21 @@ jobs:
   backend:
     name: Backend
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: learncode
+          MYSQL_USER: learncode
+          MYSQL_PASSWORD: change-me
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,9 +60,26 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Prepare env
+        run: cp backend/.env.example backend/.env
+
+      - name: Create test database
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          DB_HOST: 127.0.0.1
+        run: npm run prepare-test-db -w backend
+
+      - name: Migrate, seed and test
+        env:
+          DB_HOST: 127.0.0.1
+          DB_NAME_TEST: learncode_test
+        run: |
+          npm run migrate -w backend
+          npm run seed -w backend
+          npm test
+
       - name: Start API and check /api/health
         run: |
-          cp backend/.env.example backend/.env
           npm run start &
           pid=$!
           for i in $(seq 1 20); do

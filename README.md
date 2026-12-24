@@ -34,7 +34,8 @@ Learn-Code/
 
 - Node.js 20 ou plus
 - npm 10 ou plus
-- MySQL (optionnel pour démarrer : l'API répond même si la base est injoignable)
+- MySQL 8 (requis pour l'auth, le catalogue, la progression et les quiz ; `GET /api/health` répond même si la base est injoignable)
+- Docker (optionnel, pour lancer MySQL via `backend/docker-compose.yml`)
 
 ## Installation
 
@@ -84,6 +85,17 @@ npm run dev:backend
 
 L'API écoute sur [http://localhost:3000](http://localhost:3000).
 
+Avant le premier lancement utile du catalogue, démarre MySQL puis applique les migrations et le seed. Le détail est dans [`backend/API.md`](backend/API.md).
+
+```bash
+# MySQL via Docker
+docker compose -f backend/docker-compose.yml up -d
+
+# Schéma + données d'exemple
+npm run migrate
+npm run seed
+```
+
 Vérification :
 
 ```bash
@@ -120,10 +132,13 @@ Voir `backend/.env.example` :
 
 - `PORT` : port HTTP de l'API (défaut `3000`)
 - `NODE_ENV` : `development` ou `production`
-- `CORS_ORIGIN` : origine autorisée du frontend
+- `FRONTEND_URL` : origine CORS autorisée du frontend (`CORS_ORIGIN` reste accepté)
+- `JWT_SECRET` : secret de signature des jetons
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` : connexion MySQL
 
-Le module MySQL lit ces variables et n'empêche pas le serveur de démarrer si la base est indisponible.
+Le module MySQL lit ces variables et n'empêche pas le serveur de démarrer si la base est indisponible. Les routes métier, elles, ont besoin de MySQL.
+
+La documentation complète de l'API est dans [`backend/API.md`](backend/API.md).
 
 ## Workflow Git
 
@@ -140,4 +155,4 @@ Déroulement :
 5. Après revue et CI verte, fusionner dans `dev`
 6. Une mise en production se fait par pull request de `dev` vers `main`
 
-La CI GitHub Actions s'exécute sur les push et les pull requests ciblant `dev` et `main` : installation + build du frontend, installation + lint et contrôle de démarrage du backend.
+La CI GitHub Actions s'exécute sur les push et les pull requests ciblant `dev` et `main` : installation + build du frontend, installation + lint, migrations, seed, tests et contrôle de démarrage du backend.
