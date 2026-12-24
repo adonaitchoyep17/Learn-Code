@@ -18,6 +18,10 @@
   --header-bg: rgba(251, 248, 239, 0.92);
   --code-bg: #f3eadc;
   --logo-ring: #d9cbb6;
+  --footer-bg: #0c1d31;
+  --footer-text: #f6f4e8;
+  --footer-muted: #c5d0dc;
+  --footer-border: #2a4664;
 }
 
 [data-theme="night"] {
@@ -39,6 +43,10 @@
   --header-bg: rgba(12, 29, 49, 0.92);
   --code-bg: #123152;
   --logo-ring: #f6f4e8;
+  --footer-bg: #1a416c;
+  --footer-text: #f6f4e8;
+  --footer-muted: #e4edf5;
+  --footer-border: #3d6d9c;
 }
 
 *,
@@ -239,15 +247,92 @@ button,
 }
 
 .site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: 1.5rem 0;
-  color: var(--muted);
+  margin-top: auto;
+  border-top: 3px solid var(--accent);
+  background: var(--footer-bg);
+  color: var(--footer-muted);
+  padding: 2.4rem 0 0;
 }
 
-.footer-inner {
+.footer-grid {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1.25rem;
+}
+
+.footer-brand {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  grid-column: 1 / -1;
+  max-width: 24rem;
+}
+
+.footer-brand p,
+.footer-bottom p {
+  margin: 0;
+}
+
+.footer-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: fit-content;
+  color: var(--footer-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.footer-mark {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.7rem;
+  object-fit: cover;
+  background: #0c1d31;
+  box-shadow: 0 0 0 1px rgba(246, 244, 232, 0.28);
+}
+
+.footer-col h2 {
+  margin: 0 0 0.75rem;
+  color: var(--footer-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.footer-col a,
+.footer-brand-link:hover {
+  color: var(--footer-muted);
+  text-decoration: none;
+}
+
+.footer-col a:hover,
+.footer-brand-link:hover span {
+  color: var(--accent);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--accent);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  margin-top: 2rem;
+  padding: 1rem 0 1.2rem;
+  border-top: 1px solid var(--footer-border);
+  font-size: 0.92rem;
 }
 
 .hero,
@@ -660,9 +745,16 @@ button,
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .footer-inner {
-    grid-template-columns: 1fr auto;
-    align-items: center;
+}
+
+@media (min-width: 64rem) {
+  .footer-grid {
+    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .footer-brand {
+    grid-column: auto;
   }
 }
 
