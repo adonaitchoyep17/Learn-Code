@@ -1,39 +1,46 @@
 import { apiRequest } from "./client.js";
 
-export function listCourses({ page = 1, limit = 6, level } = {}) {
+export function listCourses({
+  page = 1,
+  limit = 12,
+  level,
+  track = "programmation",
+  search,
+  grade,
+  subject,
+} = {}) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (track) params.set("track", track);
   if (level) params.set("level", level);
-  return apiRequest(`/courses?${params.toString()}`, { auth: true });
+  if (search) params.set("search", search);
+  if (grade) params.set("grade", grade);
+  if (subject) params.set("subject", subject);
+  return apiRequest(`/courses?${params.toString()}`);
 }
 
 export function getCourse(slug) {
-  return apiRequest(`/courses/${encodeURIComponent(slug)}`, { auth: true });
+  return apiRequest(`/courses/${encodeURIComponent(slug)}`);
 }
 
-export function getLesson(courseSlug, lessonSlug) {
-  return apiRequest(
-    `/courses/${encodeURIComponent(courseSlug)}/lessons/${encodeURIComponent(lessonSlug)}`,
-    { auth: true },
-  );
+export function getLesson(lessonId) {
+  return apiRequest(`/lessons/${encodeURIComponent(lessonId)}`);
 }
 
-export function getQuiz(courseSlug, quizSlug) {
-  return apiRequest(
-    `/courses/${encodeURIComponent(courseSlug)}/quizzes/${encodeURIComponent(quizSlug)}`,
-    { auth: true },
-  );
+export function completeLesson(lessonId) {
+  return apiRequest(`/lessons/${encodeURIComponent(lessonId)}/complete`, {
+    method: "POST",
+    auth: true,
+  });
 }
 
-export function completeLesson(courseSlug, lessonSlug) {
-  return apiRequest(
-    `/courses/${encodeURIComponent(courseSlug)}/lessons/${encodeURIComponent(lessonSlug)}/complete`,
-    { method: "POST", auth: true },
-  );
+export function getLessonQuiz(lessonId) {
+  return apiRequest(`/lessons/${encodeURIComponent(lessonId)}/quiz`);
 }
 
-export function submitQuiz(courseSlug, quizSlug, answers) {
-  return apiRequest(
-    `/courses/${encodeURIComponent(courseSlug)}/quizzes/${encodeURIComponent(quizSlug)}/submit`,
-    { method: "POST", auth: true, body: { answers } },
-  );
+export function submitQuiz(quizId, answers) {
+  return apiRequest(`/quizzes/${encodeURIComponent(quizId)}/submit`, {
+    method: "POST",
+    auth: true,
+    body: { answers },
+  });
 }

@@ -9,6 +9,15 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    function onUnauthorized() {
+      setUser(null);
+    }
+    if (typeof window === "undefined") return undefined;
+    window.addEventListener("lc-unauthorized", onUnauthorized);
+    return () => window.removeEventListener("lc-unauthorized", onUnauthorized);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     async function load() {
       if (!getToken()) {

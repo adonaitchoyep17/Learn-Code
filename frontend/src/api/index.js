@@ -5,8 +5,8 @@ export {
   listCourses,
   getCourse,
   getLesson,
-  getQuiz,
   completeLesson,
+  getLessonQuiz,
   submitQuiz,
 } from "./courses.js";
 export {
@@ -17,5 +17,7 @@ export {
   getAcademyQuiz,
   completeAcademyLesson,
   submitAcademyQuiz,
+  ACADEMY_LEVELS,
 } from "./academy.js";
 export { getProgress } from "./progress.js";
+export { getSiteStats } from "./stats.js";

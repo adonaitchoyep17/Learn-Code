@@ -5,6 +5,7 @@ import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
+import { courseHomeHref, resumeLessonHref } from "../utils/coursePaths.js";
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -29,14 +30,25 @@ export default function DashboardPage() {
       {data?.courses?.length ? (
         <div className="grid">
           {data.courses.map((course) => (
-            <article key={course.key} className="panel">
+            <article key={course.courseId ?? course.slug} className="panel">
               <h2>
-                <Link to={course.href}>{course.title}</Link>
+                <Link to={courseHomeHref(course.slug)}>{course.title}</Link>
               </h2>
               <p className="muted">
                 {course.completedLessons} / {course.totalLessons} leçons
+                {course.lastQuizScore != null ? ` · dernier quiz ${course.lastQuizScore} %` : null}
               </p>
               <ProgressBar value={course.percent} label={`Progression ${course.title}`} />
+              {course.lastLessonId ? (
+                <p className="section">
+                  <Link
+                    className="btn btn-primary"
+                    to={resumeLessonHref(course.slug, course.lastLessonId)}
+                  >
+                    Reprendre
+                  </Link>
+                </p>
+              ) : null}
             </article>
           ))}
         </div>

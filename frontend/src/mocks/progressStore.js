@@ -5,6 +5,8 @@ const DEMO_USER = {
   name: "Amina Ngo",
   email: "eleve@learncode.cm",
   password: "LearnCode1!",
+  role: "student",
+  createdAt: "2024-09-01T00:00:00.000Z",
 };
 
 const memory = new Map();
@@ -48,7 +50,14 @@ export function saveUsers(users) {
 }
 
 export function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role || "student",
+    grade: user.grade ?? undefined,
+    createdAt: user.createdAt || new Date(0).toISOString(),
+  };
 }
 
 export function findUserByEmail(email) {
@@ -75,13 +84,20 @@ export function saveProgressFor(userId, progress) {
   writeJson(MOCK_PROGRESS_KEY, all);
 }
 
-export function markLessonDone(userId, courseKey, lessonSlug) {
+export function markLessonDone(userId, courseKey, lessonId) {
   const progress = getProgressFor(userId);
   const set = new Set(progress.lessons[courseKey] || []);
-  set.add(lessonSlug);
+  set.add(lessonId);
   progress.lessons[courseKey] = [...set];
   saveProgressFor(userId, progress);
   return progress;
+}
+
+export function saveProgressMeta(userId, courseKey, patch) {
+  const progress = getProgressFor(userId);
+  progress.meta = progress.meta || {};
+  progress.meta[courseKey] = { ...(progress.meta[courseKey] || {}), ...patch };
+  saveProgressFor(userId, progress);
 }
 
 export function saveQuizResult(userId, courseKey, quizSlug, result) {
@@ -92,9 +108,9 @@ export function saveQuizResult(userId, courseKey, quizSlug, result) {
   return progress;
 }
 
-export function lessonStatus(userId, courseKey, lessonSlug) {
+export function lessonStatus(userId, courseKey, lessonId) {
   const progress = getProgressFor(userId);
-  return (progress.lessons[courseKey] || []).includes(lessonSlug);
+  return (progress.lessons[courseKey] || []).includes(lessonId);
 }
 
 export function completedCount(userId, courseKey) {

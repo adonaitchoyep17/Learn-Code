@@ -96,7 +96,7 @@ export default function HomePage() {
                 <span>cours de code</span>
               </li>
               <li>
-                <strong>{stats.data.levels}</strong>
+                <strong>{stats.data.grades}</strong>
                 <span>niveaux scolaires</span>
               </li>
               <li>

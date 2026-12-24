@@ -28,13 +28,35 @@ export function setToken(token) {
   }
 }
 
+function signalUnauthorized() {
+  setToken(null);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("lc-unauthorized"));
+  }
+}
+
+function defaultMessage(status) {
+  if (status === 429) {
+    return "Trop de tentatives. Attends un moment puis réessaie.";
+  }
+  return "Une erreur est survenue. Réessaie dans un instant.";
+}
+
 function normalizeError(payload, status) {
   const message =
     payload?.error?.message ||
     (typeof payload?.error === "string" ? payload.error : null) ||
-    "Une erreur est survenue. Réessaie dans un instant.";
-  const code = payload?.error?.code || `HTTP_${status}`;
+    defaultMessage(status);
+  const code =
+    payload?.error?.code || (status === 429 ? "RATE_LIMIT" : `HTTP_${status}`);
   return new ApiError(message, code, status);
+}
+
+function authHeaders() {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
 }
 
 export async function apiRequest(path, { method = "GET", body, auth = false } = {}) {
@@ -51,11 +73,10 @@ export async function apiRequest(path, { method = "GET", body, auth = false } = 
     }
   }
 
-  const headers = { Accept: "application/json" };
+  const headers = { Accept: "application/json", ...authHeaders() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  if (auth) {
-    const token = getToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
+  if (auth && !headers.Authorization) {
+    throw new ApiError("Connecte-toi pour continuer.", "UNAUTHORIZED", 401);
   }
 
   let response;
@@ -84,7 +105,9 @@ export async function apiRequest(path, { method = "GET", body, auth = false } = 
   }
 
   if (!response.ok) {
-    throw normalizeError(payload, response.status);
+    const err = normalizeError(payload, response.status);
+    if (response.status === 401) signalUnauthorized();
+    throw err;
   }
 
   return payload;

@@ -5,13 +5,20 @@ import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
-
-const LEVELS = ["", "Débutant", "Intermédiaire"];
+import { CATALOG_LEVELS } from "../utils/levels.js";
 
 export default function CatalogPage() {
   const [page, setPage] = useState(1);
   const [level, setLevel] = useState("");
-  const query = useMemo(() => ({ page, limit: 12, level: level || undefined }), [page, level]);
+  const query = useMemo(
+    () => ({
+      page,
+      limit: 12,
+      track: "programmation",
+      level: level || undefined,
+    }),
+    [page, level],
+  );
   const cacheKey = query.page === 1 && !query.level ? "catalog" : undefined;
   const { data, error, loading } = useAsync(
     () => listCourses(query),
@@ -50,18 +57,18 @@ export default function CatalogPage() {
       </p>
 
       <div className="filters" role="group" aria-label="Filtrer par niveau">
-        {LEVELS.map((item) => (
+        {CATALOG_LEVELS.map((item) => (
           <button
-            key={item || "tous"}
+            key={item.value || "tous"}
             type="button"
             className="chip"
-            aria-pressed={level === item}
+            aria-pressed={level === item.value}
             onClick={() => {
-              setLevel(item);
+              setLevel(item.value);
               setPage(1);
             }}
           >
-            {item || "Tous les niveaux"}
+            {item.label}
           </button>
         ))}
       </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { GRADE_OPTIONS } from "../utils/grades.js";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -9,6 +10,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [grade, setGrade] = useState("");
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
 
@@ -17,7 +19,7 @@ export default function RegisterPage() {
     setError(null);
     setPending(true);
     try {
-      await register({ name, email, password });
+      await register({ name, email, password, grade: grade || undefined });
       navigate("/tableau-de-bord");
     } catch (err) {
       setError(err.message);
@@ -71,6 +73,21 @@ export default function RegisterPage() {
               required
               minLength={8}
             />
+          </label>
+          <label>
+            Classe (optionnel)
+            <select
+              name="grade"
+              value={grade}
+              onChange={(event) => setGrade(event.target.value)}
+            >
+              <option value="">Aucune</option>
+              {GRADE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </label>
           {error ? (
             <p className="alert alert-error" role="alert">

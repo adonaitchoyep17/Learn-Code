@@ -478,6 +478,124 @@ button,
   border: 1px solid var(--border);
 }
 
+/* Logos sur fond noir : découpe du noir + décor interactif */
+.cover-stage {
+  --cover-x: 50%;
+  --cover-y: 42%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background:
+    radial-gradient(circle at var(--cover-x) var(--cover-y), rgba(251, 165, 42, 0.38), transparent 42%),
+    linear-gradient(145deg, #0c1d31 0%, #1a416c 48%, #2a6aa8 100%);
+  border-radius: inherit;
+}
+
+.card > .cover-stage {
+  border-radius: 0;
+}
+
+.course-cover.cover-stage {
+  max-width: 42rem;
+  margin: 0.85rem 0 0.2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+}
+
+.cover-stage-glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    420px circle at var(--cover-x) var(--cover-y),
+    rgba(246, 244, 232, 0.22),
+    transparent 55%
+  );
+  transition: background 120ms linear;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cover-stage-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 1;
+  animation: cover-drift 12s ease-in-out infinite alternate;
+}
+
+.cover-stage-orb-a {
+  width: 42%;
+  height: 58%;
+  left: -8%;
+  top: 12%;
+  background: rgba(42, 106, 168, 0.55);
+}
+
+.cover-stage-orb-b {
+  width: 38%;
+  height: 48%;
+  right: -6%;
+  bottom: 4%;
+  background: rgba(217, 135, 20, 0.42);
+  animation-delay: -4s;
+  animation-duration: 15s;
+}
+
+.cover-stage-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(246, 244, 232, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(246, 244, 232, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(circle at var(--cover-x) var(--cover-y), #000 18%, transparent 70%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.7;
+}
+
+.cover-stage-logo {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: screen;
+  background: transparent !important;
+  aspect-ratio: auto;
+  transform: translate3d(
+    calc((var(--cover-x) - 50%) * 0.08),
+    calc((var(--cover-y) - 50%) * 0.08),
+    0
+  );
+  transition: transform 160ms ease-out;
+}
+
+@keyframes cover-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, -5%, 0) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-stage-orb {
+    animation: none;
+  }
+
+  .cover-stage-logo {
+    transform: none;
+    transition: none;
+  }
+}
+
 .card-body {
   padding: 1rem;
   display: grid;
@@ -953,6 +1071,12 @@ button,
 
 .card img {
   transition: transform 220ms ease;
+}
+
+.quiz-inline {
+  display: inline-block;
+  margin: 0.35rem 0 0.75rem;
+  font-size: 0.95rem;
 }
 
 @media (min-width: 48rem) {

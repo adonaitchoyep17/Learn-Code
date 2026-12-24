@@ -23,17 +23,17 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="cours" element={<CatalogPage />} />
         <Route path="cours/:slug" element={<CoursePage />} />
-        <Route path="cours/:slug/lecons/:lessonSlug" element={<LessonPage />} />
-        <Route path="cours/:slug/quiz/:quizSlug" element={<QuizPage />} />
+        <Route path="cours/:slug/lecons/:lessonId" element={<LessonPage />} />
+        <Route path="cours/:slug/lecons/:lessonId/quiz" element={<QuizPage />} />
         <Route path="academie" element={<AcademyPage />} />
         <Route path="academie/:levelSlug" element={<AcademyLevelPage />} />
         <Route path="academie/:levelSlug/:subjectSlug" element={<AcademySubjectPage />} />
         <Route
-          path="academie/:levelSlug/:subjectSlug/lecons/:lessonSlug"
+          path="academie/:levelSlug/:subjectSlug/lecons/:lessonId"
           element={<AcademyLessonPage />}
         />
         <Route
-          path="academie/:levelSlug/:subjectSlug/quiz/:quizSlug"
+          path="academie/:levelSlug/:subjectSlug/lecons/:lessonId/quiz"
           element={<AcademyQuizPage />}
         />
         <Route path="connexion" element={<LoginPage />} />

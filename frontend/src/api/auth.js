@@ -9,10 +9,10 @@ export async function login({ email, password }) {
   return data;
 }
 
-export async function register({ name, email, password }) {
+export async function register({ name, email, password, grade }) {
   const data = await apiRequest("/auth/register", {
     method: "POST",
-    body: { name, email, password },
+    body: { name, email, password, grade: grade || undefined },
   });
   if (data?.token) setToken(data.token);
   return data;

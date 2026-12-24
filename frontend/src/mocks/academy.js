@@ -77,6 +77,15 @@ export const ACADEMY_LEVELS = [
   },
 ];
 
+export const SUBJECT_SLUG_TO_API = {
+  mathematiques: "maths",
+  "physique-chimie": "physique-chimie",
+  svt: "svt",
+  informatique: "informatique",
+  francais: "francais",
+  anglais: "anglais",
+};
+
 const SUBJECTS = [
   {
     slug: "mathematiques",
@@ -257,6 +266,7 @@ function buildSubject(level, subject) {
     chapters.push({
       slug: chapterSlug,
       title: chapterTitle,
+      lessonIds: [lessonA.id, lessonB.id],
       lessonSlugs: [lessonA.slug, lessonB.slug],
     });
   });

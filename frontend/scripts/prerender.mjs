@@ -32,6 +32,9 @@ async function writeRoute(route, html) {
   await writeFile(file, html);
 }
 
+// Le pré-rendu s'appuie sur les mocks / le catalogue local si l'API n'est pas joignable.
+process.env.VITE_USE_MOCKS = process.env.VITE_USE_MOCKS || "true";
+
 const vite = await createServer({
   root,
   server: { middlewareMode: true },
@@ -43,50 +46,49 @@ try {
   const { render } = await vite.ssrLoadModule("/src/entry-server.jsx");
   const { renderHead } = await vite.ssrLoadModule("/src/seo/renderHead.js");
   const cache = await vite.ssrLoadModule("/src/ssr/cache.js");
-  const { listCourses, getCourse, getLesson, getQuiz } = await vite.ssrLoadModule("/src/api/courses.js");
+  const { listCourses, getCourse, getLesson, getLessonQuiz } = await vite.ssrLoadModule(
+    "/src/api/courses.js",
+  );
   const academyApi = await vite.ssrLoadModule("/src/api/academy.js");
   const { getSiteStats } = await vite.ssrLoadModule("/src/api/stats.js");
-  const { COURSES } = await vite.ssrLoadModule("/src/mocks/courses.js");
-  const { ACADEMY_LEVELS, getAcademySubjectData } = await vite.ssrLoadModule("/src/mocks/academy.js");
+  const { getCatalog } = await vite.ssrLoadModule("/src/mocks/catalog.js");
+  const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const routes = ["/", "/cours", "/academie", "/connexion", "/inscription"];
   const sitemap = ["/", "/cours", "/academie"];
 
-  for (const course of COURSES) {
+  const catalog = getCatalog();
+
+  for (const course of catalog.programming) {
     routes.push(`/cours/${course.slug}`);
     sitemap.push(`/cours/${course.slug}`);
     for (const lesson of course.lessons) {
-      routes.push(`/cours/${course.slug}/lecons/${lesson.slug}`);
-      sitemap.push(`/cours/${course.slug}/lecons/${lesson.slug}`);
-    }
-    for (const quiz of course.quizzes) {
-      routes.push(`/cours/${course.slug}/quiz/${quiz.slug}`);
-      sitemap.push(`/cours/${course.slug}/quiz/${quiz.slug}`);
+      routes.push(`/cours/${course.slug}/lecons/${lesson.id}`);
+      sitemap.push(`/cours/${course.slug}/lecons/${lesson.id}`);
+      if (lesson.hasQuiz) {
+        routes.push(`/cours/${course.slug}/lecons/${lesson.id}/quiz`);
+        sitemap.push(`/cours/${course.slug}/lecons/${lesson.id}/quiz`);
+      }
     }
   }
 
   for (const level of ACADEMY_LEVELS) {
     routes.push(`/academie/${level.slug}`);
     sitemap.push(`/academie/${level.slug}`);
-    for (const subjectSlug of [
-      "mathematiques",
-      "physique-chimie",
-      "svt",
-      "informatique",
-      "francais",
-      "anglais",
-    ]) {
-      const subject = getAcademySubjectData(level.slug, subjectSlug);
-      routes.push(`/academie/${level.slug}/${subjectSlug}`);
-      sitemap.push(`/academie/${level.slug}/${subjectSlug}`);
-      for (const lesson of subject.lessons) {
-        routes.push(`/academie/${level.slug}/${subjectSlug}/lecons/${lesson.slug}`);
-        sitemap.push(`/academie/${level.slug}/${subjectSlug}/lecons/${lesson.slug}`);
-      }
-      for (const quiz of subject.quizzes) {
-        routes.push(`/academie/${level.slug}/${subjectSlug}/quiz/${quiz.slug}`);
-        sitemap.push(`/academie/${level.slug}/${subjectSlug}/quiz/${quiz.slug}`);
+  }
+
+  for (const course of catalog.academy) {
+    const subjectSlug = course.subjectSlug;
+    const levelSlug = course.grade;
+    routes.push(`/academie/${levelSlug}/${subjectSlug}`);
+    sitemap.push(`/academie/${levelSlug}/${subjectSlug}`);
+    for (const lesson of course.lessons) {
+      routes.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`);
+      sitemap.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`);
+      if (lesson.hasQuiz) {
+        routes.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`);
+        sitemap.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`);
       }
     }
   }
@@ -113,14 +115,15 @@ try {
       cache.setPrerenderData(`course:${match[1]}`, await getCourse(match[1]));
       return;
     }
-    match = route.match(/^\/cours\/([^/]+)\/lecons\/([^/]+)$/);
+    match = route.match(/^\/cours\/([^/]+)\/lecons\/([^/]+)\/quiz$/);
     if (match) {
-      cache.setPrerenderData(`lesson:${match[1]}:${match[2]}`, await getLesson(match[1], match[2]));
+      cache.setPrerenderData(`lesson:${match[1]}:${match[2]}`, await getLesson(match[2]));
+      cache.setPrerenderData(`quiz:${match[1]}:${match[2]}`, await getLessonQuiz(match[2]));
       return;
     }
-    match = route.match(/^\/cours\/([^/]+)\/quiz\/([^/]+)$/);
+    match = route.match(/^\/cours\/([^/]+)\/lecons\/([^/]+)$/);
     if (match) {
-      cache.setPrerenderData(`quiz:${match[1]}:${match[2]}`, await getQuiz(match[1], match[2]));
+      cache.setPrerenderData(`lesson:${match[1]}:${match[2]}`, await getLesson(match[2]));
       return;
     }
     match = route.match(/^\/academie\/([^/]+)$/);
@@ -128,11 +131,11 @@ try {
       cache.setPrerenderData(`academy-level:${match[1]}`, await academyApi.getAcademyLevel(match[1]));
       return;
     }
-    match = route.match(/^\/academie\/([^/]+)\/([^/]+)$/);
+    match = route.match(/^\/academie\/([^/]+)\/([^/]+)\/lecons\/([^/]+)\/quiz$/);
     if (match) {
       cache.setPrerenderData(
-        `academy-subject:${match[1]}:${match[2]}`,
-        await academyApi.getAcademySubject(match[1], match[2]),
+        `academy-quiz:${match[1]}:${match[2]}:${match[3]}`,
+        await academyApi.getAcademyQuiz(match[1], match[2], match[3]),
       );
       return;
     }
@@ -144,11 +147,11 @@ try {
       );
       return;
     }
-    match = route.match(/^\/academie\/([^/]+)\/([^/]+)\/quiz\/([^/]+)$/);
+    match = route.match(/^\/academie\/([^/]+)\/([^/]+)$/);
     if (match) {
       cache.setPrerenderData(
-        `academy-quiz:${match[1]}:${match[2]}:${match[3]}`,
-        await academyApi.getAcademyQuiz(match[1], match[2], match[3]),
+        `academy-subject:${match[1]}:${match[2]}`,
+        await academyApi.getAcademySubject(match[1], match[2]),
       );
     }
   }

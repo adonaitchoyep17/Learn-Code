@@ -1,5 +1,5 @@
 import { apiRequest } from "./client.js";
 
 export function getProgress() {
-  return apiRequest("/progress", { auth: true });
+  return apiRequest("/me/progress", { auth: true });
 }

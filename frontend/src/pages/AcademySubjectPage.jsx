@@ -1,11 +1,20 @@
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { getAcademySubject } from "../api/academy.js";
 import Breadcrumbs, { breadcrumbJsonLd } from "../components/Breadcrumbs.jsx";
+import CoverMedia from "../components/CoverMedia.jsx";
 import LessonList from "../components/LessonList.jsx";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
+
+function chapterLessons(chapter, lessons) {
+  if (chapter.lessonIds?.length) {
+    const set = new Set(chapter.lessonIds);
+    return lessons.filter((lesson) => set.has(lesson.id));
+  }
+  return lessons.filter((lesson) => chapter.lessonSlugs?.includes(lesson.slug));
+}
 
 export default function AcademySubjectPage() {
   const { levelSlug, subjectSlug } = useParams();
@@ -56,39 +65,27 @@ export default function AcademySubjectPage() {
           <h1>
             {data.course.title} · {data.level.label}
           </h1>
-          <img
+          <CoverMedia
             className="course-cover"
-            src={data.course.image}
-            alt={data.course.imageAlt || `Illustration du parcours ${data.course.title}`}
-            width="960"
-            height="540"
+            src={data.course.imageUrl ?? data.course.image}
+            alt={`Illustration du parcours ${data.course.title}`}
+            eager
           />
           <p className="lede">{data.course.description}</p>
           {data.course.chapters.map((chapter) => (
             <section key={chapter.slug} className="section">
               <h2>{chapter.title}</h2>
               <LessonList
-                lessons={data.course.lessons.filter((lesson) =>
-                  chapter.lessonSlugs.includes(lesson.slug),
-                )}
+                lessons={chapterLessons(chapter, data.course.lessons)}
                 lessonHref={(lesson) =>
-                  `/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.slug}`
+                  `/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`
+                }
+                quizHref={(lesson) =>
+                  `/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`
                 }
               />
             </section>
           ))}
-          <section className="section">
-            <h2>Quiz</h2>
-            <ul className="plain-list">
-              {data.course.quizzes.map((quiz) => (
-                <li key={quiz.slug}>
-                  <Link to={`/academie/${levelSlug}/${subjectSlug}/quiz/${quiz.slug}`}>
-                    {quiz.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
         </>
       ) : null}
     </>

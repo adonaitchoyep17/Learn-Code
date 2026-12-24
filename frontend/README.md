@@ -18,7 +18,7 @@ Build de production :
 npm run build
 ```
 
-Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz, Académie, niveaux et matières. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux et matières. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
 
 `VITE_SITE_URL` définit l'URL publique (défaut : `https://learn-code.example`). Le serveur de développement Vite et le proxy `/api` ne changent pas.
 
@@ -26,139 +26,55 @@ En production, l'hébergeur doit servir `cours/index.html` pour `/cours` (et de 
 
 ## Illustrations des cours
 
-Les couvertures WebP sont dans `public/covers/` :
+Les couvertures WebP sont dans `public/covers/` (voir le tableau dans la version précédente du README).
 
-| Fichier | Cours |
-|---------|--------|
-| `html-css.webp` | HTML & CSS pour débuter (logos HTML5 et CSS3) |
-| `developpement-web.webp` | React : interfaces interactives |
-| `programmation.webp` | JavaScript moderne |
-| `python.webp` | Python : premiers pas |
-| `java.webp` | Java : premiers programmes |
-| `cpp.webp` | C++ : les bases |
-| `arduino.webp` | Arduino : premiers montages |
-| `sql.webp` | SQL et bases de données |
-| `securite-informatique.webp` | Informatique (Académie, tous les niveaux) |
+## Données : mocks ou API réelle (contrat v1)
 
-Git et GitHub garde une couverture générée : aucune illustration fournie ne montre le versionnement.
+Tous les accès réseau passent par `src/api/`.
 
-## Données : mock ou API réelle
+| Variable | Effet |
+|----------|--------|
+| `VITE_USE_MOCKS` absent ou ≠ `false` | Mocks dans `src/mocks/` (défaut) |
+| `VITE_USE_MOCKS=false` | `fetch` vers l'API réelle |
+| `VITE_USE_MOCK` (legacy) | Pris en compte si `VITE_USE_MOCKS` est absent ; mocks sauf si `false` |
+| `VITE_API_URL` | Base absolue (ex. `https://api.example.com/api`). Sinon `/api` (proxy Vite → `http://localhost:3000`) |
 
-Tous les accès réseau passent par `src/api/`. Le commutateur est la variable `VITE_USE_MOCK` :
+Copie `.env.example` vers `.env` pour changer le mode. Le prérendu force les mocks si aucune variable n'est définie.
 
-| Valeur | Effet |
-|--------|--------|
-| absente ou `true` (défaut) | Données fictives dans `src/mocks/`, aucun backend requis |
-| `false` | Appels `fetch` vers `/api` (proxy Vite → `http://localhost:3000`) |
+Compte de démonstration (mock) : `eleve@learncode.cm` / `LearnCode1!`
 
-Copie `.env.example` vers `.env` pour changer le mode.
+## Contrat API v1 (résumé)
 
-Compte de démonstration (mock) :
+Préfixe : `/api`. JSON. Auth : `Authorization: Bearer <jwt>` (envoyé dès qu'un token est présent, y compris sur les GET publics).
 
-- e-mail : `eleve@learncode.cm`
-- mot de passe : `LearnCode1!`
+Erreurs : `{ "error": { "message", "code" } }` — `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `INTERNAL` (500). Sur 401, le client efface le JWT et déconnecte.
 
-Le JWT mock est stocké dans `localStorage` (`lc-token`). La progression mock est aussi locale.
+| Méthode | Chemin | Description |
+|---------|--------|-------------|
+| `POST` | `/api/auth/register` | `{ name, email, password, grade? }` → `{ token, user }` |
+| `POST` | `/api/auth/login` | `{ email, password }` → `{ token, user }` |
+| `GET` | `/api/auth/me` | `{ user }` |
+| `GET` | `/api/courses` | Filtres : `page`, `limit`, `level` (`debutant` \| `intermediaire` \| `avance`), `search`, `track` (`programmation` \| `academie`), `grade`, `subject` → `{ data, pagination }` |
+| `GET` | `/api/courses/:slug` | `{ course, lessons }` |
+| `GET` | `/api/lessons/:id` | `{ lesson, prevLessonId, nextLessonId }` |
+| `POST` | `/api/lessons/:id/complete` | `{ completed, courseProgress }` |
+| `GET` | `/api/lessons/:id/quiz` | `{ quiz }` |
+| `POST` | `/api/quizzes/:id/submit` | `{ answers: [{ questionId, choiceId }] }` → `{ score, total, percent, results }` |
+| `GET` | `/api/me/progress` | Progression par cours (`lastLessonId` pour Reprendre) |
+| `GET` | `/api/stats` | `{ courses, grades, lessons, quizzes }` |
+| `GET` | `/api/health` | `{ status: "ok" }` |
 
-## Contrat API attendu
+`user` : `{ id, name, email, role, grade?, createdAt }`.  
+`course` : `{ id, slug, title, description, level, imageUrl, lessonCount, track, grade, subject, language, durationMinutes }`.
 
-Préfixe : `/api`. Corps JSON. Authentification : en-tête `Authorization: Bearer <jwt>`.
-
-Erreurs :
-
-```json
-{ "error": { "message": "Texte lisible", "code": "INVALID_CREDENTIALS" } }
-```
-
-### Auth
-
-| Méthode | Chemin | Corps | Réponse |
-|---------|--------|-------|---------|
-| `POST` | `/api/auth/register` | `{ name, email, password }` | `{ token, user }` |
-| `POST` | `/api/auth/login` | `{ email, password }` | `{ token, user }` |
-| `GET` | `/api/auth/me` | — | `{ user }` |
-
-`user` : `{ id, name, email }`.
-
-### Cours de programmation
-
-Liste paginée :
-
-`GET /api/courses?page=1&limit=6&level=Débutant`
-
-```json
-{
-  "data": [
-    {
-      "id": "c-html-css",
-      "slug": "html-css-debuter",
-      "title": "HTML & CSS pour débuter",
-      "description": "…",
-      "level": "Débutant",
-      "image": "/covers/developpement-web.webp",
-      "imageAlt": "Maquette d'un site sur un écran et un téléphone, avec des symboles de code",
-      "lessonCount": 5
-    }
-  ],
-  "pagination": { "page": 1, "limit": 6, "total": 6, "totalPages": 1 }
-}
-```
-
-| Méthode | Chemin | Auth | Réponse |
-|---------|--------|------|---------|
-| `GET` | `/api/courses/:slug` | optionnelle | cours + `lessons[]` (`done` si connecté) + `quizzes[]` |
-| `GET` | `/api/courses/:slug/lessons/:lessonSlug` | optionnelle | `{ course, lesson, previous, next }` (`lesson.content` en Markdown) |
-| `POST` | `/api/courses/:slug/lessons/:lessonSlug/complete` | oui | `{ ok, done }` |
-| `GET` | `/api/courses/:slug/quizzes/:quizSlug` | optionnelle | `{ course, quiz }` sans les bonnes réponses |
-| `POST` | `/api/courses/:slug/quizzes/:quizSlug/submit` | oui | `{ score, total, details }` |
-
-Soumission de quiz : `{ "answers": { "q1": "b", "q2": "a" } }`.
-
-### Académie (collège / lycée)
-
-Niveaux : `6e`, `5e`, `4e`, `3e`, `2nde`, `1ere`, `terminale`.
-
-| Méthode | Chemin | Réponse |
-|---------|--------|---------|
-| `GET` | `/api/academy` | `{ title, intro, levels[] }` |
-| `GET` | `/api/academy/levels/:levelSlug` | `{ level, subjects[] }` (cartes : titre, description, niveau, image, nombre de leçons) |
-| `GET` | `/api/academy/levels/:levelSlug/subjects/:subjectSlug` | `{ level, course }` avec chapitres, leçons, quiz |
-| `GET` | `…/lessons/:lessonSlug` | même forme qu'une leçon de cours |
-| `POST` | `…/lessons/:lessonSlug/complete` | `{ ok, done }` (auth) |
-| `GET` | `…/quizzes/:quizSlug` | quiz sans correction |
-| `POST` | `…/quizzes/:quizSlug/submit` | score + correction (auth) |
-
-### Statistiques
-
-`GET /api/stats` renvoie les totaux du catalogue (`courses`, `levels`, `lessons`, `quizzes`).
-
-### Progression
-
-`GET /api/progress` (auth) :
-
-```json
-{
-  "courses": [
-    {
-      "key": "html-css-debuter",
-      "title": "HTML & CSS pour débuter",
-      "href": "/cours/html-css-debuter",
-      "completedLessons": 2,
-      "totalLessons": 5,
-      "percent": 40
-    }
-  ]
-}
-```
+L'Académie côté UI réutilise les mêmes endpoints (`track=academie`, slugs `6e-mathematiques`, etc.) via `src/api/academy.js`. La matière API `maths` correspond à l'URL française `mathematiques`.
 
 ## Pages
 
 - `/` Accueil
-- `/cours` Catalogue paginé
+- `/cours` Catalogue (`track=programmation`)
 - `/cours/:slug` Fiche cours
-- `/cours/:slug/lecons/:lessonSlug` Leçon
-- `/cours/:slug/quiz/:quizSlug` Quiz
-- `/academie` Présentation et choix de niveau
-- `/academie/:levelSlug` Matières
-- `/academie/:levelSlug/:subjectSlug` Chapitres
+- `/cours/:slug/lecons/:lessonId` Leçon
+- `/cours/:slug/lecons/:lessonId/quiz` Quiz
+- `/academie` … `/academie/:level/:subject/lecons/:lessonId` (et `/quiz` sous la leçon)
 - `/connexion`, `/inscription`, `/tableau-de-bord`

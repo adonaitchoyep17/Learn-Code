@@ -10,42 +10,42 @@ import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
 
 export default function AcademyLessonPage() {
-  const { levelSlug, subjectSlug, lessonSlug } = useParams();
+  const { levelSlug, subjectSlug, lessonId } = useParams();
   const { user } = useAuth();
   const { data, error, loading } = useAsync(
-    () => getAcademyLesson(levelSlug, subjectSlug, lessonSlug),
-    [levelSlug, subjectSlug, lessonSlug],
-    `academy-lesson:${levelSlug}:${subjectSlug}:${lessonSlug}`,
+    () => getAcademyLesson(levelSlug, subjectSlug, lessonId),
+    [levelSlug, subjectSlug, lessonId],
+    `academy-lesson:${levelSlug}:${subjectSlug}:${lessonId}`,
   );
   const [done, setDone] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const lessonPath = `/academie/${levelSlug}/${subjectSlug}/lecons/${lessonId}`;
 
   useEffect(() => {
     setDone(false);
     setActionError(null);
-  }, [levelSlug, subjectSlug, lessonSlug]);
-  const lessonPath = `/academie/${levelSlug}/${subjectSlug}/lecons/${lessonSlug}`;
+  }, [lessonId]);
 
   async function markDone() {
     setActionError(null);
     try {
-      await completeAcademyLesson(levelSlug, subjectSlug, lessonSlug);
+      await completeAcademyLesson(levelSlug, subjectSlug, lessonId);
       setDone(true);
     } catch (err) {
       setActionError(err.message);
     }
   }
 
-  const isDone = done || data?.lesson?.done;
+  const isDone = done || data?.lesson?.completed;
 
   return (
     <>
       <StatusMessage loading={loading} error={error} />
-      {data ? (
+      {data?.lesson ? (
         <article>
           <Seo
-            title={`${data.lesson.title} — ${data.course.title} ${data.level.label}`}
-            description={`Leçon d'Académie : ${data.lesson.title}, ${data.course.title} en ${data.level.name}.`}
+            title={`${data.lesson.title} — ${data.course.title} ${data.level?.label || ""}`}
+            description={`Leçon d'Académie : ${data.lesson.title}.`}
             path={lessonPath}
             type="article"
             jsonLd={[
@@ -53,7 +53,7 @@ export default function AcademyLessonPage() {
                 [
                   { href: "/", label: "Accueil" },
                   { href: "/academie", label: "Académie" },
-                  { href: `/academie/${levelSlug}`, label: data.level.label },
+                  { href: `/academie/${levelSlug}`, label: data.level?.label || levelSlug },
                   { href: `/academie/${levelSlug}/${subjectSlug}`, label: data.course.title },
                   { href: lessonPath, label: data.lesson.title },
                 ],
@@ -65,7 +65,7 @@ export default function AcademyLessonPage() {
             items={[
               { href: "/", label: "Accueil" },
               { href: "/academie", label: "Académie" },
-              { href: `/academie/${levelSlug}`, label: data.level.name },
+              { href: `/academie/${levelSlug}`, label: data.level?.name || levelSlug },
               { href: `/academie/${levelSlug}/${subjectSlug}`, label: data.course.title },
               { label: data.lesson.title },
             ]}
@@ -73,6 +73,13 @@ export default function AcademyLessonPage() {
           <h1>{data.lesson.title}</h1>
           <p className={isDone ? "status-done" : "status-todo"}>{isDone ? "Terminée" : "À faire"}</p>
           <MarkdownContent source={data.lesson.content} />
+          {data.lesson.hasQuiz ? (
+            <p className="section">
+              <Link className="btn btn-accent" to={`${lessonPath}/quiz`}>
+                Passer le quiz
+              </Link>
+            </p>
+          ) : null}
           {actionError ? (
             <p className="alert alert-error" role="alert">
               {actionError}
@@ -90,20 +97,20 @@ export default function AcademyLessonPage() {
             )}
           </div>
           <nav className="lesson-nav section" aria-label="Navigation entre leçons">
-            {data.previous ? (
+            {data.prevLessonId ? (
               <Link
                 className="btn btn-ghost"
-                to={`/academie/${levelSlug}/${subjectSlug}/lecons/${data.previous.slug}`}
+                to={`/academie/${levelSlug}/${subjectSlug}/lecons/${data.prevLessonId}`}
               >
-                ← {data.previous.title}
+                ← Leçon précédente
               </Link>
             ) : null}
-            {data.next ? (
+            {data.nextLessonId ? (
               <Link
                 className="btn btn-ghost"
-                to={`/academie/${levelSlug}/${subjectSlug}/lecons/${data.next.slug}`}
+                to={`/academie/${levelSlug}/${subjectSlug}/lecons/${data.nextLessonId}`}
               >
-                {data.next.title} →
+                Leçon suivante →
               </Link>
             ) : null}
           </nav>
