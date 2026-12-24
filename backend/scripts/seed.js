@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import bcrypt from "bcrypt";
 import { getPool, closePool } from "../src/config/db.js";
+import { isDemoSeedAllowed } from "../src/config/env.js";
 import { seedCourses, seedUsers } from "../src/seed/data.js";
 import { migrate } from "./migrate.js";
 
@@ -27,17 +28,7 @@ async function seedUsersRows(connection) {
       `INSERT INTO users (name, email, password_hash, role, grade)
        VALUES (?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
-         name = VALUES(name),
-         password_hash = VALUES(password_hash),
-         role = VALUES(role),
-         grade = VALUES(grade),
-         totp_enabled = 0,
-         totp_secret_enc = NULL,
-         totp_pending_secret_enc = NULL,
-         token_version = 0,
-         failed_login_count = 0,
-         locked_until = NULL,
-         password_changed_at = CURRENT_TIMESTAMP`,
+         name = name`,
       [user.name, user.email, passwordHash, user.role, user.grade],
     );
   }
@@ -98,6 +89,12 @@ async function seedCourse(connection, course) {
 }
 
 export async function seed() {
+  if (!isDemoSeedAllowed()) {
+    throw new Error(
+      "Seed de démonstration désactivé en production. Définis ALLOW_DEMO_SEED=true uniquement pour un environnement jetable.",
+    );
+  }
+
   await migrate();
   const pool = getPool();
   const connection = await pool.getConnection();
@@ -111,7 +108,7 @@ export async function seed() {
     }
     await connection.commit();
     console.log(
-      `Seed terminé : ${seedUsers.length} comptes, ${seedCourses.length} cours.`,
+      `Seed terminé : ${seedUsers.length} comptes (créés seulement s'ils n'existaient pas), ${seedCourses.length} cours.`,
     );
   } catch (error) {
     await connection.rollback();

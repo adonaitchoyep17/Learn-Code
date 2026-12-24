@@ -133,13 +133,29 @@ Voir `backend/.env.example` :
 - `PORT` : port HTTP de l'API (défaut `3000`)
 - `NODE_ENV` : `development` ou `production`
 - `FRONTEND_URL` : origine CORS autorisée du frontend (`CORS_ORIGIN` reste accepté)
-- `JWT_SECRET` : secret de signature des jetons
-- `ENCRYPTION_KEY` : clé de chiffrement des secrets 2FA
+- `TRUST_PROXY` : `true` uniquement derrière un proxy de confiance (sinon la limitation de débit voit l'IP du proxy)
+- `JWT_SECRET` : secret de signature des jetons. En production, 32 caractères minimum, aléatoires ; la valeur d'exemple est refusée au démarrage
+- `ENCRYPTION_KEY` : clé de chiffrement des secrets 2FA. En production, 32 caractères minimum, aléatoires, distincte de `JWT_SECRET`
+- `ALLOW_DEMO_SEED` : le seed de démonstration est bloqué en production, sauf `true` sur un environnement jetable
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` : connexion MySQL
+- `DB_SSL` : TLS MySQL. Activé par défaut en production. `true` / `false` force le comportement
+- `DB_SSL_REJECT_UNAUTHORIZED` : vérifie le certificat serveur (défaut `true`)
+- `DB_SSL_CA` : certificat CA PEM optionnel
 
 Le module MySQL lit ces variables et n'empêche pas le serveur de démarrer si la base est indisponible. Les routes métier, elles, ont besoin de MySQL.
 
 La documentation complète de l'API est dans [`backend/API.md`](backend/API.md).
+
+## Déploiement (notes pour la mise en production)
+
+Ne pas déployer depuis cette étape : un collègue s'en charge. Avant toute mise en production de l'API `backend/` :
+
+1. Générer `JWT_SECRET` et `ENCRYPTION_KEY` aléatoires (32 caractères minimum, idéalement 48+). Ne jamais réutiliser les valeurs de `.env.example`.
+2. Définir `NODE_ENV=production`, `FRONTEND_URL` sur l'origine réelle du site, et `TRUST_PROXY=true` si l'API est derrière nginx, un load balancer ou Vercel.
+3. Activer TLS vers MySQL (`DB_SSL` vide ou `true`) et fournir `DB_SSL_CA` si l'hébergeur utilise une CA privée.
+4. Ne pas lancer `npm run seed` en production : le script refuse de s'exécuter sauf `ALLOW_DEMO_SEED=true`, et même alors il n'écrase pas un compte déjà présent. Créer le premier admin autrement.
+5. Le frontend actuel de `dev` est encore le starter Vite. Les en-têtes de sécurité sont dans `frontend/vercel.json`. Si le site Académie (PR #2) est fusionné plus tard, recalculer le hash CSP du script inline de thème et brancher `safeNext()` sur le paramètre `next` de la page de connexion.
+6. `main` ne contient toujours que le README : clarifier quelle application part en production (`frontend` + `backend`, ou le prototype `client`/`server` de la PR #6) avant de déployer.
 
 ## Workflow Git
 

@@ -45,11 +45,14 @@ Variables principales :
 |----------|------|
 | `PORT` | Port HTTP (défaut `3000`) |
 | `FRONTEND_URL` | Origine CORS autorisée (ex. `http://localhost:5173`) |
-| `JWT_SECRET` | Secret de signature des jetons |
+| `JWT_SECRET` | Secret de signature des jetons. En production : 32 caractères minimum, valeur d'exemple refusée |
 | `JWT_EXPIRES_IN` | Durée de vie du JWT (défaut `12h`) |
-| `ENCRYPTION_KEY` | Clé de chiffrement des secrets 2FA |
+| `ENCRYPTION_KEY` | Clé de chiffrement des secrets 2FA. En production : 32 caractères minimum, valeur d'exemple refusée |
 | `TWO_FACTOR_EXPIRES_IN` | Durée du jeton temporaire 2FA (défaut `5m`) |
+| `TRUST_PROXY` | `true` derrière un proxy de confiance |
+| `ALLOW_DEMO_SEED` | Autorise le seed en production uniquement sur un environnement jetable |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Connexion MySQL |
+| `DB_SSL`, `DB_SSL_REJECT_UNAUTHORIZED`, `DB_SSL_CA` | TLS MySQL (activé par défaut en production) |
 | `AUTH_RATE_LIMIT_WINDOW_MS`, `AUTH_RATE_LIMIT_MAX` | Limite de débit sur `/api/auth` |
 | `API_RATE_LIMIT_WINDOW_MS`, `API_RATE_LIMIT_MAX` | Limite de débit globale de l'API |
 | `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES` | Verrouillage après échecs de connexion |
@@ -67,7 +70,7 @@ npm run seed
 
 Ou dans `backend/` : `npm run db:setup`.
 
-Le seed recrée le catalogue et deux comptes de démonstration :
+Le seed recrée le catalogue. Hors production, il crée deux comptes de démonstration s'ils n'existent pas encore, sans écraser un compte déjà présent. En production, le seed est refusé sauf `ALLOW_DEMO_SEED=true`.
 
 | Rôle | E-mail | Mot de passe |
 |------|--------|--------------|

@@ -16,7 +16,8 @@ export function getPool() {
       connectTimeout: 5000,
       timezone: "Z",
       charset: "utf8mb4",
-      allowPublicKeyRetrieval: true,
+      allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval,
+      ssl: env.db.ssl,
     });
   }
 
