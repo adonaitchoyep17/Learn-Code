@@ -1,3 +1,4 @@
+import { escapeJsonForHtml } from "./escapeJson.js";
 import { absoluteUrl, pageTitle, SITE_DESCRIPTION, SITE_NAME } from "./site.js";
 
 function escapeHtml(value) {
@@ -17,7 +18,7 @@ export function renderHead(seo) {
   const jsonLd = (seo?.jsonLd || [])
     .map(
       (item, index) =>
-        `<script type="application/ld+json" data-lc-jsonld="${index}">${JSON.stringify(item)}</script>`,
+        `<script type="application/ld+json" data-lc-jsonld="${index}">${escapeJsonForHtml(item)}</script>`,
     )
     .join("");
 

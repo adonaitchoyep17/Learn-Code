@@ -1,8 +1,9 @@
-import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { escapeJsonForHtml } from "../src/seo/escapeJson.js";
+import { assertInlineScriptsAllowed } from "./inlineScripts.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -16,26 +17,52 @@ function outFile(route) {
   return path.join(dist, route.replace(/^\//, ""), "index.html");
 }
 
-function themeScriptHash(html) {
-  const match = html.match(/<script>([\s\S]*?)<\/script>/);
-  if (!match) {
-    throw new Error("Script inline de thème introuvable dans le HTML pré-rendu.");
-  }
-  return `sha256-${createHash("sha256").update(match[1], "utf8").digest("base64")}`;
-}
-
-async function assertThemeCspHash(html) {
-  const hash = themeScriptHash(html);
+async function readCsp() {
   const vercel = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
   const csp = vercel.headers
     ?.flatMap((entry) => entry.headers || [])
     .find((header) => header.key === "Content-Security-Policy")?.value;
-  if (!csp || !csp.includes(`'${hash}'`)) {
-    throw new Error(
-      `Le hash CSP du script de thème (${hash}) est absent de frontend/vercel.json.`,
-    );
+  if (!csp) {
+    throw new Error("Content-Security-Policy absente de frontend/vercel.json.");
   }
-  return hash;
+  return csp;
+}
+
+async function listHtmlFiles(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...(await listHtmlFiles(full)));
+    } else if (entry.name.endsWith(".html")) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+async function assertDistInlineScripts(csp) {
+  const files = await listHtmlFiles(dist);
+  const hashes = new Set();
+  for (const file of files) {
+    const html = await readFile(file, "utf8");
+    const found = assertInlineScriptsAllowed(html, csp, path.relative(dist, file));
+    found.forEach((hash) => hashes.add(hash));
+  }
+  return [...hashes];
+}
+
+function spaShell(template) {
+  let html = template.replace(/<title>[\s\S]*?<\/title>/, "<title>Learn & Code</title>");
+  html = html.replace(
+    /<meta\s+name="description"[\s\S]*?>/,
+    '<meta name="description" content="Espace personnel Learn & Code." />',
+  );
+  if (!html.includes('name="robots"')) {
+    html = html.replace("</head>", '    <meta name="robots" content="noindex, nofollow" />\n  </head>');
+  }
+  return html;
 }
 
 function inject(template, appHtml, headHtml, data) {
@@ -43,7 +70,7 @@ function inject(template, appHtml, headHtml, data) {
   html = html.replace(/<meta\s+name="description"[\s\S]*?>/, "");
   html = html.replace(/<meta\s+property="og:[^"]+"[\s\S]*?>/g, "");
   html = html.replace(/<meta\s+name="twitter:[^"]+"[\s\S]*?>/g, "");
-  const payload = JSON.stringify(data).replaceAll("<", "\\u003c");
+  const payload = escapeJsonForHtml(data);
   html = html.replace(
     "</head>",
     `${headHtml}\n    <script type="application/json" id="lc-data">${payload}</script>\n  </head>`,
@@ -81,7 +108,10 @@ try {
   const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
-  const themeHash = await assertThemeCspHash(template);
+  const csp = await readCsp();
+  const themeHashes = assertInlineScriptsAllowed(template, csp, "index.html (gabarit Vite)");
+  const themeHash = themeHashes[0];
+  await writeFile(path.join(dist, "spa.html"), spaShell(template));
   const routes = ["/", "/cours", "/academie", "/connexion", "/inscription"];
   const sitemap = ["/", "/cours", "/academie"];
 
@@ -197,6 +227,20 @@ try {
     await writeRoute(route, inject(template, html, renderHead(seo), data));
   }
 
+  {
+    const notFoundPath = "/cette-page-nexiste-pas";
+    const { html, seo } = render(notFoundPath);
+    if (!seo?.title || !html.includes("<h1")) {
+      throw new Error("Pré-rendu 404 incomplet.");
+    }
+    await writeFile(path.join(dist, "404.html"), inject(template, html, renderHead(seo), {}));
+  }
+
+  const verifiedHashes = await assertDistInlineScripts(csp);
+  if (!verifiedHashes.includes(themeHash)) {
+    throw new Error("Le hash du script de thème a changé pendant le pré-rendu.");
+  }
+
   const base = siteUrl();
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -209,7 +253,7 @@ ${sitemap.map((route) => `  <url><loc>${base}${route === "/" ? "/" : route}</loc
     `User-agent: *\nAllow: /\nDisallow: /tableau-de-bord\nDisallow: /connexion\nDisallow: /inscription\nSitemap: ${base}/sitemap.xml\n`,
   );
 
-  console.log(`Prérendu de ${routes.length} pages, sitemap et robots.txt générés.`);
+  console.log(`Prérendu de ${routes.length} pages, spa.html, 404.html, sitemap et robots.txt générés.`);
   console.log(`Hash CSP du script de thème : ${themeHash}`);
 } finally {
   await vite.close();

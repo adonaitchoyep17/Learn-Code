@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/tableau-de-bord", "destination": "/spa.html" },
+    { "source": "/tableau-de-bord/", "destination": "/spa.html" }
   ],
   "headers": [
     {

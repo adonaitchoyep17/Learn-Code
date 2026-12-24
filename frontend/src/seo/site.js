@@ -4,7 +4,8 @@ export const SITE_DESCRIPTION =
   "Toujours prêt à relever des défis et à coder le futur. Learn & Code : cours de programmation et Académie de la 6e à la Terminale, en français.";
 
 export function siteUrl() {
-  const raw = import.meta.env.VITE_SITE_URL || "https://learn-code.example";
+  const env = import.meta.env || {};
+  const raw = env.VITE_SITE_URL || "https://learn-code.example";
   return raw.replace(/\/$/, "");
 }
 

@@ -18,13 +18,15 @@ Build de production :
 npm run build
 ```
 
-Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux et matières. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. Les données de pré-rendu sont dans `<script type="application/json" id="lc-data">` (lues avec `JSON.parse`, sans script exécutable). `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux et matières. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD (échappé pour le HTML). Les données de pré-rendu sont dans `<script type="application/json" id="lc-data">` (lues avec `JSON.parse`, sans script exécutable). `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
 
-Les en-têtes de sécurité (CSP, HSTS, etc.) sont dans `frontend/vercel.json`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts ; le pré-rendu vérifie que ce hash correspond au HTML généré. `connect-src` reste `'self'` : par défaut le client appelle `/api` sur la même origine (proxy Vite en développement). Si `VITE_API_URL` pointe vers un autre domaine, ajoute cette origine à `connect-src`.
+Les routes dynamiques non pré-rendues (`/tableau-de-bord`) reçoivent `spa.html`, un shell sans contenu de l'accueil, via une réécriture listée dans `frontend/vercel.json`. Les URL inconnues reçoivent `404.html` pré-rendu, servi en HTTP 404.
+
+Les en-têtes de sécurité (CSP, HSTS, etc.) sont dans `frontend/vercel.json`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts ; le pré-rendu vérifie tous les scripts inline exécutables de `dist/`. `connect-src` reste `'self'` : par défaut le client appelle `/api` sur la même origine (proxy Vite en développement). Si `VITE_API_URL` pointe vers un autre domaine, ajoute cette origine à `connect-src`.
 
 `VITE_SITE_URL` définit l'URL publique (défaut : `https://learn-code.example`). Le serveur de développement Vite et le proxy `/api` ne changent pas.
 
-En production, l'hébergeur doit servir `cours/index.html` pour `/cours` (et de même pour les autres routes pré-rendues), sans renvoyer systématiquement la page d'accueil.
+En production, l'hébergeur doit servir `cours/index.html` pour `/cours` (et de même pour les autres routes pré-rendues), `spa.html` pour `/tableau-de-bord`, et `404.html` en 404 pour le reste — sans renvoyer systématiquement la page d'accueil.
 
 ## Illustrations des cours
 

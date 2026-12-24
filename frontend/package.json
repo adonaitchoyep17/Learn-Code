@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "node --test src/utils/safeNext.test.js"
+    "test": "node --test src/utils/safeNext.test.js src/seo/escapeJson.test.js scripts/inlineScripts.test.js"
   },
   "dependencies": {
     "react": "^18.3.1",
