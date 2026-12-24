@@ -21,6 +21,11 @@ Learn-Code/
 │   │   └── index.js
 │   ├── .env.example
 │   └── package.json
+├── client/                   # Prototype React (Vite) servi par learn-code-app
+├── server/                   # API Express + PostgreSQL du prototype
+├── api/index.js              # Point d'entrée serverless Vercel du prototype
+├── vercel.json               # Build client/ et réécritures /api
+├── .vercelignore
 ├── .github/
 │   ├── workflows/ci.yml      # CI sur les push et PR vers dev et main
 │   └── PULL_REQUEST_TEMPLATE.md
@@ -156,6 +161,21 @@ Ne pas déployer depuis cette étape : un collègue s'en charge. Avant toute mis
 4. Ne pas lancer `npm run seed` en production : le script refuse de s'exécuter sauf `ALLOW_DEMO_SEED=true`, et même alors il n'écrase pas un compte déjà présent. Créer le premier admin autrement.
 5. Le frontend actuel de `dev` est encore le starter Vite. Les en-têtes de sécurité sont dans `frontend/vercel.json`. Si le site Académie (PR #2) est fusionné plus tard, recalculer le hash CSP du script inline de thème et brancher `safeNext()` sur le paramètre `next` de la page de connexion.
 6. `main` ne contient toujours que le README : clarifier quelle application part en production (`frontend` + `backend`, ou le prototype `client`/`server` de la PR #6) avant de déployer.
+
+## Déploiement Vercel (prototype)
+
+Le projet Vercel `learn-code-app` construit `client/` et sert l'API du prototype via `api/index.js`. En local, le monorepo se lance toujours avec `npm run dev` ; le prototype se lance comme avant (`cd server && npm run dev`, `cd client && npm run dev`).
+
+Variables d'environnement à définir sur Vercel (noms uniquement) :
+
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `CLIENT_ORIGIN`
+- `NODE_ENV`
+- `TRUST_PROXY`
+- `COOKIE_SAMESITE`
+
+Aucun secret ni fichier `.env` n'est versionné.
 
 ## Workflow Git
 
