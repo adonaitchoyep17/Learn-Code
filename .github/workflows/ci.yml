@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+
+jobs:
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Start API and check /api/health
+        run: |
+          cp backend/.env.example backend/.env
+          npm run start &
+          pid=$!
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3000/api/health; then
+              echo
+              kill "$pid"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "L'API n'a pas répondu sur /api/health"
+          kill "$pid" || true
+          exit 1
