@@ -12,9 +12,9 @@ function cover(label, from, to) {
       <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
     </linearGradient></defs>
     <rect width="640" height="360" fill="url(#g)"/>
-    <circle cx="520" cy="70" r="90" fill="#FFB14C" opacity="0.35"/>
-    <rect x="48" y="210" width="180" height="18" rx="9" fill="#F5EEDF" opacity="0.85"/>
-    <text x="48" y="160" fill="#F5EEDF" font-family="Georgia, serif" font-size="42">${escapeXml(label)}</text>
+    <circle cx="520" cy="70" r="90" fill="#FBA52A" opacity="0.35"/>
+    <rect x="48" y="210" width="180" height="18" rx="9" fill="#F6F4E8" opacity="0.85"/>
+    <text x="48" y="160" fill="#F6F4E8" font-family="Georgia, serif" font-size="42">${escapeXml(label)}</text>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -44,7 +44,7 @@ export const COURSES = [
     description:
       "Construis tes premières pages web : structure HTML, mise en forme CSS et mise en page responsive.",
     level: "Débutant",
-    image: cover("HTML & CSS", "#1A4A7A", "#102039"),
+    image: cover("HTML & CSS", "#1A4A7A", "#0C1D31"),
     lessonCount: 5,
     category: "code",
     lessons: [
@@ -108,8 +108,8 @@ Le CSS décrit l'apparence : couleurs, polices, espacements.
 \`\`\`css
 body {
   font-family: Georgia, serif;
-  color: #102039;
-  background: #fff8ef;
+  color: #0C1D31;
+  background: #FBF8EF;
 }
 \`\`\`
 
@@ -195,7 +195,7 @@ N'oublie pas la balise viewport dans le HTML :
     description:
       "Variables, fonctions, tableaux et DOM : les bases pour rendre une page interactive.",
     level: "Débutant",
-    image: cover("JavaScript", "#22659C", "#1A2E4F"),
+    image: cover("JavaScript", "#2A6AA8", "#1A416C"),
     lessonCount: 5,
     category: "code",
     lessons: [
@@ -313,7 +313,7 @@ Les API REST de Learn & Code renvoient du JSON. En cas d'erreur, le corps a la f
     description:
       "Découvre Python pas à pas : affichage, conditions, boucles et petites fonctions utiles.",
     level: "Débutant",
-    image: cover("Python", "#1B5E4A", "#102039"),
+    image: cover("Python", "#1B5E4A", "#0C1D31"),
     lessonCount: 4,
     category: "code",
     lessons: [
@@ -412,7 +412,7 @@ Une fonction claire a un nom explicite et un seul rôle.`,
     description:
       "Versionne ton code, crée des branches et collabore sereinement avec Git et GitHub.",
     level: "Intermédiaire",
-    image: cover("Git", "#8A3B12", "#102039"),
+    image: cover("Git", "#8A3B12", "#0C1D31"),
     lessonCount: 4,
     category: "code",
     lessons: [
@@ -499,7 +499,7 @@ Sur GitHub, une *pull request* propose d'intégrer ta branche. L'équipe relit l
     description:
       "Composants, props, état et listes : construis une interface React claire et réutilisable.",
     level: "Intermédiaire",
-    image: cover("React", "#1A4A7A", "#3B82C4"),
+    image: cover("React", "#1A416C", "#3B82C4"),
     lessonCount: 4,
     category: "code",
     lessons: [
@@ -599,7 +599,7 @@ useEffect(() => {
     description:
       "Tables, SELECT, filtres et jointures : interroge une base MySQL avec des requêtes claires.",
     level: "Intermédiaire",
-    image: cover("SQL", "#3D2A6D", "#102039"),
+    image: cover("SQL", "#3D2A6D", "#0C1D31"),
     lessonCount: 4,
     category: "code",
     lessons: [

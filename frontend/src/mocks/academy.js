@@ -12,8 +12,8 @@ function cover(label, from, to) {
       <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
     </linearGradient></defs>
     <rect width="640" height="360" fill="url(#g)"/>
-    <circle cx="80" cy="280" r="70" fill="#FFB14C" opacity="0.3"/>
-    <text x="40" y="180" fill="#F5EEDF" font-family="Georgia, serif" font-size="40">${escapeXml(label)}</text>
+    <circle cx="80" cy="280" r="70" fill="#FBA52A" opacity="0.3"/>
+    <text x="40" y="180" fill="#F6F4E8" font-family="Georgia, serif" font-size="40">${escapeXml(label)}</text>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -82,37 +82,37 @@ const SUBJECTS = [
     slug: "mathematiques",
     title: "Mathématiques",
     description: "Nombres, calcul, géométrie et fonctions, selon le programme de la classe.",
-    image: cover("Maths", "#1A4A7A", "#102039"),
+    image: cover("Maths", "#1A4A7A", "#0C1D31"),
   },
   {
     slug: "physique-chimie",
     title: "Physique-Chimie",
     description: "Matière, énergie, circuits et transformations, avec des expériences simples.",
-    image: cover("Physique", "#8A3B12", "#102039"),
+    image: cover("Physique", "#8A3B12", "#0C1D31"),
   },
   {
     slug: "svt",
     title: "SVT",
     description: "Le vivant, la Terre et le corps humain, observés avec méthode.",
-    image: cover("SVT", "#1B5E4A", "#102039"),
+    image: cover("SVT", "#1B5E4A", "#0C1D31"),
   },
   {
     slug: "informatique",
     title: "Informatique",
     description: "Algorithmique, données et citoyenneté numérique, du collège au lycée.",
-    image: cover("Info", "#22659C", "#1A2E4F"),
+    image: cover("Info", "#2A6AA8", "#1A416C"),
   },
   {
     slug: "francais",
     title: "Français",
     description: "Lecture, grammaire, écriture et oral, pour progresser en expression.",
-    image: cover("Français", "#6B2D5B", "#102039"),
+    image: cover("Français", "#6B2D5B", "#0C1D31"),
   },
   {
     slug: "anglais",
     title: "Anglais",
     description: "Compréhension, vocabulaire et expression, du niveau A1 vers B2.",
-    image: cover("English", "#3D2A6D", "#102039"),
+    image: cover("English", "#3D2A6D", "#0C1D31"),
   },
 ];
 

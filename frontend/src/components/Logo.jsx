@@ -1,28 +1,19 @@
 export default function Logo({ className = "brand-mark" }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 64 64"
-      role="img"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <rect width="64" height="64" rx="12" fill="#102039" />
-      <circle cx="32" cy="17" r="7.2" fill="#FFB14C" />
-      <path d="M19 47c0-8.2 5.8-13.4 13-13.4S45 38.8 45 47" fill="#3B82C4" />
-      <path d="M7 39.5c6.2-3.2 12.4-3.2 18.5 0V51c-6.1-3.2-12.3-3.2-18.5 0V39.5z" fill="#F5EEDF" />
-      <path d="M38.5 39.5c6.2-3.2 12.4-3.2 18.5 0V51c-6.1-3.2-12.3-3.2-18.5 0V39.5z" fill="#E8EEF6" />
-      <rect x="21" y="48.5" width="22" height="11" rx="1.6" fill="#1A2E4F" stroke="#F5EEDF" strokeWidth="1.2" />
-      <text
-        x="32"
-        y="56.4"
-        textAnchor="middle"
-        fontFamily="ui-monospace, monospace"
-        fontSize="6.2"
-        fill="#FFB14C"
-      >
-        {"</>"}
-      </text>
-    </svg>
+    <picture>
+      <source
+        type="image/webp"
+        srcSet="/logo-learn-code-128.webp 128w, /logo-learn-code.webp 256w"
+        sizes="(max-width: 48rem) 3.5rem, 4.15rem"
+      />
+      <img
+        className={className}
+        src="/logo-learn-code.png"
+        width="256"
+        height="256"
+        alt=""
+        decoding="async"
+      />
+    </picture>
   );
 }

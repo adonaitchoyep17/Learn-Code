@@ -29,10 +29,7 @@ export default function Header() {
       <div className="header-inner">
         <Link to="/" className="brand" onClick={() => setOpen(false)}>
           <Logo />
-          <span className="brand-text">
-            <strong>LEARN & CODE</strong>
-            <span>Apprendre, progresser, coder</span>
-          </span>
+          <span className="visually-hidden">Learn & Code, accueil</span>
         </Link>
 
         <button
