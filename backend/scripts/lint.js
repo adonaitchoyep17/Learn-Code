@@ -25,6 +25,7 @@ function collectJsFiles(dir) {
 const files = [
   ...collectJsFiles(path.join(root, "src")),
   ...collectJsFiles(path.join(root, "scripts")),
+  ...collectJsFiles(path.join(root, "tests")),
 ];
 
 let failed = false;

@@ -13,11 +13,34 @@ export function getPool() {
       database: env.db.database,
       waitForConnections: true,
       connectionLimit: 10,
-      connectTimeout: 2000,
+      connectTimeout: 5000,
+      timezone: "Z",
+      charset: "utf8mb4",
+      allowPublicKeyRetrieval: true,
     });
   }
 
   return pool;
+}
+
+export async function query(sql, params = []) {
+  const [rows] = await getPool().execute(sql, params);
+  return rows;
+}
+
+export async function withTransaction(work) {
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await work(connection);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 /**
@@ -32,5 +55,12 @@ export async function pingDatabase() {
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error.code || error.message || String(error) };
+  }
+}
+
+export async function closePool() {
+  if (pool) {
+    await pool.end();
+    pool = undefined;
   }
 }

@@ -1,6 +1,8 @@
 import { createApp } from "./app.js";
-import { env } from "./config/env.js";
+import { env, assertSecurityConfig } from "./config/env.js";
 import { pingDatabase } from "./config/db.js";
+
+assertSecurityConfig();
 
 const app = createApp();
 
