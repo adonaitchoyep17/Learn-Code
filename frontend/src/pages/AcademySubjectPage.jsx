@@ -68,7 +68,10 @@ export default function AcademySubjectPage() {
           <CoverMedia
             className="course-cover"
             src={data.course.imageUrl ?? data.course.image}
-            alt={`Illustration du parcours ${data.course.title}`}
+            alt={
+              data.course.imageAlt ||
+              `Illustration du parcours ${data.course.title}`
+            }
             eager
           />
           <p className="lede">{data.course.description}</p>

@@ -5,11 +5,10 @@ import { academyRegisterHref } from "../utils/academyCta.js";
 import Logo from "./Logo.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 
-const LINKS = [
+const PRIMARY_LINKS = [
   { to: "/", label: "Accueil" },
   { to: "/cours", label: "Cours" },
   { to: "/academie", label: "Académie", academie: true },
-  { to: "/tableau-de-bord", label: "Tableau de bord" },
 ];
 
 export default function Header() {
@@ -45,7 +44,7 @@ export default function Header() {
 
         <nav id={navId} className={`site-nav${open ? " is-open" : ""}`} aria-label="Navigation principale">
           <ul className="nav-list">
-            {LINKS.map((link) => (
+            {PRIMARY_LINKS.map((link) => (
               <li key={link.to}>
                 <NavLink
                   to={link.to}
@@ -57,6 +56,13 @@ export default function Header() {
                 </NavLink>
               </li>
             ))}
+          </ul>
+          <ul className="nav-list nav-account">
+            <li>
+              <NavLink to="/tableau-de-bord" onClick={() => setOpen(false)}>
+                Tableau de bord
+              </NavLink>
+            </li>
             {user ? (
               <li>
                 <button
@@ -78,7 +84,7 @@ export default function Header() {
                   </NavLink>
                 </li>
                 <li>
-                  <NavLink to="/inscription" onClick={() => setOpen(false)}>
+                  <NavLink to="/inscription" className="nav-cta" onClick={() => setOpen(false)}>
                     Inscription
                   </NavLink>
                 </li>
