@@ -52,6 +52,14 @@ const COVERS = {
     image: "/covers/arduino.webp",
     imageAlt: "Logo Arduino, symbole infini et signe plus sur un circuit",
   },
+  git: {
+    image: "/covers/git.webp",
+    imageAlt: "Logo Git, losange orange avec un graphe de branches",
+  },
+  javascript: {
+    image: "/covers/javascript.webp",
+    imageAlt: "Logo JavaScript, carré jaune avec les lettres JS",
+  },
 };
 
 function lesson(order, slug, title, durationMin, content) {
@@ -231,8 +239,8 @@ N'oublie pas la balise viewport dans le HTML :
     description:
       "Variables, fonctions, tableaux et DOM : les bases pour rendre une page interactive.",
     level: "Débutant",
-    image: COVERS.programmation.image,
-    imageAlt: COVERS.programmation.imageAlt,
+    image: COVERS.javascript.image,
+    imageAlt: COVERS.javascript.imageAlt,
     lessonCount: 5,
     category: "code",
     lessons: [
@@ -450,8 +458,8 @@ Une fonction claire a un nom explicite et un seul rôle.`,
     description:
       "Versionne ton code, crée des branches et collabore sereinement avec Git et GitHub.",
     level: "Intermédiaire",
-    image: cover("Git", "#8A3B12", "#0C1D31"),
-    imageAlt: "Couverture illustrée du parcours Git et GitHub",
+    image: COVERS.git.image,
+    imageAlt: COVERS.git.imageAlt,
     lessonCount: 4,
     category: "code",
     lessons: [

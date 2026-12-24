@@ -47,7 +47,7 @@ export default function CoursePage() {
           <CoverMedia
             className="course-cover"
             src={course.imageUrl}
-            alt={`Illustration du parcours ${course.title}`}
+            alt={course.imageAlt || `Illustration du parcours ${course.title}`}
             eager
           />
           <p className="lede">{course.description}</p>

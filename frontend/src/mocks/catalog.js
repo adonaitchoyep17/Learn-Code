@@ -161,6 +161,7 @@ export function courseSummary(course) {
     description: course.description,
     level: course.level,
     imageUrl: course.imageUrl,
+    imageAlt: course.imageAlt,
     lessonCount: course.lessonCount,
     track: course.track,
     grade: course.grade,

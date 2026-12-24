@@ -26,7 +26,7 @@ En production, l'hébergeur doit servir `cours/index.html` pour `/cours` (et de 
 
 ## Illustrations des cours
 
-Les couvertures WebP sont dans `public/covers/` (voir le tableau dans la version précédente du README).
+Les couvertures WebP sont dans `public/covers/` : logos HTML/CSS, Python, SQL, Java, C++, Arduino, Git (`git.webp` + `git-256.webp`), JavaScript (`javascript.webp` + `javascript-256.webp`), etc. Servies en local (`img-src 'self'` dans la CSP Vercel).
 
 ## Données : mocks ou API réelle (contrat v1)
 

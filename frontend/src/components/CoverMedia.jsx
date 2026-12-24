@@ -9,6 +9,10 @@ const LOGO_COVERS = new Set([
   "/covers/cpp.webp",
   "/covers/arduino.webp",
   "/covers/securite-informatique.webp",
+  "/covers/git.webp",
+  "/covers/javascript.webp",
+  "/covers/git-256.webp",
+  "/covers/javascript-256.webp",
 ]);
 
 function resolveSrc(src) {
@@ -28,6 +32,12 @@ export function isLogoCover(src) {
  * Illustration de cours. Pour les logos sans décor, ajoute un fond animé
  * réactif au pointeur (désactivé si prefers-reduced-motion).
  */
+const LOGO_SRCSET = {
+  "/covers/git.webp": "/covers/git-256.webp 256w, /covers/git.webp 512w",
+  "/covers/javascript.webp":
+    "/covers/javascript-256.webp 256w, /covers/javascript.webp 512w",
+};
+
 export default function CoverMedia({
   src,
   alt,
@@ -38,7 +48,13 @@ export default function CoverMedia({
 }) {
   const stageRef = useRef(null);
   const [spot, setSpot] = useState({ x: 50, y: 42 });
+  const resolved = resolveSrc(src);
   const logo = isLogoCover(src);
+  const srcSet = LOGO_SRCSET[resolved];
+  const sizes = srcSet ? "(max-width: 640px) 256px, 512px" : undefined;
+  const squareLogo = Boolean(srcSet);
+  const intrinsicWidth = squareLogo ? 512 : width;
+  const intrinsicHeight = squareLogo ? 512 : height;
 
   useEffect(() => {
     if (!logo) return undefined;
@@ -81,8 +97,10 @@ export default function CoverMedia({
         className={className}
         src={src}
         alt={alt}
-        width={width}
-        height={height}
+        width={intrinsicWidth}
+        height={intrinsicHeight}
+        srcSet={srcSet}
+        sizes={sizes}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
       />
@@ -106,8 +124,10 @@ export default function CoverMedia({
         className="cover-stage-logo"
         src={src}
         alt={alt}
-        width={width}
-        height={height}
+        width={intrinsicWidth}
+        height={intrinsicHeight}
+        srcSet={srcSet}
+        sizes={sizes}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
       />
