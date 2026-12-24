@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { getLesson, getLessonQuiz, submitQuiz } from "../api/courses.js";
 import QuizForm from "../components/QuizForm.jsx";
 import Seo from "../components/Seo.jsx";

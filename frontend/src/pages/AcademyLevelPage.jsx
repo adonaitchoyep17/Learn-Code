@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { getAcademyLevel } from "../api/academy.js";
 import Breadcrumbs, { breadcrumbJsonLd } from "../components/Breadcrumbs.jsx";
 import CourseCard from "../components/CourseCard.jsx";
