@@ -3,6 +3,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { ACADEMY_REGISTER_PATH, LEARN_REGISTER_PATH } from "../utils/academyCta.js";
+import { authErrorMessage } from "../utils/authErrors.js";
+import { safeNext } from "../utils/safeNext.js";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -19,9 +22,9 @@ export default function LoginPage() {
     setPending(true);
     try {
       await login({ email, password });
-      navigate(params.get("next") || "/tableau-de-bord");
+      navigate(safeNext(params.get("next")));
     } catch (err) {
-      setError(err.message);
+      setError(authErrorMessage(err));
     } finally {
       setPending(false);
     }
@@ -66,7 +69,12 @@ export default function LoginPage() {
           </button>
         </form>
         <p>
-          Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
+          Pas encore de compte Learn & Code ?{" "}
+          <Link to={LEARN_REGISTER_PATH}>Créer un compte</Link>
+        </p>
+        <p>
+          Tu es élève au collège ou au lycée ?{" "}
+          <Link to={ACADEMY_REGISTER_PATH}>Inscris-toi à l'Académie</Link>
         </p>
       </section>
     </div>

@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import AcademyLessonPage from "./pages/AcademyLessonPage.jsx";
 import AcademyLevelPage from "./pages/AcademyLevelPage.jsx";
 import AcademyPage from "./pages/AcademyPage.jsx";
+import AcademyRegisterPage from "./pages/AcademyRegisterPage.jsx";
 import AcademyQuizPage from "./pages/AcademyQuizPage.jsx";
 import AcademySubjectPage from "./pages/AcademySubjectPage.jsx";
 import CatalogPage from "./pages/CatalogPage.jsx";
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="cours/:slug/lecons/:lessonId" element={<LessonPage />} />
         <Route path="cours/:slug/lecons/:lessonId/quiz" element={<QuizPage />} />
         <Route path="academie" element={<AcademyPage />} />
+        <Route path="academie/inscription" element={<AcademyRegisterPage />} />
         <Route path="academie/:levelSlug" element={<AcademyLevelPage />} />
         <Route path="academie/:levelSlug/:subjectSlug" element={<AcademySubjectPage />} />
         <Route

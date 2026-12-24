@@ -21,7 +21,10 @@ function inject(template, appHtml, headHtml, data) {
   html = html.replace(/<meta\s+property="og:[^"]+"[\s\S]*?>/g, "");
   html = html.replace(/<meta\s+name="twitter:[^"]+"[\s\S]*?>/g, "");
   const payload = JSON.stringify(data).replaceAll("<", "\\u003c");
-  html = html.replace("</head>", `${headHtml}\n    <script>window.__LC_DATA__=${payload};</script>\n  </head>`);
+  html = html.replace(
+    "</head>",
+    `${headHtml}\n    <script type="application/json" id="lc-data">${payload}</script>\n  </head>`,
+  );
   html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
   return html;
 }
@@ -55,8 +58,8 @@ try {
   const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
-  const routes = ["/", "/cours", "/academie", "/connexion", "/inscription"];
-  const sitemap = ["/", "/cours", "/academie"];
+  const routes = ["/", "/cours", "/academie", "/connexion", "/inscription", "/academie/inscription"];
+  const sitemap = ["/", "/cours", "/academie", "/inscription", "/academie/inscription"];
 
   const catalog = getCatalog();
 
@@ -127,7 +130,7 @@ try {
       return;
     }
     match = route.match(/^\/academie\/([^/]+)$/);
-    if (match) {
+    if (match && match[1] !== "inscription") {
       cache.setPrerenderData(`academy-level:${match[1]}`, await academyApi.getAcademyLevel(match[1]));
       return;
     }
@@ -179,7 +182,7 @@ ${sitemap.map((route) => `  <url><loc>${base}${route === "/" ? "/" : route}</loc
   await writeFile(path.join(dist, "sitemap.xml"), sitemapXml);
   await writeFile(
     path.join(dist, "robots.txt"),
-    `User-agent: *\nAllow: /\nDisallow: /tableau-de-bord\nDisallow: /connexion\nDisallow: /inscription\nSitemap: ${base}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /tableau-de-bord\nDisallow: /connexion\nSitemap: ${base}/sitemap.xml\n`,
   );
 
   console.log(`Prérendu de ${routes.length} pages, sitemap et robots.txt générés.`);

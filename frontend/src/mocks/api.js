@@ -24,6 +24,7 @@ import {
   saveUsers,
   userFromToken,
 } from "./progressStore.js";
+import { GRADE_VALUES } from "../utils/grades.js";
 
 function delay(ms = 180) {
   if (import.meta.env.SSR) return Promise.resolve();
@@ -99,6 +100,12 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
       }
       if (password.length < 8) {
         fail(400, "Le mot de passe doit contenir au moins 8 caractères.", "VALIDATION_ERROR");
+      }
+      if (!/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) {
+        fail(400, "Le mot de passe doit contenir au moins une lettre et un chiffre.", "VALIDATION_ERROR");
+      }
+      if (grade && !GRADE_VALUES.includes(grade)) {
+        fail(400, "Le niveau scolaire (grade) est invalide.", "VALIDATION_ERROR");
       }
       if (findUserByEmail(email)) {
         fail(409, "Un compte existe déjà avec cet e-mail.", "CONFLICT");

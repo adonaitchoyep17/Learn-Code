@@ -2,10 +2,14 @@ import { Link } from "react-router-dom";
 import { getAcademyOverview } from "../api/academy.js";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
+import { academyRegisterHref } from "../utils/academyCta.js";
 
 export default function AcademyPage() {
+  const { user } = useAuth();
+  const academyCta = academyRegisterHref(user);
   const { data, error, loading } = useAsync(() => getAcademyOverview(), [], "academy");
   const college = data?.levels.filter((level) => level.cycle === "college") || [];
   const lycee = data?.levels.filter((level) => level.cycle === "lycee") || [];
@@ -39,6 +43,11 @@ export default function AcademyPage() {
           <p>
             Choisis ta classe, puis une matière. Chaque parcours reprend le même rythme que les
             cours de programmation : leçons ordonnées, statut fait / à faire, quiz corrigé.
+          </p>
+          <p className="hero-actions">
+            <Link className="btn btn-accent" to={academyCta}>
+              {user ? "Choisir ma classe" : "S'inscrire à l'Académie"}
+            </Link>
           </p>
 
           <section className="section level-group">

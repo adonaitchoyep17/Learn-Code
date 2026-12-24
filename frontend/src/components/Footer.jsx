@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 import { SITE_SLOGAN } from "../seo/site.js";
+import { academyRegisterHref } from "../utils/academyCta.js";
 import Logo from "./Logo.jsx";
 
 const COLUMNS = [
@@ -25,7 +27,7 @@ const COLUMNS = [
     title: "Compte",
     links: [
       { to: "/connexion", label: "Connexion" },
-      { to: "/inscription", label: "Inscription" },
+      { to: "/inscription", label: "Inscription Learn & Code" },
       { to: "/tableau-de-bord", label: "Tableau de bord" },
     ],
   },
@@ -33,6 +35,16 @@ const COLUMNS = [
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { user } = useAuth();
+  const academyCta = academyRegisterHref(user);
+  const columns = COLUMNS.map((column) =>
+    column.title === "Académie"
+      ? {
+          ...column,
+          links: [{ to: academyCta, label: "Inscription Académie" }, ...column.links],
+        }
+      : column,
+  );
 
   return (
     <footer className="site-footer">
@@ -50,7 +62,7 @@ export default function Footer() {
             </p>
           </div>
 
-          {COLUMNS.map((column) => (
+          {columns.map((column) => (
             <nav key={column.title} className="footer-col" aria-label={column.title}>
               <h2>{column.title}</h2>
               <ul>

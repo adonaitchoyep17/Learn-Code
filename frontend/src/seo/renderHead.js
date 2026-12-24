@@ -17,7 +17,7 @@ export function renderHead(seo) {
   const jsonLd = (seo?.jsonLd || [])
     .map(
       (item, index) =>
-        `<script type="application/ld+json" data-lc-jsonld="${index}">${JSON.stringify(item)}</script>`,
+        `<script type="application/ld+json" data-lc-jsonld="${index}">${JSON.stringify(item).replaceAll("<", "\\u003c")}</script>`,
     )
     .join("");
 

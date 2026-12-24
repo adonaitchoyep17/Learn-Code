@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { academyRegisterHref } from "../utils/academyCta.js";
 import Logo from "./Logo.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 
@@ -79,6 +80,15 @@ export default function Header() {
                 <li>
                   <NavLink to="/inscription" onClick={() => setOpen(false)}>
                     Inscription
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink
+                    to={academyRegisterHref(user)}
+                    className="nav-academie"
+                    onClick={() => setOpen(false)}
+                  >
+                    Inscription Académie
                   </NavLink>
                 </li>
               </>

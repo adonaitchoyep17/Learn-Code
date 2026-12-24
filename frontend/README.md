@@ -18,7 +18,7 @@ Build de production :
 npm run build
 ```
 
-Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux et matières. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux, matières et les deux pages d'inscription. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
 
 `VITE_SITE_URL` définit l'URL publique (défaut : `https://learn-code.example`). Le serveur de développement Vite et le proxy `/api` ne changent pas.
 
@@ -77,4 +77,4 @@ L'Académie côté UI réutilise les mêmes endpoints (`track=academie`, slugs `
 - `/cours/:slug/lecons/:lessonId` Leçon
 - `/cours/:slug/lecons/:lessonId/quiz` Quiz
 - `/academie` … `/academie/:level/:subject/lecons/:lessonId` (et `/quiz` sous la leçon)
-- `/connexion`, `/inscription`, `/tableau-de-bord`
+- `/connexion` (commune), `/inscription` (Learn & Code), `/academie/inscription` (Académie), `/tableau-de-bord`

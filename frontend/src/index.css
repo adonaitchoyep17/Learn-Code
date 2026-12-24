@@ -759,6 +759,7 @@ button,
 .form input[type="text"],
 .form input[type="email"],
 .form input[type="password"],
+.form select,
 .password-field input {
   min-height: 2.7rem;
   width: 100%;
@@ -839,6 +840,19 @@ button,
 .auth-card {
   width: min(28rem, 100%);
   padding: 1.3rem;
+}
+
+.auth-card-academie {
+  border-top: 4px solid var(--accent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface) 7rem);
+}
+
+.field-help {
+  margin: -0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
 }
 
 .alert {

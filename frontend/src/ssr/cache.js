@@ -19,8 +19,22 @@ export function setPrerenderData(key, value) {
 export function readPrerenderData(key) {
   if (!key) return undefined;
   if (store?.has(key)) return store.get(key);
-  if (typeof window !== "undefined" && window.__LC_DATA__ && Object.hasOwn(window.__LC_DATA__, key)) {
-    return window.__LC_DATA__[key];
+  const data = readWindowData();
+  if (data && Object.hasOwn(data, key)) {
+    return data[key];
   }
   return undefined;
+}
+
+function readWindowData() {
+  if (typeof window === "undefined") return null;
+  if (window.__LC_DATA__) return window.__LC_DATA__;
+  const node = document.getElementById("lc-data");
+  if (!node?.textContent) return null;
+  try {
+    window.__LC_DATA__ = JSON.parse(node.textContent);
+    return window.__LC_DATA__;
+  } catch {
+    return null;
+  }
 }

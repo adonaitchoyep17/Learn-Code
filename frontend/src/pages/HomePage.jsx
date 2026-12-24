@@ -6,8 +6,10 @@ import CourseCard from "../components/CourseCard.jsx";
 import HeroVisual from "../components/HeroVisual.jsx";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { absoluteUrl, SITE_DESCRIPTION, SITE_SLOGAN, siteUrl } from "../seo/site.js";
+import { academyRegisterHref } from "../utils/academyCta.js";
 
 const FAQ = [
   {
@@ -29,6 +31,8 @@ const FAQ = [
 ];
 
 export default function HomePage() {
+  const { user } = useAuth();
+  const academyCta = academyRegisterHref(user);
   const courses = useAsync(() => listCourses({ page: 1, limit: 3 }), [], "home-courses");
   const academy = useAsync(() => getAcademyOverview(), [], "academy");
   const stats = useAsync(() => getSiteStats(), [], "stats");
@@ -85,8 +89,8 @@ export default function HomePage() {
             <Link className="btn btn-primary" to="/cours">
               Voir le catalogue
             </Link>
-            <Link className="btn btn-accent" to="/academie">
-              Entrer dans l'Académie
+            <Link className="btn btn-accent" to={academyCta}>
+              {user ? "Entrer dans l'Académie" : "S'inscrire à l'Académie"}
             </Link>
           </div>
           {stats.data ? (
@@ -201,8 +205,8 @@ export default function HomePage() {
           <Link className="btn btn-primary" to="/cours">
             Parcourir les cours
           </Link>
-          <Link className="btn btn-accent" to="/academie">
-            Choisir mon niveau
+          <Link className="btn btn-accent" to={academyCta}>
+            {user ? "Choisir mon niveau" : "S'inscrire à l'Académie"}
           </Link>
         </div>
       </section>
