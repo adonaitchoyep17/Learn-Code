@@ -1,8 +1,12 @@
 import mysql from "mysql2/promise";
 import { env } from "../src/config/env.js";
 
-const testDatabase = process.env.DB_NAME_TEST || "learncode_test";
+const testDatabase = (process.env.DB_NAME_TEST || "learncode_test").replace(/[^a-zA-Z0-9_]/g, "");
 const rootPassword = process.env.MYSQL_ROOT_PASSWORD || process.env.DB_ROOT_PASSWORD || "";
+
+if (!testDatabase) {
+  throw new Error("DB_NAME_TEST est invalide.");
+}
 
 async function grantExistingUser(admin, dbUser, host) {
   const [rows] = await admin.query(

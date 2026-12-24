@@ -59,7 +59,7 @@ export async function register(req, res) {
 
   const existing = await findUserByEmail(email);
   if (existing) {
-    throw errors.conflict("Un compte existe déjà avec cette adresse e-mail.");
+    throw errors.conflict("Impossible de créer un compte avec ces informations.");
   }
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);

@@ -4,7 +4,8 @@ services:
     container_name: learncode-mysql
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      # Uniquement en local : ne pas exposer MySQL sur le réseau.
+      - "127.0.0.1:3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: learncode
