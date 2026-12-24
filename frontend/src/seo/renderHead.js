@@ -1,4 +1,4 @@
-import { absoluteUrl, pageTitle, SITE_NAME } from "./site.js";
+import { absoluteUrl, pageTitle, SITE_DESCRIPTION, SITE_NAME } from "./site.js";
 
 function escapeHtml(value) {
   return String(value)
@@ -10,9 +10,7 @@ function escapeHtml(value) {
 
 export function renderHead(seo) {
   const title = pageTitle(seo?.title);
-  const description =
-    seo?.description ||
-    "Learn & Code : apprendre la programmation et réviser le collège et le lycée, en français.";
+  const description = seo?.description || SITE_DESCRIPTION;
   const url = absoluteUrl(seo?.path || "/");
   const image = absoluteUrl(seo?.image || "/og-image.png");
   const robots = seo?.noindex ? "noindex, nofollow" : "index, follow";

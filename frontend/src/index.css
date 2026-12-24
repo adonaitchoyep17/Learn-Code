@@ -360,9 +360,28 @@ button,
   margin: 0 0 0.6rem;
 }
 
+.hero-slogan {
+  margin: -0.15rem 0 0.85rem;
+  color: var(--accent-text);
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
 .lede,
 .muted {
   color: var(--muted);
+}
+
+.footer-slogan {
+  color: var(--footer-text);
+  font-family: Georgia, "Palatino Linotype", serif;
+  font-size: 1.02rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .hero-actions,

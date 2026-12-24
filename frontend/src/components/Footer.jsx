@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { SITE_SLOGAN } from "../seo/site.js";
 import Logo from "./Logo.jsx";
 
 const COLUMNS = [
@@ -42,6 +43,7 @@ export default function Footer() {
               <Logo className="footer-mark" />
               <span>Learn & Code</span>
             </Link>
+            <p className="footer-slogan">{SITE_SLOGAN}</p>
             <p>
               Cours de programmation et Académie, de la 6e à la Terminale. Leçons, quiz et suivi de
               progression, en français.

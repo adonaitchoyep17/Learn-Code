@@ -7,7 +7,7 @@ import HeroVisual from "../components/HeroVisual.jsx";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
-import { absoluteUrl, siteUrl } from "../seo/site.js";
+import { absoluteUrl, SITE_DESCRIPTION, SITE_SLOGAN, siteUrl } from "../seo/site.js";
 
 const FAQ = [
   {
@@ -40,6 +40,8 @@ export default function HomePage() {
       name: "Learn & Code",
       url: siteUrl(),
       logo: absoluteUrl("/icon-512.png"),
+      slogan: SITE_SLOGAN,
+      description: SITE_DESCRIPTION,
     },
     {
       "@context": "https://schema.org",
@@ -47,6 +49,8 @@ export default function HomePage() {
       name: "Learn & Code",
       url: siteUrl(),
       inLanguage: "fr",
+      slogan: SITE_SLOGAN,
+      description: SITE_DESCRIPTION,
     },
     {
       "@context": "https://schema.org",
@@ -62,8 +66,8 @@ export default function HomePage() {
   return (
     <>
       <Seo
-        title="Apprendre à coder et réviser le collège et le lycée"
-        description="Learn & Code propose des cours de programmation et une Académie de la 6e à la Terminale, avec leçons, quiz et suivi de progression."
+        title="Toujours prêt à coder le futur"
+        description={SITE_DESCRIPTION}
         path="/"
         jsonLd={jsonLd}
       />
@@ -72,6 +76,7 @@ export default function HomePage() {
         <div>
           <p className="pill">Programmation · Collège · Lycée</p>
           <h1>Apprends à coder et révise tes cours, à ton rythme.</h1>
+          <p className="hero-slogan">{SITE_SLOGAN}</p>
           <p className="lede">
             Des parcours clairs pour débuter en programmation, et une Académie pour les élèves de
             6e à la Terminale. Tu avances leçon après leçon, puis tu vérifies avec un quiz.
