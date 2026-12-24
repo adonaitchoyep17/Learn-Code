@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { safeNext } from "../utils/safeNext.js";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -19,7 +20,7 @@ export default function LoginPage() {
     setPending(true);
     try {
       await login({ email, password });
-      navigate(params.get("next") || "/tableau-de-bord");
+      navigate(safeNext(params.get("next")));
     } catch (err) {
       setError(err.message);
     } finally {

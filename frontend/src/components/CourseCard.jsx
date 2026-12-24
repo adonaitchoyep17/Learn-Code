@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import CoverMedia from "./CoverMedia.jsx";
 import { levelLabel } from "../utils/levels.js";
 

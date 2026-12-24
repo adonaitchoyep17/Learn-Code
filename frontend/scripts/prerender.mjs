@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,13 +16,38 @@ function outFile(route) {
   return path.join(dist, route.replace(/^\//, ""), "index.html");
 }
 
+function themeScriptHash(html) {
+  const match = html.match(/<script>([\s\S]*?)<\/script>/);
+  if (!match) {
+    throw new Error("Script inline de thème introuvable dans le HTML pré-rendu.");
+  }
+  return `sha256-${createHash("sha256").update(match[1], "utf8").digest("base64")}`;
+}
+
+async function assertThemeCspHash(html) {
+  const hash = themeScriptHash(html);
+  const vercel = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
+  const csp = vercel.headers
+    ?.flatMap((entry) => entry.headers || [])
+    .find((header) => header.key === "Content-Security-Policy")?.value;
+  if (!csp || !csp.includes(`'${hash}'`)) {
+    throw new Error(
+      `Le hash CSP du script de thème (${hash}) est absent de frontend/vercel.json.`,
+    );
+  }
+  return hash;
+}
+
 function inject(template, appHtml, headHtml, data) {
   let html = template.replace(/<title>[\s\S]*?<\/title>/, "");
   html = html.replace(/<meta\s+name="description"[\s\S]*?>/, "");
   html = html.replace(/<meta\s+property="og:[^"]+"[\s\S]*?>/g, "");
   html = html.replace(/<meta\s+name="twitter:[^"]+"[\s\S]*?>/g, "");
   const payload = JSON.stringify(data).replaceAll("<", "\\u003c");
-  html = html.replace("</head>", `${headHtml}\n    <script>window.__LC_DATA__=${payload};</script>\n  </head>`);
+  html = html.replace(
+    "</head>",
+    `${headHtml}\n    <script type="application/json" id="lc-data">${payload}</script>\n  </head>`,
+  );
   html = html.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`);
   return html;
 }
@@ -55,6 +81,7 @@ try {
   const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
+  const themeHash = await assertThemeCspHash(template);
   const routes = ["/", "/cours", "/academie", "/connexion", "/inscription"];
   const sitemap = ["/", "/cours", "/academie"];
 
@@ -183,6 +210,7 @@ ${sitemap.map((route) => `  <url><loc>${base}${route === "/" ? "/" : route}</loc
   );
 
   console.log(`Prérendu de ${routes.length} pages, sitemap et robots.txt générés.`);
+  console.log(`Hash CSP du script de thème : ${themeHash}`);
 } finally {
   await vite.close();
 }
