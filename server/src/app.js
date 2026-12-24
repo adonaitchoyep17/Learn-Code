@@ -9,6 +9,7 @@ import rateLimit from "express-rate-limit";
 import { config } from "./config.js";
 import { log } from "./logger.js";
 import { csrfGuard } from "./auth.js";
+import { getClientIp } from "./http.js";
 import routes from "./routes.js";
 
 function allowedOrigin(origin, req) {
@@ -25,7 +26,7 @@ function helmetConfig(servingClient) {
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'"],
-        styleSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", "data:", "https:"],
         connectSrc: ["'self'", ...config.clientOrigins],
         fontSrc: ["'self'", "data:"],
@@ -43,7 +44,7 @@ export function createApp() {
   const servingClient = config.serveClient && existsSync(path.join(config.clientDist, "index.html"));
 
   app.disable("x-powered-by");
-  if (config.trustProxy) app.set("trust proxy", 1);
+  app.set("trust proxy", config.trustProxy ? 1 : false);
 
   app.use((req, res, next) => {
     req.id = randomUUID();
@@ -51,7 +52,14 @@ export function createApp() {
     const start = Date.now();
     res.on("finish", () => {
       if (!config.logRequests) return;
-      log.info("http", { id: req.id, method: req.method, path: req.originalUrl, status: res.statusCode, ms: Date.now() - start });
+      log.info("http", {
+        id: req.id,
+        method: req.method,
+        path: req.originalUrl,
+        status: res.statusCode,
+        ms: Date.now() - start,
+        ip: getClientIp(req, config.trustProxy),
+      });
     });
     next();
   });

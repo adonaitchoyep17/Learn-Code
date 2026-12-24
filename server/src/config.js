@@ -8,7 +8,16 @@ export const repoDir = path.resolve(serverDir, "..");
 
 dotenv.config({ path: path.join(serverDir, ".env") });
 
-const PLACEHOLDERS = /change-moi|changeme|example-secret|jwt_secret|password123/i;
+const PLACEHOLDERS = /change-moi|changeme|change-me|example-secret|example|jwt_secret|password123|dev-only|placeholder|learn-code/i;
+
+const WEAK_SECRETS = new Set([
+  "",
+  "change-me",
+  "change-moi",
+  "secret",
+  "jwt-secret",
+  "jwt_secret",
+]);
 
 function env(name, fallback = "") {
   const v = process.env[name];
@@ -31,13 +40,76 @@ function parseOrigins(raw) {
   return raw.split(",").map((s) => s.trim()).filter(Boolean);
 }
 
+export function distinctCharCount(secret) {
+  return new Set(String(secret || "")).size;
+}
+
+export function isLowEntropySecret(secret) {
+  const value = String(secret || "");
+  if (!value) return true;
+  if ([...value].every((ch) => ch === value[0])) return true;
+  return distinctCharCount(value) < 10;
+}
+
+export function secretProblem(name, secret, currentNodeEnv = process.env.NODE_ENV || "development") {
+  if (!secret) {
+    return `${name} manquant ou trop court (32 caractères minimum)`;
+  }
+  if (secret.length < 32) {
+    return `${name} manquant ou trop court (32 caractères minimum)`;
+  }
+  if (currentNodeEnv === "production") {
+    if (
+      WEAK_SECRETS.has(secret) ||
+      PLACEHOLDERS.test(secret) ||
+      secret.toLowerCase().includes("learn-code") ||
+      isLowEntropySecret(secret)
+    ) {
+      return `${name} trop faible pour la production.`;
+    }
+  }
+  return null;
+}
+
+export function encryptionKeyProblem(
+  secret,
+  jwtSecret,
+  currentNodeEnv = process.env.NODE_ENV || "development",
+) {
+  if (!secret) return null;
+  const problem = secretProblem("ENCRYPTION_KEY", secret, currentNodeEnv);
+  if (problem) return problem;
+  if (jwtSecret && secret === jwtSecret) {
+    return "ENCRYPTION_KEY doit être distincte de JWT_SECRET.";
+  }
+  return null;
+}
+
+export function isDemoSeedAllowed(
+  currentNodeEnv = process.env.NODE_ENV || "development",
+  allowDemoSeed = process.env.ALLOW_DEMO_SEED === "true",
+) {
+  if (currentNodeEnv === "production" && !allowDemoSeed) return false;
+  return true;
+}
+
+export function assertSecurityConfig({
+  nodeEnv = process.env.NODE_ENV || "development",
+  jwtSecret = process.env.JWT_SECRET || "",
+  encryptionKey = process.env.ENCRYPTION_KEY || "",
+} = {}) {
+  const jwtIssue = secretProblem("JWT_SECRET", jwtSecret, nodeEnv);
+  if (jwtIssue) throw new Error(jwtIssue);
+  const encryptionIssue = encryptionKeyProblem(encryptionKey, jwtSecret, nodeEnv);
+  if (encryptionIssue) throw new Error(encryptionIssue);
+}
+
 const nodeEnv = env("NODE_ENV", "development");
 const isProd = nodeEnv === "production";
 
 const jwtSecret = env("JWT_SECRET");
-if (jwtSecret.length < 32) throw new Error("JWT_SECRET manquant ou trop court (32 caractères minimum)");
-if (isProd && (PLACEHOLDERS.test(jwtSecret) || jwtSecret.length < 48))
-  throw new Error("JWT_SECRET trop faible pour la production (48 caractères aléatoires minimum)");
+const encryptionKey = env("ENCRYPTION_KEY");
+assertSecurityConfig({ nodeEnv, jwtSecret, encryptionKey });
 
 const databaseUrl = env("DATABASE_URL");
 if (!databaseUrl) throw new Error("DATABASE_URL manquant (voir server/.env.example)");
@@ -57,11 +129,13 @@ export const config = {
   port: int("PORT", 4000, 1, 65535),
   databaseUrl,
   jwtSecret,
+  encryptionKey,
   jwtExpiresIn: env("JWT_EXPIRES_IN", "7d"),
   jwtIssuer: "learn-and-code",
   jwtAudience: "learn-and-code-web",
   clientOrigins,
-  trustProxy: bool("TRUST_PROXY", isProd),
+  trustProxy: bool("TRUST_PROXY", false),
+  allowDemoSeed: process.env.ALLOW_DEMO_SEED === "true",
   serveClient: bool("SERVE_CLIENT", isProd),
   clientDist: env("CLIENT_DIST", path.join(repoDir, "client", "dist")),
   cookieName: "lc_session",

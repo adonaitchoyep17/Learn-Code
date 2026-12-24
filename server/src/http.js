@@ -10,6 +10,16 @@ export const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next))
 export const clean = (v, max) => (typeof v === "string" && v.trim() && v.length <= max ? v.trim() : null);
 export const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
+export function getClientIp(req, trustProxy = false) {
+  if (trustProxy) {
+    const forwarded = req.headers?.["x-forwarded-for"];
+    if (typeof forwarded === "string" && forwarded.trim()) {
+      return forwarded.split(",")[0].trim();
+    }
+  }
+  return req.socket?.remoteAddress || null;
+}
+
 export function intParam(req, res) {
   const n = Number(req.params.id);
   if (!Number.isInteger(n) || n < 1) {

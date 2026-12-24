@@ -9,7 +9,7 @@
     "start": "node src/index.js",
     "db:init": "node src/migrate.js",
     "db:seed": "node src/seed.js",
-    "test": "node --test test/unit.test.js",
+    "test": "node --test test/*.test.js",
     "test:api": "node --test test/integration.test.js"
   },
   "dependencies": {

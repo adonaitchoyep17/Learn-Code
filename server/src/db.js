@@ -2,23 +2,29 @@ import pg from "pg";
 import { config } from "./config.js";
 import { log } from "./logger.js";
 
-function sslConfig() {
-  const mode = config.pgSsl;
+export function sslConfig({
+  mode = config.pgSsl,
+  databaseUrl = config.databaseUrl,
+  isProd = config.isProd,
+  rejectUnauthorized = config.pgSslRejectUnauthorized,
+} = {}) {
   if (["disable", "false", "0", "allow"].includes(mode)) return false;
   if (["require", "true", "1", "verify-ca", "prefer"].includes(mode))
-    return { rejectUnauthorized: mode.startsWith("verify") ? true : config.pgSslRejectUnauthorized && mode !== "require" };
+    return { rejectUnauthorized: mode.startsWith("verify") ? true : rejectUnauthorized && mode !== "require" };
   if (mode === "verify-full") return { rejectUnauthorized: true };
 
   try {
-    const url = new URL(config.databaseUrl);
+    const url = new URL(databaseUrl);
     const sslmode = (url.searchParams.get("sslmode") || "").toLowerCase();
     if (sslmode === "disable") return false;
     if (sslmode === "require") return { rejectUnauthorized: false };
     if (sslmode === "verify-ca" || sslmode === "verify-full") return { rejectUnauthorized: true };
-    const local = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-    if (!local && config.isProd) return { rejectUnauthorized: config.pgSslRejectUnauthorized };
+    if (isProd) {
+      const local = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
+      return { rejectUnauthorized: local ? false : rejectUnauthorized };
+    }
   } catch {
-    /* URL postgres parfois sans protocole URL standard */
+    if (isProd) return { rejectUnauthorized: false };
   }
   return false;
 }

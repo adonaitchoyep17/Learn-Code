@@ -31,7 +31,7 @@ r.post("/auth/register", requireJson, h(async (req, res) => {
     );
     setSession(res, rows[0]);
     res.status(201).json({ user: rows[0] });
-  } catch (e) { dupe(res, e, "Un compte existe déjà avec cet e-mail"); }
+  } catch (e) { dupe(res, e, "Impossible de créer un compte avec ces informations."); }
 }));
 
 r.post("/auth/login", requireJson, h(async (req, res) => {

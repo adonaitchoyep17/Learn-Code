@@ -29,7 +29,7 @@ test("parseCourse accepte un cours valide", () => {
 });
 
 test("parseCourse refuse un slug, une URL et un chemin image dangereux", () => {
-  assert.equal(parseCourse({ slug: "NOPE", title: "A", category: "B", level: "Débutant", weeks: 2, description: "x", hue: 1 }).error.includes("slug"), true);
+  assert.equal(parseCourse({ slug: "NO PE", title: "A", category: "B", level: "Débutant", weeks: 2, description: "x", hue: 1 }).error.includes("slug"), true);
   const badUrl = parseCourse({
     slug: "ok-slug", title: "A", category: "B", level: "Débutant", weeks: 2, description: "x", hue: 1,
     modules: [{ title: "M", resources: [{ title: "X", url: "javascript:alert(1)" }] }],

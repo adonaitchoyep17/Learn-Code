@@ -159,7 +159,7 @@ Ne pas déployer depuis cette étape : un collègue s'en charge. Avant toute mis
 2. Définir `NODE_ENV=production`, `FRONTEND_URL` sur l'origine réelle du site, et `TRUST_PROXY=true` si l'API est derrière nginx, un load balancer ou Vercel.
 3. Activer TLS vers MySQL (`DB_SSL` vide ou `true`) et fournir `DB_SSL_CA` si l'hébergeur utilise une CA privée.
 4. Ne pas lancer `npm run seed` en production : le script refuse de s'exécuter sauf `ALLOW_DEMO_SEED=true`, et même alors il n'écrase pas un compte déjà présent. Créer le premier admin autrement.
-5. Le frontend actuel de `dev` est encore le starter Vite. Les en-têtes de sécurité sont dans `frontend/vercel.json`. Si le site Académie (PR #2) est fusionné plus tard, recalculer le hash CSP du script inline de thème et brancher `safeNext()` sur le paramètre `next` de la page de connexion.
+5. Le prototype `client/` sert les en-têtes de sécurité depuis `vercel.json`. L'API `server/` refuse en production un `JWT_SECRET` faible, active TLS PostgreSQL, et n'active `trust proxy` que si `TRUST_PROXY=true`.
 6. `main` ne contient toujours que le README : clarifier quelle application part en production (`frontend` + `backend`, ou le prototype `client`/`server` de la PR #6) avant de déployer.
 
 ## Déploiement Vercel (prototype)
@@ -168,12 +168,16 @@ Le projet Vercel `learn-code-app` construit `client/` et sert l'API du prototype
 
 Variables d'environnement à définir sur Vercel (noms uniquement) :
 
-- `DATABASE_URL`
-- `JWT_SECRET`
+- `DATABASE_URL` : URL Neon avec `sslmode=require` (TLS aussi activé par défaut si `NODE_ENV=production`)
+- `JWT_SECRET` : 32 caractères minimum, aléatoire, au moins ~10 caractères distincts, sans valeur d'exemple ni `learn-code`
+- `ENCRYPTION_KEY` : seulement si utilisée ; mêmes règles, distincte de `JWT_SECRET`
 - `CLIENT_ORIGIN`
 - `NODE_ENV`
-- `TRUST_PROXY`
+- `TRUST_PROXY` : `true` uniquement derrière le proxy Vercel
 - `COOKIE_SAMESITE`
+- `COOKIE_SECURE`
+- `ALLOW_DEMO_SEED` : laisser absent ou `false` en production
+- `PGSSLMODE` / `DB_SSL_REJECT_UNAUTHORIZED` : optionnels
 
 Aucun secret ni fichier `.env` n'est versionné.
 

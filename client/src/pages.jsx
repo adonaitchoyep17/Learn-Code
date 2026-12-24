@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router";
 import { ArrowRight, BookOpen, ChevronLeft, Clock, FileText, Users } from "lucide-react";
 import { thumb, levelClass } from "./lib.js";
 import { api } from "./api.js";

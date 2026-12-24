@@ -1,4 +1,4 @@
-import { HashRouter, Link, Route, Routes } from "react-router-dom";
+import { HashRouter, Link, Route, Routes } from "react-router";
 import { AuthProvider, useAuth } from "./auth.jsx";
 import { AuthPage, Course, Home } from "./pages.jsx";
 import Admin from "./admin.jsx";
