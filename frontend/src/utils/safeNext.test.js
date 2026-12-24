@@ -13,10 +13,13 @@ describe("safeNext", () => {
     assert.equal(safeNext("https://evil.example"), "/tableau-de-bord");
     assert.equal(safeNext("//evil.example"), "/tableau-de-bord");
     assert.equal(safeNext("/\\evil.example"), "/tableau-de-bord");
+    assert.equal(safeNext("/\\example.com"), "/tableau-de-bord");
     assert.equal(safeNext("/\\/evil.example"), "/tableau-de-bord");
     assert.equal(safeNext("\\evil.example"), "/tableau-de-bord");
     assert.equal(safeNext("/\tevil"), "/tableau-de-bord");
     assert.equal(safeNext("/%2f%2fevil.example"), "/tableau-de-bord");
+    assert.equal(safeNext("//example.com"), "/tableau-de-bord");
+    assert.equal(safeNext("https://example.com/piege"), "/tableau-de-bord");
     assert.equal(safeNext("javascript:alert(1)"), "/tableau-de-bord");
   });
 
