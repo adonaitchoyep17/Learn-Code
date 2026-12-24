@@ -1,5 +1,6 @@
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret-learn-code";
+process.env.ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || "test-encryption-key-learn-code";
 process.env.FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 process.env.DB_HOST = process.env.DB_HOST || "127.0.0.1";
 process.env.DB_PORT = process.env.DB_PORT || "3306";

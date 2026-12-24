@@ -134,6 +134,7 @@ Voir `backend/.env.example` :
 - `NODE_ENV` : `development` ou `production`
 - `FRONTEND_URL` : origine CORS autorisée du frontend (`CORS_ORIGIN` reste accepté)
 - `JWT_SECRET` : secret de signature des jetons
+- `ENCRYPTION_KEY` : clé de chiffrement des secrets 2FA
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` : connexion MySQL
 
 Le module MySQL lit ces variables et n'empêche pas le serveur de démarrer si la base est indisponible. Les routes métier, elles, ont besoin de MySQL.

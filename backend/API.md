@@ -46,9 +46,13 @@ Variables principales :
 | `PORT` | Port HTTP (défaut `3000`) |
 | `FRONTEND_URL` | Origine CORS autorisée (ex. `http://localhost:5173`) |
 | `JWT_SECRET` | Secret de signature des jetons |
-| `JWT_EXPIRES_IN` | Durée de vie du JWT (défaut `7d`) |
+| `JWT_EXPIRES_IN` | Durée de vie du JWT (défaut `12h`) |
+| `ENCRYPTION_KEY` | Clé de chiffrement des secrets 2FA |
+| `TWO_FACTOR_EXPIRES_IN` | Durée du jeton temporaire 2FA (défaut `5m`) |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Connexion MySQL |
 | `AUTH_RATE_LIMIT_WINDOW_MS`, `AUTH_RATE_LIMIT_MAX` | Limite de débit sur `/api/auth` |
+| `API_RATE_LIMIT_WINDOW_MS`, `API_RATE_LIMIT_MAX` | Limite de débit globale de l'API |
+| `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES` | Verrouillage après échecs de connexion |
 
 Aucun secret réel n'est versionné.
 
@@ -109,6 +113,17 @@ Authorization: Bearer <token>
 
 Les mots de passe sont hachés avec bcrypt. Les rôles sont `student` et `admin`.
 
+Mesures de sécurité :
+
+- politique de mot de passe à l'inscription et au changement (8 caractères, lettre et chiffre)
+- verrouillage temporaire après 5 échecs
+- sessions JWT révocables (`sid` + `token_version`)
+- secrets TOTP chiffrés au repos (AES-256-GCM)
+- limitation de débit globale et renforcée sur les routes sensibles
+- helmet, CORS limité à `FRONTEND_URL`, SQL paramétré
+
+Si la 2FA est activée, `POST /api/auth/login` ne renvoie plus `{ token, user }` tout de suite : il faut ensuite appeler `POST /api/auth/2fa/verify`. Les comptes sans 2FA conservent le format d'origine.
+
 ## Format d'erreur
 
 Toutes les erreurs suivent :
@@ -139,10 +154,14 @@ Un dépassement de limite de débit sur `/api/auth` répond `429` avec le même 
 | Méthode | Chemin | Auth | Corps | Réponse |
 |---------|--------|------|-------|---------|
 | `POST` | `/api/auth/register` | non | `{ name, email, password, grade? }` | `201 { token, user }` |
-| `POST` | `/api/auth/login` | non | `{ email, password }` | `{ token, user }` |
+| `POST` | `/api/auth/login` | non | `{ email, password }` | `{ token, user }` ou `{ requiresTwoFactor, twoFactorToken }` |
+| `POST` | `/api/auth/2fa/verify` | non | `{ twoFactorToken, code }` | `{ token, user }` |
 | `GET` | `/api/auth/me` | oui | — | `{ user }` |
+| `POST` | `/api/auth/logout` | oui | — | `{ ok: true }` |
 
-`user` : `{ id, name, email, role, grade, createdAt }`
+`user` : `{ id, name, email, role, grade, twoFactorEnabled, createdAt }`
+
+Le champ `code` accepte un TOTP à 6 chiffres ou un code de secours.
 
 `grade` (inscription, optionnel) : `6e`, `5e`, `4e`, `3e`, `2nde`, `1ere`, `terminale`.
 
@@ -269,6 +288,43 @@ Réponse :
 `GET /api/stats` → `{ courses, grades, lessons, quizzes }`
 
 `grades` est le nombre de niveaux scolaires distincts couverts par les cours `academie`.
+
+### Espace compte
+
+Toutes ces routes exigent l'authentification.
+
+| Méthode | Chemin | Corps | Réponse |
+|---------|--------|-------|---------|
+| `GET` | `/api/me/account` | — | profil, sécurité, sessions, connexions, progression |
+| `PATCH` | `/api/me/account` | `{ name?, grade? }` | `{ user }` |
+| `POST` | `/api/me/password` | `{ currentPassword, newPassword }` | `{ ok, message }` |
+| `GET` | `/api/me/sessions` | — | `{ sessions }` |
+| `DELETE` | `/api/me/sessions/:id` | — | `{ ok: true }` |
+| `POST` | `/api/me/sessions/revoke-others` | — | `{ ok: true }` |
+| `POST` | `/api/me/2fa/setup` | — | `{ secret, otpauthUrl }` |
+| `POST` | `/api/me/2fa/enable` | `{ code }` | `{ enabled, recoveryCodes }` |
+| `POST` | `/api/me/2fa/disable` | `{ password, code }` | `{ enabled: false }` |
+| `POST` | `/api/me/2fa/recovery-codes` | `{ password, code }` | `{ recoveryCodes }` |
+
+`GET /api/me/account` :
+
+```json
+{
+  "user": { "id": 1, "name": "…", "email": "…", "role": "student", "grade": "3e", "twoFactorEnabled": false, "createdAt": "…" },
+  "security": { "twoFactorEnabled": false, "recoveryCodesRemaining": 0, "passwordChangedAt": "…", "lastLoginAt": "…" },
+  "sessions": [{ "id": "…", "ip": "…", "userAgent": "…", "createdAt": "…", "lastSeenAt": "…", "expiresAt": "…", "current": true }],
+  "recentLogins": [{ "id": 1, "success": true, "ip": "…", "userAgent": "…", "createdAt": "…" }],
+  "progress": []
+}
+```
+
+Les codes de secours ne sont affichés qu'à l'activation ou à la régénération. Un changement de mot de passe ou une désactivation 2FA révoque les sessions : il faut se reconnecter.
+
+Activation 2FA :
+
+1. `POST /api/me/2fa/setup` puis scanner `otpauthUrl` dans une application TOTP
+2. `POST /api/me/2fa/enable` avec le code à 6 chiffres
+3. conserver les `recoveryCodes`
 
 ### Admin
 

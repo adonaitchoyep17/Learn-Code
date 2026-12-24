@@ -11,7 +11,17 @@ export function toPublicUser(row) {
     email: row.email,
     role: row.role,
     grade: row.grade ?? null,
+    twoFactorEnabled: Boolean(row.totp_enabled),
     createdAt: toIso(row.created_at),
+  };
+}
+
+export function toAccountUser(row) {
+  return {
+    ...toPublicUser(row),
+    lastLoginAt: toIso(row.last_login_at),
+    passwordChangedAt: toIso(row.password_changed_at),
+    updatedAt: toIso(row.updated_at),
   };
 }
 
@@ -45,5 +55,27 @@ export function toCourseDetail(row) {
     subject: row.subject ?? null,
     language: row.language ?? null,
     durationMinutes: Number(row.duration_minutes ?? 0),
+  };
+}
+
+export function toSession(row, currentSessionId) {
+  return {
+    id: row.id,
+    ip: row.ip,
+    userAgent: row.user_agent,
+    createdAt: toIso(row.created_at),
+    lastSeenAt: toIso(row.last_seen_at),
+    expiresAt: toIso(row.expires_at),
+    current: row.id === currentSessionId,
+  };
+}
+
+export function toLoginEvent(row) {
+  return {
+    id: row.id,
+    success: Boolean(row.success),
+    ip: row.ip,
+    userAgent: row.user_agent,
+    createdAt: toIso(row.created_at),
   };
 }

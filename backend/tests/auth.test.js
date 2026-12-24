@@ -29,6 +29,7 @@ describe("auth", () => {
     assert.equal(result.body.user.role, "student");
     assert.equal(result.body.user.grade, "4e");
     assert.ok(result.body.user.createdAt);
+    assert.equal(result.body.user.twoFactorEnabled, false);
     assert.equal(result.body.user.password, undefined);
   });
 

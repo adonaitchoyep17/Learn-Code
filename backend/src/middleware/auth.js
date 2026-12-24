@@ -1,4 +1,5 @@
-import { query } from "../config/db.js";
+import { findUserById } from "../models/user.model.js";
+import { findActiveSession, touchSession } from "../models/session.model.js";
 import { errors } from "../utils/errors.js";
 import { verifyToken } from "../utils/jwt.js";
 import { toPublicUser } from "../utils/serialize.js";
@@ -19,19 +20,35 @@ async function loadUserFromToken(token) {
     throw errors.unauthorized("Jeton invalide ou expiré.");
   }
 
+  if (payload.typ && payload.typ !== "access") {
+    throw errors.unauthorized("Jeton invalide ou expiré.");
+  }
+
   const userId = Number(payload.sub);
   if (!Number.isInteger(userId) || userId < 1) {
     throw errors.unauthorized("Jeton invalide ou expiré.");
   }
 
-  const rows = await query(
-    "SELECT id, name, email, role, grade, created_at FROM users WHERE id = ? LIMIT 1",
-    [userId],
-  );
-  if (!rows.length) {
+  const userRow = await findUserById(userId);
+  if (!userRow) {
     throw errors.unauthorized("Jeton invalide ou expiré.");
   }
-  return toPublicUser(rows[0]);
+
+  if (Number(payload.ver ?? 0) !== Number(userRow.token_version ?? 0)) {
+    throw errors.unauthorized("Jeton invalide ou expiré.");
+  }
+
+  if (payload.sid) {
+    const session = await findActiveSession(payload.sid, userId);
+    if (!session) {
+      throw errors.unauthorized("Session expirée ou révoquée.");
+    }
+    await touchSession(payload.sid);
+  }
+
+  const user = toPublicUser(userRow);
+  user.tokenVersion = Number(userRow.token_version ?? 0);
+  return { user, sessionId: payload.sid || null };
 }
 
 export async function requireAuth(req, _res, next) {
@@ -40,7 +57,9 @@ export async function requireAuth(req, _res, next) {
     if (!token) {
       throw errors.unauthorized("Authentification requise.");
     }
-    req.user = await loadUserFromToken(token);
+    const { user, sessionId } = await loadUserFromToken(token);
+    req.user = user;
+    req.sessionId = sessionId;
     next();
   } catch (error) {
     next(error);
@@ -52,10 +71,13 @@ export async function optionalAuth(req, _res, next) {
     const token = readBearer(req);
     if (!token) {
       req.user = null;
+      req.sessionId = null;
       next();
       return;
     }
-    req.user = await loadUserFromToken(token);
+    const { user, sessionId } = await loadUserFromToken(token);
+    req.user = user;
+    req.sessionId = sessionId;
     next();
   } catch (error) {
     next(error);

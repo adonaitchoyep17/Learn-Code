@@ -25,14 +25,30 @@ export function parseEmail(value) {
   return email;
 }
 
-export function parsePassword(value) {
-  if (typeof value !== "string" || value.length < 8) {
-    throw errors.validation("Le mot de passe doit contenir au moins 8 caractères.");
+export function parseLoginPassword(value) {
+  if (typeof value !== "string" || value.length < 1) {
+    throw errors.validation("Le mot de passe est obligatoire.");
   }
   if (value.length > 72) {
     throw errors.validation("Le mot de passe est trop long.");
   }
   return value;
+}
+
+export function parsePassword(value) {
+  const password = parseLoginPassword(value);
+  if (password.length < 8) {
+    throw errors.validation("Le mot de passe doit contenir au moins 8 caractères.");
+  }
+  if (!/[A-Za-zÀ-ÿ]/.test(password) || !/\d/.test(password)) {
+    throw errors.validation("Le mot de passe doit contenir au moins une lettre et un chiffre.");
+  }
+  return password;
+}
+
+export function parseTotpCode(value) {
+  const code = requireString(value, "code", { min: 6, max: 16 }).replace(/\s+/g, "");
+  return code;
 }
 
 export function parseOptionalGrade(value) {

@@ -14,6 +14,9 @@ async function resetCatalog(connection) {
   await connection.query("TRUNCATE TABLE quizzes");
   await connection.query("TRUNCATE TABLE lessons");
   await connection.query("TRUNCATE TABLE courses");
+  await connection.query("TRUNCATE TABLE user_recovery_codes");
+  await connection.query("TRUNCATE TABLE auth_sessions");
+  await connection.query("TRUNCATE TABLE login_events");
   await connection.query("SET FOREIGN_KEY_CHECKS = 1");
 }
 
@@ -27,7 +30,14 @@ async function seedUsersRows(connection) {
          name = VALUES(name),
          password_hash = VALUES(password_hash),
          role = VALUES(role),
-         grade = VALUES(grade)`,
+         grade = VALUES(grade),
+         totp_enabled = 0,
+         totp_secret_enc = NULL,
+         totp_pending_secret_enc = NULL,
+         token_version = 0,
+         failed_login_count = 0,
+         locked_until = NULL,
+         password_changed_at = CURRENT_TIMESTAMP`,
       [user.name, user.email, passwordHash, user.role, user.grade],
     );
   }

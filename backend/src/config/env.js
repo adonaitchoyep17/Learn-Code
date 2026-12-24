@@ -20,9 +20,16 @@ export const env = {
   frontendUrl,
   corsOrigin: frontendUrl,
   jwtSecret: process.env.JWT_SECRET || "",
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "12h",
+  twoFactorExpiresIn: process.env.TWO_FACTOR_EXPIRES_IN || "5m",
+  encryptionKey: process.env.ENCRYPTION_KEY || "",
   authRateLimitWindowMs: readNumber(process.env.AUTH_RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
-  authRateLimitMax: readNumber(process.env.AUTH_RATE_LIMIT_MAX, 30),
+  authRateLimitMax: readNumber(process.env.AUTH_RATE_LIMIT_MAX, 20),
+  apiRateLimitWindowMs: readNumber(process.env.API_RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
+  apiRateLimitMax: readNumber(process.env.API_RATE_LIMIT_MAX, 300),
+  loginMaxFailures: readNumber(process.env.LOGIN_MAX_FAILURES, 5),
+  loginLockMinutes: readNumber(process.env.LOGIN_LOCK_MINUTES, 15),
+  trustProxy: process.env.TRUST_PROXY === "true",
   db: {
     host: process.env.DB_HOST || "127.0.0.1",
     port: readNumber(process.env.DB_PORT, 3306),
@@ -32,8 +39,28 @@ export const env = {
   },
 };
 
+const WEAK_SECRETS = new Set([
+  "",
+  "change-me",
+  "change-me-jwt-secret-dev-only",
+  "secret",
+  "jwt-secret",
+]);
+
 export function assertJwtSecret() {
   if (!env.jwtSecret) {
     throw new Error("JWT_SECRET est requis. Copie backend/.env.example vers backend/.env.");
+  }
+}
+
+export function assertSecurityConfig() {
+  assertJwtSecret();
+  if (env.nodeEnv === "production") {
+    if (env.jwtSecret.length < 32 || WEAK_SECRETS.has(env.jwtSecret)) {
+      throw new Error("JWT_SECRET trop faible pour la production.");
+    }
+    if (!env.encryptionKey || env.encryptionKey.length < 32) {
+      throw new Error("ENCRYPTION_KEY (32 caractères minimum) est requis en production.");
+    }
   }
 }
