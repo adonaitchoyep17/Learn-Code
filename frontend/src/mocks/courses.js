@@ -19,6 +19,41 @@ function cover(label, from, to) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+const COVERS = {
+  web: {
+    image: "/covers/developpement-web.webp",
+    imageAlt: "Maquette d'un site sur un écran et un téléphone, avec des symboles de code",
+  },
+  programmation: {
+    image: "/covers/programmation.webp",
+    imageAlt: "Ordinateur portable affichant une leçon de code, un organigramme et des livres",
+  },
+  htmlCss: {
+    image: "/covers/html-css.webp",
+    imageAlt: "Logos HTML5 et CSS3, deux boucliers marqués 5 et 3",
+  },
+  python: {
+    image: "/covers/python.webp",
+    imageAlt: "Logo Python, deux serpents bleu et orange",
+  },
+  sql: {
+    image: "/covers/sql.webp",
+    imageAlt: "Logo SQL, pile de bases de données avec des chevrons de requête",
+  },
+  java: {
+    image: "/covers/java.webp",
+    imageAlt: "Logo Java, une tasse de café bleue avec une vapeur orange",
+  },
+  cpp: {
+    image: "/covers/cpp.webp",
+    imageAlt: "Logo C++, hexagone bleu avec la lettre C et deux signes plus",
+  },
+  arduino: {
+    image: "/covers/arduino.webp",
+    imageAlt: "Logo Arduino, symbole infini et signe plus sur un circuit",
+  },
+};
+
 function lesson(order, slug, title, durationMin, content) {
   return { id: slug, slug, title, order, durationMin, content };
 }
@@ -44,7 +79,8 @@ export const COURSES = [
     description:
       "Construis tes premières pages web : structure HTML, mise en forme CSS et mise en page responsive.",
     level: "Débutant",
-    image: cover("HTML & CSS", "#1A4A7A", "#0C1D31"),
+    image: COVERS.htmlCss.image,
+    imageAlt: COVERS.htmlCss.imageAlt,
     lessonCount: 5,
     category: "code",
     lessons: [
@@ -195,7 +231,8 @@ N'oublie pas la balise viewport dans le HTML :
     description:
       "Variables, fonctions, tableaux et DOM : les bases pour rendre une page interactive.",
     level: "Débutant",
-    image: cover("JavaScript", "#2A6AA8", "#1A416C"),
+    image: COVERS.programmation.image,
+    imageAlt: COVERS.programmation.imageAlt,
     lessonCount: 5,
     category: "code",
     lessons: [
@@ -313,7 +350,8 @@ Les API REST de Learn & Code renvoient du JSON. En cas d'erreur, le corps a la f
     description:
       "Découvre Python pas à pas : affichage, conditions, boucles et petites fonctions utiles.",
     level: "Débutant",
-    image: cover("Python", "#1B5E4A", "#0C1D31"),
+    image: COVERS.python.image,
+    imageAlt: COVERS.python.imageAlt,
     lessonCount: 4,
     category: "code",
     lessons: [
@@ -413,6 +451,7 @@ Une fonction claire a un nom explicite et un seul rôle.`,
       "Versionne ton code, crée des branches et collabore sereinement avec Git et GitHub.",
     level: "Intermédiaire",
     image: cover("Git", "#8A3B12", "#0C1D31"),
+    imageAlt: "Couverture illustrée du parcours Git et GitHub",
     lessonCount: 4,
     category: "code",
     lessons: [
@@ -499,7 +538,8 @@ Sur GitHub, une *pull request* propose d'intégrer ta branche. L'équipe relit l
     description:
       "Composants, props, état et listes : construis une interface React claire et réutilisable.",
     level: "Intermédiaire",
-    image: cover("React", "#1A416C", "#3B82C4"),
+    image: COVERS.web.image,
+    imageAlt: COVERS.web.imageAlt,
     lessonCount: 4,
     category: "code",
     lessons: [
@@ -599,7 +639,8 @@ useEffect(() => {
     description:
       "Tables, SELECT, filtres et jointures : interroge une base MySQL avec des requêtes claires.",
     level: "Intermédiaire",
-    image: cover("SQL", "#3D2A6D", "#0C1D31"),
+    image: COVERS.sql.image,
+    imageAlt: COVERS.sql.imageAlt,
     lessonCount: 4,
     category: "code",
     lessons: [
@@ -686,6 +727,311 @@ Une jointure rapproche des lignes qui partagent une clé.`,
       ]),
     ],
   },
+  {
+    id: "c-java",
+    slug: "java-premiers-programmes",
+    title: "Java : premiers programmes",
+    description:
+      "Écris tes premiers programmes Java : classe, méthode main, variables, conditions et boucles.",
+    level: "Débutant",
+    image: COVERS.java.image,
+    imageAlt: COVERS.java.imageAlt,
+    lessonCount: 3,
+    category: "code",
+    lessons: [
+      lesson(
+        1,
+        "classe-et-main",
+        "Classe et méthode main",
+        12,
+        `# Classe et méthode main
+
+Un programme Java vit dans une **classe**. L'exécution commence dans la méthode \`main\`.
+
+\`\`\`java
+public class Bonjour {
+  public static void main(String[] args) {
+    System.out.println("Bonjour");
+  }
+}
+\`\`\`
+
+- Le nom du fichier public doit correspondre au nom de la classe : \`Bonjour.java\`.
+- \`System.out.println\` affiche une ligne dans la console.
+
+> Compile avec \`javac Bonjour.java\`, puis lance avec \`java Bonjour\`.`,
+      ),
+      lesson(
+        2,
+        "variables-java",
+        "Variables et types",
+        12,
+        `# Variables et types
+
+Java est un langage **typé** : chaque variable a un type déclaré.
+
+\`\`\`java
+int age = 16;
+double moyenne = 14.5;
+String prenom = "Amina";
+boolean inscrit = true;
+\`\`\`
+
+- \`int\` : nombre entier.
+- \`double\` : nombre à virgule.
+- \`String\` : texte.
+- \`boolean\` : vrai ou faux.`,
+      ),
+      lesson(
+        3,
+        "conditions-boucles-java",
+        "Conditions et boucles",
+        14,
+        `# Conditions et boucles
+
+\`if\` choisit un chemin. \`for\` répète un bloc un nombre connu de fois.
+
+\`\`\`java
+if (age >= 18) {
+  System.out.println("Majeur");
+} else {
+  System.out.println("Mineur");
+}
+
+for (int i = 1; i <= 3; i++) {
+  System.out.println(i);
+}
+\`\`\`
+
+Les accolades \`{ }\` délimitent chaque bloc.`,
+      ),
+    ],
+    quizzes: [
+      quiz("java-bases", "Quiz : bases Java", [
+        q("q1", "Où commence l'exécution d'un programme Java ?", [
+          ["a", "Dans la méthode main"],
+          ["b", "Dans le constructeur uniquement"],
+          ["c", "Dans le fichier CSS"],
+        ], "a"),
+        q("q2", "Quel type stocke le texte \"Amina\" ?", [
+          ["a", "int"],
+          ["b", "String"],
+          ["c", "boolean"],
+        ], "b"),
+        q("q3", "Que fait System.out.println ?", [
+          ["a", "Il lit le clavier"],
+          ["b", "Il affiche une ligne dans la console"],
+          ["c", "Il crée une base de données"],
+        ], "b"),
+      ]),
+    ],
+  },
+  {
+    id: "c-cpp",
+    slug: "cpp-bases",
+    title: "C++ : les bases",
+    description:
+      "Découvre C++ : programme minimal, types, entrées-sorties et premières fonctions.",
+    level: "Intermédiaire",
+    image: COVERS.cpp.image,
+    imageAlt: COVERS.cpp.imageAlt,
+    lessonCount: 3,
+    category: "code",
+    lessons: [
+      lesson(
+        1,
+        "programme-minimal",
+        "Un programme C++ minimal",
+        12,
+        `# Un programme C++ minimal
+
+Un programme C++ commence dans \`main\`. La bibliothèque \`iostream\` fournit l'affichage.
+
+\`\`\`cpp
+#include <iostream>
+
+int main() {
+  std::cout << "Bonjour" << std::endl;
+  return 0;
+}
+\`\`\`
+
+- \`#include\` importe une bibliothèque.
+- \`std::cout\` écrit dans la console.
+- \`return 0\` indique que le programme s'est terminé normalement.`,
+      ),
+      lesson(
+        2,
+        "types-et-cin",
+        "Types et saisie",
+        12,
+        `# Types et saisie
+
+\`\`\`cpp
+int age = 16;
+double note = 14.5;
+std::string prenom = "Amina";
+
+std::cout << "Ton âge ? ";
+std::cin >> age;
+\`\`\`
+
+- \`int\` et \`double\` stockent des nombres.
+- \`std::string\` stocke du texte. Il faut \`#include <string>\`.
+- \`std::cin\` lit une valeur saisie au clavier.`,
+      ),
+      lesson(
+        3,
+        "fonctions-cpp",
+        "Écrire une fonction",
+        14,
+        `# Écrire une fonction
+
+Une fonction a un type de retour, un nom et des paramètres.
+
+\`\`\`cpp
+int somme(int a, int b) {
+  return a + b;
+}
+
+int main() {
+  std::cout << somme(2, 3) << std::endl;
+  return 0;
+}
+\`\`\`
+
+\`somme(2, 3)\` renvoie \`5\`. Le \`return\` rend le résultat à l'appelant.`,
+      ),
+    ],
+    quizzes: [
+      quiz("cpp-bases", "Quiz : bases C++", [
+        q("q1", "Quelle fonction est le point d'entrée d'un programme C++ ?", [
+          ["a", "main"],
+          ["b", "start"],
+          ["c", "cout"],
+        ], "a"),
+        q("q2", "À quoi sert std::cout ?", [
+          ["a", "À lire le clavier"],
+          ["b", "À afficher dans la console"],
+          ["c", "À compiler le fichier"],
+        ], "b"),
+        q("q3", "Que renvoie une fonction déclarée int somme(...) ?", [
+          ["a", "Un texte"],
+          ["b", "Un entier"],
+          ["c", "Rien, toujours"],
+        ], "b"),
+      ]),
+    ],
+  },
+  {
+    id: "c-arduino",
+    slug: "arduino-premiers-montages",
+    title: "Arduino : premiers montages",
+    description:
+      "Programme une carte Arduino : structure setup et loop, broches, LED et lecture d'un bouton.",
+    level: "Débutant",
+    image: COVERS.arduino.image,
+    imageAlt: COVERS.arduino.imageAlt,
+    lessonCount: 3,
+    category: "code",
+    lessons: [
+      lesson(
+        1,
+        "setup-et-loop",
+        "setup et loop",
+        12,
+        `# setup et loop
+
+Un croquis Arduino a deux fonctions obligatoires.
+
+\`\`\`cpp
+void setup() {
+  // exécuté une seule fois au démarrage
+}
+
+void loop() {
+  // répété en boucle tant que la carte est alimentée
+}
+\`\`\`
+
+- \`setup\` prépare les broches et la liaison série.
+- \`loop\` contient le comportement qui se répète.
+
+Le langage des croquis Arduino est proche du **C++**.`,
+      ),
+      lesson(
+        2,
+        "allumer-une-led",
+        "Allumer une LED",
+        14,
+        `# Allumer une LED
+
+\`\`\`cpp
+const int led = 13;
+
+void setup() {
+  pinMode(led, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(led, HIGH);
+  delay(500);
+  digitalWrite(led, LOW);
+  delay(500);
+}
+\`\`\`
+
+- \`pinMode\` choisit une broche en sortie.
+- \`HIGH\` allume, \`LOW\` éteint.
+- \`delay(500)\` attend 500 millisecondes.
+
+La broche 13 est souvent reliée à la LED intégrée de la carte.`,
+      ),
+      lesson(
+        3,
+        "lire-un-bouton",
+        "Lire un bouton",
+        14,
+        `# Lire un bouton
+
+\`\`\`cpp
+const int bouton = 2;
+const int led = 13;
+
+void setup() {
+  pinMode(bouton, INPUT_PULLUP);
+  pinMode(led, OUTPUT);
+}
+
+void loop() {
+  int etat = digitalRead(bouton);
+  digitalWrite(led, etat == LOW ? HIGH : LOW);
+}
+\`\`\`
+
+\`INPUT_PULLUP\` active la résistance interne. Avec ce montage, le bouton appuyé renvoie \`LOW\`.`,
+      ),
+    ],
+    quizzes: [
+      quiz("arduino-bases", "Quiz : bases Arduino", [
+        q("q1", "Quelle fonction s'exécute une seule fois au démarrage ?", [
+          ["a", "loop"],
+          ["b", "setup"],
+          ["c", "delay"],
+        ], "b"),
+        q("q2", "Que fait digitalWrite(led, HIGH) ?", [
+          ["a", "Il éteint la broche"],
+          ["b", "Il met la broche à l'état haut"],
+          ["c", "Il lit un bouton"],
+        ], "b"),
+        q("q3", "À quoi sert delay(500) ?", [
+          ["a", "À attendre 500 millisecondes"],
+          ["b", "À changer de broche"],
+          ["c", "À compiler le croquis"],
+        ], "a"),
+      ]),
+    ],
+  },
 ];
 
 export function courseSummaries() {
@@ -696,6 +1042,7 @@ export function courseSummaries() {
     description: course.description,
     level: course.level,
     image: course.image,
+    imageAlt: course.imageAlt,
     lessonCount: course.lessonCount,
     category: course.category,
   }));

@@ -11,7 +11,7 @@ const LEVELS = ["", "Débutant", "Intermédiaire"];
 export default function CatalogPage() {
   const [page, setPage] = useState(1);
   const [level, setLevel] = useState("");
-  const query = useMemo(() => ({ page, limit: 6, level: level || undefined }), [page, level]);
+  const query = useMemo(() => ({ page, limit: 12, level: level || undefined }), [page, level]);
   const cacheKey = query.page === 1 && !query.level ? "catalog" : undefined;
   const { data, error, loading } = useAsync(
     () => listCourses(query),
@@ -39,12 +39,15 @@ export default function CatalogPage() {
     <>
       <Seo
         title="Catalogue de cours de programmation"
-        description="Parcours HTML, CSS, JavaScript, Python, Git, React et SQL, avec leçons et quiz."
+        description="Parcours HTML, CSS, JavaScript, Python, Java, C++, Arduino, Git, React et SQL, avec leçons et quiz."
         path="/cours"
         jsonLd={jsonLd}
       />
       <h1>Catalogue de cours</h1>
-      <p className="lede">Des parcours de programmation, du premier HTML jusqu'à SQL et React.</p>
+      <p className="lede">
+        Des parcours de programmation : HTML, CSS, JavaScript, Python, Java, C++, Arduino, Git, React
+        et SQL.
+      </p>
 
       <div className="filters" role="group" aria-label="Filtrer par niveau">
         {LEVELS.map((item) => (

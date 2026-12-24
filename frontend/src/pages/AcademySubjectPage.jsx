@@ -56,6 +56,13 @@ export default function AcademySubjectPage() {
           <h1>
             {data.course.title} · {data.level.label}
           </h1>
+          <img
+            className="course-cover"
+            src={data.course.image}
+            alt={data.course.imageAlt || `Illustration du parcours ${data.course.title}`}
+            width="960"
+            height="540"
+          />
           <p className="lede">{data.course.description}</p>
           {data.course.chapters.map((chapter) => (
             <section key={chapter.slug} className="section">

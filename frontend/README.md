@@ -24,6 +24,24 @@ Le build compile l'application puis pré-rend les pages publiques en HTML (`scri
 
 En production, l'hébergeur doit servir `cours/index.html` pour `/cours` (et de même pour les autres routes pré-rendues), sans renvoyer systématiquement la page d'accueil.
 
+## Illustrations des cours
+
+Les couvertures WebP sont dans `public/covers/` :
+
+| Fichier | Cours |
+|---------|--------|
+| `html-css.webp` | HTML & CSS pour débuter (logos HTML5 et CSS3) |
+| `developpement-web.webp` | React : interfaces interactives |
+| `programmation.webp` | JavaScript moderne |
+| `python.webp` | Python : premiers pas |
+| `java.webp` | Java : premiers programmes |
+| `cpp.webp` | C++ : les bases |
+| `arduino.webp` | Arduino : premiers montages |
+| `sql.webp` | SQL et bases de données |
+| `securite-informatique.webp` | Informatique (Académie, tous les niveaux) |
+
+Git et GitHub garde une couverture générée : aucune illustration fournie ne montre le versionnement.
+
 ## Données : mock ou API réelle
 
 Tous les accès réseau passent par `src/api/`. Le commutateur est la variable `VITE_USE_MOCK` :
@@ -77,7 +95,8 @@ Liste paginée :
       "title": "HTML & CSS pour débuter",
       "description": "…",
       "level": "Débutant",
-      "image": "https://…",
+      "image": "/covers/developpement-web.webp",
+      "imageAlt": "Maquette d'un site sur un écran et un téléphone, avec des symboles de code",
       "lessonCount": 5
     }
   ],

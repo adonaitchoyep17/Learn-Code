@@ -343,11 +343,20 @@ button,
   flex-direction: column;
 }
 
-.card img {
+.card img,
+.course-cover {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   background: var(--code-bg);
+}
+
+.course-cover {
+  max-width: 42rem;
+  margin: 0.85rem 0 0.2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
 }
 
 .card-body {

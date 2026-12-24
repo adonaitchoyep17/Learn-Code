@@ -100,7 +100,7 @@ try {
       return;
     }
     if (route === "/cours") {
-      cache.setPrerenderData("catalog", await listCourses({ page: 1, limit: 6 }));
+      cache.setPrerenderData("catalog", await listCourses({ page: 1, limit: 12 }));
       return;
     }
     if (route === "/academie") {

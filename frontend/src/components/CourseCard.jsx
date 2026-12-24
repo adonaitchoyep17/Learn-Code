@@ -1,14 +1,14 @@
 import { Link } from "react-router-dom";
 
 export default function CourseCard({ course, to, eager = false }) {
-  const alt = `Illustration du parcours ${course.title}`;
+  const alt = course.imageAlt || `Illustration du parcours ${course.title}`;
   return (
     <article className="card">
       <img
         src={course.image}
         alt={alt}
-        width="640"
-        height="360"
+        width="960"
+        height="540"
         loading={eager ? "eager" : "lazy"}
         decoding="async"
       />

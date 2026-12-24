@@ -276,6 +276,7 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
           title: subject.title,
           description: subject.description,
           image: subject.image,
+          imageAlt: subject.imageAlt,
           level: subject.level,
           lessonCount: subject.lessonCount,
           chapters: subject.chapters,

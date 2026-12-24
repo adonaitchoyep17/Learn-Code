@@ -40,6 +40,13 @@ export default function CoursePage() {
           />
           <Breadcrumbs items={crumbs} />
           <h1>{data.title}</h1>
+          <img
+            className="course-cover"
+            src={data.image}
+            alt={data.imageAlt || `Illustration du parcours ${data.title}`}
+            width="960"
+            height="540"
+          />
           <p className="lede">{data.description}</p>
           <div className="meta">
             <span className="pill">{data.level}</span>
