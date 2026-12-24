@@ -1,14 +1,16 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { THEME_KEY } from "../api/config.js";
 
 const ThemeContext = createContext(null);
 
 function systemTheme() {
+  if (typeof window === "undefined") return "day";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
 }
 
 function readStoredTheme() {
   try {
+    if (typeof localStorage === "undefined") return null;
     const stored = localStorage.getItem(THEME_KEY);
     if (stored === "day" || stored === "night") return stored;
   } catch {
@@ -18,15 +20,22 @@ function readStoredTheme() {
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(() => {
-    if (typeof document !== "undefined") {
-      return document.documentElement.getAttribute("data-theme") || systemTheme();
-    }
-    return "day";
-  });
-  const [followsSystem, setFollowsSystem] = useState(() => readStoredTheme() === null);
+  const [theme, setThemeState] = useState("day");
+  const [followsSystem, setFollowsSystem] = useState(true);
 
   useEffect(() => {
+    const stored = readStoredTheme();
+    setFollowsSystem(stored === null);
+    setThemeState(stored || document.documentElement.getAttribute("data-theme") || systemTheme());
+  }, []);
+
+  const themeReady = useRef(false);
+
+  useEffect(() => {
+    if (!themeReady.current) {
+      themeReady.current = true;
+      return;
+    }
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 

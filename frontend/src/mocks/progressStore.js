@@ -7,9 +7,21 @@ const DEMO_USER = {
   password: "LearnCode1!",
 };
 
+const memory = new Map();
+
+function storage() {
+  if (typeof localStorage === "undefined") {
+    return {
+      getItem: (key) => (memory.has(key) ? memory.get(key) : null),
+      setItem: (key, value) => memory.set(key, String(value)),
+    };
+  }
+  return localStorage;
+}
+
 function readJson(key, fallback) {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = storage().getItem(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch {
     return fallback;
@@ -18,7 +30,7 @@ function readJson(key, fallback) {
 
 function writeJson(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    storage().setItem(key, JSON.stringify(value));
   } catch {
     /* ignore */
   }

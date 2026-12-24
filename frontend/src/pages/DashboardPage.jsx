@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { getProgress } from "../api/progress.js";
 import ProgressBar from "../components/ProgressBar.jsx";
+import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
@@ -11,6 +12,12 @@ export default function DashboardPage() {
 
   return (
     <>
+      <Seo
+        title="Tableau de bord"
+        description="Suivi de progression Learn & Code."
+        path="/tableau-de-bord"
+        noindex
+      />
       <h1>Tableau de bord</h1>
       <p className="lede">Bonjour {user?.name}. Voici ta progression, cours par cours.</p>
       <StatusMessage

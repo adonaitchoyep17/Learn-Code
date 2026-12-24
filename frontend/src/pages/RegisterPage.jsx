@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function RegisterPage() {
@@ -27,6 +28,12 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-wrap">
+      <Seo
+        title="Inscription"
+        description="Crée un compte Learn & Code pour enregistrer tes leçons et tes quiz."
+        path="/inscription"
+        noindex
+      />
       <section className="auth-card">
         <h1>Inscription</h1>
         <form className="form" onSubmit={onSubmit}>

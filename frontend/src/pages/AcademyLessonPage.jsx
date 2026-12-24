@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { completeAcademyLesson, getAcademyLesson } from "../api/academy.js";
+import Breadcrumbs, { breadcrumbJsonLd } from "../components/Breadcrumbs.jsx";
 import MarkdownContent from "../components/MarkdownContent.jsx";
+import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
+import { siteUrl } from "../seo/site.js";
 
 export default function AcademyLessonPage() {
   const { levelSlug, subjectSlug, lessonSlug } = useParams();
@@ -12,6 +15,7 @@ export default function AcademyLessonPage() {
   const { data, error, loading } = useAsync(
     () => getAcademyLesson(levelSlug, subjectSlug, lessonSlug),
     [levelSlug, subjectSlug, lessonSlug],
+    `academy-lesson:${levelSlug}:${subjectSlug}:${lessonSlug}`,
   );
   const [done, setDone] = useState(false);
   const [actionError, setActionError] = useState(null);
@@ -39,11 +43,33 @@ export default function AcademyLessonPage() {
       <StatusMessage loading={loading} error={error} />
       {data ? (
         <article>
-          <p className="muted">
-            <Link to={`/academie/${levelSlug}/${subjectSlug}`}>
-              {data.course.title} · {data.level.label}
-            </Link>
-          </p>
+          <Seo
+            title={`${data.lesson.title} — ${data.course.title} ${data.level.label}`}
+            description={`Leçon d'Académie : ${data.lesson.title}, ${data.course.title} en ${data.level.name}.`}
+            path={lessonPath}
+            type="article"
+            jsonLd={[
+              breadcrumbJsonLd(
+                [
+                  { href: "/", label: "Accueil" },
+                  { href: "/academie", label: "Académie" },
+                  { href: `/academie/${levelSlug}`, label: data.level.label },
+                  { href: `/academie/${levelSlug}/${subjectSlug}`, label: data.course.title },
+                  { href: lessonPath, label: data.lesson.title },
+                ],
+                siteUrl(),
+              ),
+            ]}
+          />
+          <Breadcrumbs
+            items={[
+              { href: "/", label: "Accueil" },
+              { href: "/academie", label: "Académie" },
+              { href: `/academie/${levelSlug}`, label: data.level.name },
+              { href: `/academie/${levelSlug}/${subjectSlug}`, label: data.course.title },
+              { label: data.lesson.title },
+            ]}
+          />
           <h1>{data.lesson.title}</h1>
           <p className={isDone ? "status-done" : "status-todo"}>{isDone ? "Terminée" : "À faire"}</p>
           <MarkdownContent source={data.lesson.content} />

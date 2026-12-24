@@ -1,9 +1,22 @@
 import { useEffect, useState } from "react";
+import { readPrerenderData } from "../ssr/cache.js";
 
-export function useAsync(factory, deps) {
-  const [state, setState] = useState({ data: null, error: null, loading: true });
+function initialState(cacheKey) {
+  const cached = readPrerenderData(cacheKey);
+  if (cached !== undefined) return { data: cached, error: null, loading: false };
+  return { data: null, error: null, loading: true };
+}
+
+export function useAsync(factory, deps, cacheKey) {
+  const [state, setState] = useState(() => initialState(cacheKey));
 
   useEffect(() => {
+    const cached = readPrerenderData(cacheKey);
+    if (cached !== undefined) {
+      setState({ data: cached, error: null, loading: false });
+      return undefined;
+    }
+
     let active = true;
     setState({ data: null, error: null, loading: true });
     factory()

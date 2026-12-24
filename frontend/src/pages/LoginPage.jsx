@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function LoginPage() {
@@ -27,6 +28,12 @@ export default function LoginPage() {
 
   return (
     <div className="auth-wrap">
+      <Seo
+        title="Connexion"
+        description="Connecte-toi à Learn & Code pour suivre ta progression."
+        path="/connexion"
+        noindex
+      />
       <section className="auth-card">
         <h1>Connexion</h1>
         <p className="muted">Compte de démonstration : eleve@learncode.cm / LearnCode1!</p>

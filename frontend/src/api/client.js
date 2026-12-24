@@ -12,6 +12,7 @@ export class ApiError extends Error {
 
 export function getToken() {
   try {
+    if (typeof localStorage === "undefined") return null;
     return localStorage.getItem(TOKEN_KEY);
   } catch {
     return null;

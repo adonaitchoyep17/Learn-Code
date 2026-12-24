@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { listCourses } from "../api/courses.js";
 import CourseCard from "../components/CourseCard.jsx";
+import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
+import { siteUrl } from "../seo/site.js";
 
 const LEVELS = ["", "Débutant", "Intermédiaire"];
 
@@ -10,10 +12,37 @@ export default function CatalogPage() {
   const [page, setPage] = useState(1);
   const [level, setLevel] = useState("");
   const query = useMemo(() => ({ page, limit: 6, level: level || undefined }), [page, level]);
-  const { data, error, loading } = useAsync(() => listCourses(query), [query.page, query.level]);
+  const cacheKey = query.page === 1 && !query.level ? "catalog" : undefined;
+  const { data, error, loading } = useAsync(
+    () => listCourses(query),
+    [query.page, query.level],
+    cacheKey,
+  );
+
+  const jsonLd = data?.data
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Catalogue de cours Learn & Code",
+          itemListElement: data.data.map((course, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${siteUrl()}/cours/${course.slug}`,
+            name: course.title,
+          })),
+        },
+      ]
+    : [];
 
   return (
     <>
+      <Seo
+        title="Catalogue de cours de programmation"
+        description="Parcours HTML, CSS, JavaScript, Python, Git, React et SQL, avec leçons et quiz."
+        path="/cours"
+        jsonLd={jsonLd}
+      />
       <h1>Catalogue de cours</h1>
       <p className="lede">Des parcours de programmation, du premier HTML jusqu'à SQL et React.</p>
 

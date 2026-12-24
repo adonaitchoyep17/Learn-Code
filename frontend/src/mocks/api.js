@@ -21,6 +21,7 @@ import {
 } from "./progressStore.js";
 
 function delay(ms = 180) {
+  if (import.meta.env.SSR) return Promise.resolve();
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
@@ -223,6 +224,24 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
         total: result.total,
       });
       return result;
+    }
+
+    if (method === "GET" && pathname === "/stats") {
+      const academyLessons = ACADEMY_LEVELS.length * 6 * 6;
+      const academyQuizzes = ACADEMY_LEVELS.length * 6;
+      const courseLessons = COURSES.reduce((sum, course) => sum + course.lessonCount, 0);
+      const courseQuizzes = COURSES.reduce((sum, course) => sum + course.quizzes.length, 0);
+      return {
+        courses: COURSES.length,
+        courseLessons,
+        courseQuizzes,
+        levels: ACADEMY_LEVELS.length,
+        subjects: 6,
+        academyLessons,
+        academyQuizzes,
+        quizzes: courseQuizzes + academyQuizzes,
+        lessons: courseLessons + academyLessons,
+      };
     }
 
     if (method === "GET" && pathname === "/academy") {

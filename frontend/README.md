@@ -18,6 +18,12 @@ Build de production :
 npm run build
 ```
 
+Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz, Académie, niveaux et matières. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+
+`VITE_SITE_URL` définit l'URL publique (défaut : `https://learn-code.example`). Le serveur de développement Vite et le proxy `/api` ne changent pas.
+
+En production, l'hébergeur doit servir `cours/index.html` pour `/cours` (et de même pour les autres routes pré-rendues), sans renvoyer systématiquement la page d'accueil.
+
 ## Données : mock ou API réelle
 
 Tous les accès réseau passent par `src/api/`. Le commutateur est la variable `VITE_USE_MOCK` :
@@ -102,6 +108,10 @@ Niveaux : `6e`, `5e`, `4e`, `3e`, `2nde`, `1ere`, `terminale`.
 | `POST` | `…/lessons/:lessonSlug/complete` | `{ ok, done }` (auth) |
 | `GET` | `…/quizzes/:quizSlug` | quiz sans correction |
 | `POST` | `…/quizzes/:quizSlug/submit` | score + correction (auth) |
+
+### Statistiques
+
+`GET /api/stats` renvoie les totaux du catalogue (`courses`, `levels`, `lessons`, `quizzes`).
 
 ### Progression
 

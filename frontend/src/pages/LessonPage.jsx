@@ -1,15 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { completeLesson, getLesson } from "../api/courses.js";
+import Breadcrumbs, { breadcrumbJsonLd } from "../components/Breadcrumbs.jsx";
 import MarkdownContent from "../components/MarkdownContent.jsx";
+import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
+import { siteUrl } from "../seo/site.js";
 
 export default function LessonPage() {
   const { slug, lessonSlug } = useParams();
   const { user } = useAuth();
-  const { data, error, loading } = useAsync(() => getLesson(slug, lessonSlug), [slug, lessonSlug]);
+  const { data, error, loading } = useAsync(
+    () => getLesson(slug, lessonSlug),
+    [slug, lessonSlug],
+    `lesson:${slug}:${lessonSlug}`,
+  );
   const [done, setDone] = useState(false);
   const [actionError, setActionError] = useState(null);
 
@@ -35,9 +42,31 @@ export default function LessonPage() {
       <StatusMessage loading={loading} error={error} />
       {data ? (
         <article>
-          <p className="muted">
-            <Link to={`/cours/${data.course.slug}`}>{data.course.title}</Link>
-          </p>
+          <Seo
+            title={data.lesson.title}
+            description={`Leçon « ${data.lesson.title} » du cours ${data.course.title} sur Learn & Code.`}
+            path={`/cours/${slug}/lecons/${lessonSlug}`}
+            type="article"
+            jsonLd={[
+              breadcrumbJsonLd(
+                [
+                  { href: "/", label: "Accueil" },
+                  { href: "/cours", label: "Catalogue" },
+                  { href: `/cours/${slug}`, label: data.course.title },
+                  { href: `/cours/${slug}/lecons/${lessonSlug}`, label: data.lesson.title },
+                ],
+                siteUrl(),
+              ),
+            ]}
+          />
+          <Breadcrumbs
+            items={[
+              { href: "/", label: "Accueil" },
+              { href: "/cours", label: "Catalogue" },
+              { href: `/cours/${data.course.slug}`, label: data.course.title },
+              { label: data.lesson.title },
+            ]}
+          />
           <h1>{data.lesson.title}</h1>
           <p className={isDone ? "status-done" : "status-todo"}>{isDone ? "Terminée" : "À faire"}</p>
           <MarkdownContent source={data.lesson.content} />
