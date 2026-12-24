@@ -16,11 +16,31 @@ export function setPrerenderData(key, value) {
   if (store) store.set(key, value);
 }
 
+function readClientPrerenderStore() {
+  if (typeof window === "undefined") return null;
+  if (window.__LC_DATA__ && typeof window.__LC_DATA__ === "object") {
+    return window.__LC_DATA__;
+  }
+  const node = document.getElementById("lc-data");
+  if (!node) return null;
+  try {
+    const parsed = JSON.parse(node.textContent || "null");
+    if (parsed && typeof parsed === "object") {
+      window.__LC_DATA__ = parsed;
+      return parsed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function readPrerenderData(key) {
   if (!key) return undefined;
   if (store?.has(key)) return store.get(key);
-  if (typeof window !== "undefined" && window.__LC_DATA__ && Object.hasOwn(window.__LC_DATA__, key)) {
-    return window.__LC_DATA__[key];
+  const data = readClientPrerenderStore();
+  if (data && Object.hasOwn(data, key)) {
+    return data[key];
   }
   return undefined;
 }

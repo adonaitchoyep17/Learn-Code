@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { SITE_SLOGAN } from "../seo/site.js";
 import Logo from "./Logo.jsx";
 

@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { getAcademySubject } from "../api/academy.js";
 import Breadcrumbs, { breadcrumbJsonLd } from "../components/Breadcrumbs.jsx";
 import CoverMedia from "../components/CoverMedia.jsx";

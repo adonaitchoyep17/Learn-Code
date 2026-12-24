@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router";
 import { completeLesson, getLesson } from "../api/courses.js";
 import Breadcrumbs, { breadcrumbJsonLd } from "../components/Breadcrumbs.jsx";
 import MarkdownContent from "../components/MarkdownContent.jsx";
