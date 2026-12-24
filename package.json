@@ -13,6 +13,10 @@
     "dev:frontend": "npm run dev -w frontend",
     "build": "npm run build -w frontend",
     "lint": "npm run lint -w backend",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "test:frontend": "npm run test -w frontend",
+    "migrate": "npm run migrate -w backend",
+    "seed": "npm run seed -w backend",
     "start": "npm run start -w backend"
   },
   "engines": {
@@ -20,5 +24,10 @@
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "11.0.22"
+    }
   }
 }
