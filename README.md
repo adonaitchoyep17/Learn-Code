@@ -154,7 +154,7 @@ Ne pas déployer depuis cette étape : un collègue s'en charge. Avant toute mis
 2. Définir `NODE_ENV=production`, `FRONTEND_URL` sur l'origine réelle du site, et `TRUST_PROXY=true` si l'API est derrière nginx, un load balancer ou Vercel.
 3. Activer TLS vers MySQL (`DB_SSL` vide ou `true`) et fournir `DB_SSL_CA` si l'hébergeur utilise une CA privée.
 4. Ne pas lancer `npm run seed` en production : le script refuse de s'exécuter sauf `ALLOW_DEMO_SEED=true`, et même alors il n'écrase pas un compte déjà présent. Créer le premier admin autrement.
-5. Le frontend actuel de `dev` est encore le starter Vite. Les en-têtes de sécurité sont dans `frontend/vercel.json`. Si le site Académie (PR #2) est fusionné plus tard, recalculer le hash CSP du script inline de thème et brancher `safeNext()` sur le paramètre `next` de la page de connexion.
+5. Le frontend Académie sert les en-têtes de sécurité depuis `frontend/vercel.json`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts. Les données de pré-rendu sont dans un bloc JSON non exécutable (`#lc-data`). La page de connexion passe le paramètre `next` par `safeNext()`. `connect-src` reste `'self'` tant que le client appelle `/api` sur la même origine ; si `VITE_API_URL` pointe vers un autre domaine, ajoute cette origine à `connect-src`.
 6. `main` ne contient toujours que le README : clarifier quelle application part en production (`frontend` + `backend`, ou le prototype `client`/`server` de la PR #6) avant de déployer.
 
 ## Workflow Git

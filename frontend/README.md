@@ -1,0 +1,82 @@
+# Frontend Learn & Code
+
+Application React (Vite) du site Learn & Code. L'interface est en français.
+
+## Lancer
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Le site est servi sur [http://localhost:5173](http://localhost:5173).
+
+Build de production :
+
+```bash
+npm run build
+```
+
+Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux et matières. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. Les données de pré-rendu sont dans `<script type="application/json" id="lc-data">` (lues avec `JSON.parse`, sans script exécutable). `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+
+Les en-têtes de sécurité (CSP, HSTS, etc.) sont dans `frontend/vercel.json`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts ; le pré-rendu vérifie que ce hash correspond au HTML généré. `connect-src` reste `'self'` : par défaut le client appelle `/api` sur la même origine (proxy Vite en développement). Si `VITE_API_URL` pointe vers un autre domaine, ajoute cette origine à `connect-src`.
+
+`VITE_SITE_URL` définit l'URL publique (défaut : `https://learn-code.example`). Le serveur de développement Vite et le proxy `/api` ne changent pas.
+
+En production, l'hébergeur doit servir `cours/index.html` pour `/cours` (et de même pour les autres routes pré-rendues), sans renvoyer systématiquement la page d'accueil.
+
+## Illustrations des cours
+
+Les couvertures WebP sont dans `public/covers/` (voir le tableau dans la version précédente du README).
+
+## Données : mocks ou API réelle (contrat v1)
+
+Tous les accès réseau passent par `src/api/`.
+
+| Variable | Effet |
+|----------|--------|
+| `VITE_USE_MOCKS` absent ou ≠ `false` | Mocks dans `src/mocks/` (défaut) |
+| `VITE_USE_MOCKS=false` | `fetch` vers l'API réelle |
+| `VITE_USE_MOCK` (legacy) | Pris en compte si `VITE_USE_MOCKS` est absent ; mocks sauf si `false` |
+| `VITE_API_URL` | Base absolue (ex. `https://api.example.com/api`). Sinon `/api` (proxy Vite → `http://localhost:3000`) |
+
+Copie `.env.example` vers `.env` pour changer le mode. Le prérendu force les mocks si aucune variable n'est définie.
+
+Compte de démonstration (mock) : `eleve@learncode.cm` / `LearnCode1!`
+
+## Contrat API v1 (résumé)
+
+Préfixe : `/api`. JSON. Auth : `Authorization: Bearer <jwt>` (envoyé dès qu'un token est présent, y compris sur les GET publics).
+
+Erreurs : `{ "error": { "message", "code" } }` — `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `INTERNAL` (500). Sur 401, le client efface le JWT et déconnecte.
+
+| Méthode | Chemin | Description |
+|---------|--------|-------------|
+| `POST` | `/api/auth/register` | `{ name, email, password, grade? }` → `{ token, user }` |
+| `POST` | `/api/auth/login` | `{ email, password }` → `{ token, user }` |
+| `GET` | `/api/auth/me` | `{ user }` |
+| `GET` | `/api/courses` | Filtres : `page`, `limit`, `level` (`debutant` \| `intermediaire` \| `avance`), `search`, `track` (`programmation` \| `academie`), `grade`, `subject` → `{ data, pagination }` |
+| `GET` | `/api/courses/:slug` | `{ course, lessons }` |
+| `GET` | `/api/lessons/:id` | `{ lesson, prevLessonId, nextLessonId }` |
+| `POST` | `/api/lessons/:id/complete` | `{ completed, courseProgress }` |
+| `GET` | `/api/lessons/:id/quiz` | `{ quiz }` |
+| `POST` | `/api/quizzes/:id/submit` | `{ answers: [{ questionId, choiceId }] }` → `{ score, total, percent, results }` |
+| `GET` | `/api/me/progress` | Progression par cours (`lastLessonId` pour Reprendre) |
+| `GET` | `/api/stats` | `{ courses, grades, lessons, quizzes }` |
+| `GET` | `/api/health` | `{ status: "ok" }` |
+
+`user` : `{ id, name, email, role, grade?, createdAt }`.  
+`course` : `{ id, slug, title, description, level, imageUrl, lessonCount, track, grade, subject, language, durationMinutes }`.
+
+L'Académie côté UI réutilise les mêmes endpoints (`track=academie`, slugs `6e-mathematiques`, etc.) via `src/api/academy.js`. La matière API `maths` correspond à l'URL française `mathematiques`.
+
+## Pages
+
+- `/` Accueil
+- `/cours` Catalogue (`track=programmation`)
+- `/cours/:slug` Fiche cours
+- `/cours/:slug/lecons/:lessonId` Leçon
+- `/cours/:slug/lecons/:lessonId/quiz` Quiz
+- `/academie` … `/academie/:level/:subject/lecons/:lessonId` (et `/quiz` sous la leçon)
+- `/connexion`, `/inscription`, `/tableau-de-bord`

@@ -1,0 +1,44 @@
+import { Link, useParams } from "react-router";
+import { getAcademyQuiz, submitAcademyQuiz } from "../api/academy.js";
+import QuizForm from "../components/QuizForm.jsx";
+import Seo from "../components/Seo.jsx";
+import StatusMessage from "../components/StatusMessage.jsx";
+import { useAsync } from "../hooks/useAsync.js";
+
+export default function AcademyQuizPage() {
+  const { levelSlug, subjectSlug, lessonId } = useParams();
+  const { data, error, loading } = useAsync(
+    () => getAcademyQuiz(levelSlug, subjectSlug, lessonId),
+    [levelSlug, subjectSlug, lessonId],
+    `academy-quiz:${levelSlug}:${subjectSlug}:${lessonId}`,
+  );
+  const quizPath = `/academie/${levelSlug}/${subjectSlug}/lecons/${lessonId}/quiz`;
+
+  return (
+    <>
+      <StatusMessage loading={loading} error={error} />
+      {data ? (
+        <>
+          <p className="muted">
+            <Link to={`/academie/${levelSlug}/${subjectSlug}`}>{data.course.title}</Link>
+            {" · "}
+            <Link to={`/academie/${levelSlug}/${subjectSlug}/lecons/${lessonId}`}>
+              {data.lesson.title}
+            </Link>
+          </p>
+          <Seo
+            title={`Quiz — ${data.lesson.title}`}
+            description={`Quiz d'Académie : ${data.lesson.title}.`}
+            path={quizPath}
+          />
+          <h1>Quiz</h1>
+          <QuizForm
+            quiz={data.quiz}
+            loginNext={quizPath}
+            onSubmit={(answers) => submitAcademyQuiz(levelSlug, subjectSlug, data.quiz.id, answers)}
+          />
+        </>
+      ) : null}
+    </>
+  );
+}
