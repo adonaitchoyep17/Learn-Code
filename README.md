@@ -21,6 +21,11 @@ Learn-Code/
 │   │   └── index.js
 │   ├── .env.example
 │   └── package.json
+├── client/                   # Prototype React (Vite) servi par learn-code-app
+├── server/                   # API Express + PostgreSQL du prototype
+├── api/index.js              # Point d'entrée serverless Vercel du prototype
+├── vercel.json               # Build client/ et réécritures /api
+├── .vercelignore
 ├── .github/
 │   ├── workflows/ci.yml      # CI sur les push et PR vers dev et main
 │   └── PULL_REQUEST_TEMPLATE.md
@@ -124,6 +129,21 @@ Voir `backend/.env.example` :
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` : connexion MySQL
 
 Le module MySQL lit ces variables et n'empêche pas le serveur de démarrer si la base est indisponible.
+
+## Déploiement Vercel (prototype)
+
+Le projet Vercel `learn-code-app` construit `client/` et sert l'API du prototype via `api/index.js`. En local, le monorepo se lance toujours avec `npm run dev` ; le prototype se lance comme avant (`cd server && npm run dev`, `cd client && npm run dev`).
+
+Variables d'environnement à définir sur Vercel (noms uniquement) :
+
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `CLIENT_ORIGIN`
+- `NODE_ENV`
+- `TRUST_PROXY`
+- `COOKIE_SAMESITE`
+
+Aucun secret ni fichier `.env` n'est versionné.
 
 ## Workflow Git
 
