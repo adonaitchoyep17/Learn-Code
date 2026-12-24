@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
+import { ApiError } from "../api/client.js";
+import { boot } from "../ssr/boot.js";
 import { readPrerenderData } from "../ssr/cache.js";
+
+function notFoundError() {
+  return new ApiError("Page introuvable.", "NOT_FOUND", 404);
+}
 
 function initialState(cacheKey) {
   const cached = readPrerenderData(cacheKey);
   if (cached !== undefined) return { data: cached, error: null, loading: false };
+  // Document servi comme 404.html : aligner l'état initial sur NotFoundPage.
+  if (boot.notFoundShell) {
+    return { data: null, error: notFoundError(), loading: false };
+  }
   return { data: null, error: null, loading: true };
 }
 
@@ -14,6 +24,11 @@ export function useAsync(factory, deps, cacheKey) {
     const cached = readPrerenderData(cacheKey);
     if (cached !== undefined) {
       setState({ data: cached, error: null, loading: false });
+      return undefined;
+    }
+
+    if (boot.notFoundShell) {
+      setState({ data: null, error: notFoundError(), loading: false });
       return undefined;
     }
 

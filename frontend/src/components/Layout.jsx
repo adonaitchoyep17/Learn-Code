@@ -2,10 +2,16 @@ import { useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
+import { clearNotFoundShell } from "../ssr/boot.js";
 
 export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    // Après le premier rendu, les navigations client doivent refaire un fetch.
+    clearNotFoundShell();
+  }, [location.pathname]);
 
   useEffect(() => {
     function onUnauthorized() {

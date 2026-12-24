@@ -1,4 +1,8 @@
+import { isNotFoundError } from "../api/errors.js";
+import NotFoundPage from "../pages/NotFoundPage.jsx";
+
 export default function StatusMessage({ loading, error, empty, emptyText }) {
+  if (isNotFoundError(error)) return <NotFoundPage />;
   if (loading) return <p className="loading">Chargement…</p>;
   if (error) {
     return (
