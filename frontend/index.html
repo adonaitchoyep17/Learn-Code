@@ -3,7 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Learn & Code : apprendre la programmation et réviser le collège et le lycée, en français."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Learn & Code</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("lc-theme");
+          var theme =
+            stored === "day" || stored === "night"
+              ? stored
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "night"
+                : "day";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "day");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
