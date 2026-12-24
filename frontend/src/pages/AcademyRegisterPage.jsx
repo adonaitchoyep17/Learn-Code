@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { LEARN_REGISTER_PATH } from "../utils/academyCta.js";
 import { authErrorMessage } from "../utils/authErrors.js";
 import { GRADE_OPTIONS } from "../utils/grades.js";
+import { safeNext } from "../utils/safeNext.js";
 
 export default function AcademyRegisterPage() {
   const { user, ready, register } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const nextParam = params.get("next");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,8 +20,13 @@ export default function AcademyRegisterPage() {
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
 
+  function destination(selectedGrade) {
+    const fallback = selectedGrade ? `/academie/${selectedGrade}` : "/tableau-de-bord";
+    return nextParam ? safeNext(nextParam, fallback) : fallback;
+  }
+
   if (ready && user) {
-    return <Navigate to={user.grade ? `/academie/${user.grade}` : "/tableau-de-bord"} replace />;
+    return <Navigate to={destination(user.grade)} replace />;
   }
 
   async function onSubmit(event) {
@@ -31,7 +39,7 @@ export default function AcademyRegisterPage() {
     setPending(true);
     try {
       const created = await register({ name, email, password, grade });
-      navigate(created?.grade ? `/academie/${created.grade}` : "/tableau-de-bord");
+      navigate(destination(created?.grade || grade));
     } catch (err) {
       setError(authErrorMessage(err));
     } finally {
@@ -115,7 +123,16 @@ export default function AcademyRegisterPage() {
           </button>
         </form>
         <p>
-          Déjà inscrit ? <Link to="/connexion">Se connecter</Link>
+          Déjà inscrit ?{" "}
+          <Link
+            to={
+              nextParam
+                ? `/connexion?next=${encodeURIComponent(destination(grade || undefined))}`
+                : "/connexion"
+            }
+          >
+            Se connecter
+          </Link>
         </p>
         <p>
           Tu veux apprendre la programmation ?{" "}

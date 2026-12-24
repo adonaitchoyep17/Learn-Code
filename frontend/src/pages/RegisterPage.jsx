@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { ACADEMY_REGISTER_PATH } from "../utils/academyCta.js";
 import { authErrorMessage } from "../utils/authErrors.js";
+import { safeNext } from "../utils/safeNext.js";
 
 const OBJECTIVES = [
   { value: "", label: "Aucun pour le moment" },
@@ -17,6 +18,9 @@ const OBJECTIVES = [
 export default function RegisterPage() {
   const { user, ready, register } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const nextParam = params.get("next");
+  const nextPath = nextParam ? safeNext(nextParam) : "/tableau-de-bord";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +29,7 @@ export default function RegisterPage() {
   const [pending, setPending] = useState(false);
 
   if (ready && user) {
-    return <Navigate to="/tableau-de-bord" replace />;
+    return <Navigate to={nextPath} replace />;
   }
 
   async function onSubmit(event) {
@@ -41,7 +45,7 @@ export default function RegisterPage() {
           /* stockage indisponible */
         }
       }
-      navigate("/tableau-de-bord");
+      navigate(nextPath);
     } catch (err) {
       setError(authErrorMessage(err));
     } finally {
@@ -122,7 +126,10 @@ export default function RegisterPage() {
           </button>
         </form>
         <p>
-          Déjà inscrit ? <Link to="/connexion">Se connecter</Link>
+          Déjà inscrit ?{" "}
+          <Link to={nextParam ? `/connexion?next=${encodeURIComponent(nextPath)}` : "/connexion"}>
+            Se connecter
+          </Link>
         </p>
         <p>
           Tu es élève au collège ou au lycée ?{" "}
