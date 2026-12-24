@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,28 @@ function siteUrl() {
 function outFile(route) {
   if (route === "/") return path.join(dist, "index.html");
   return path.join(dist, route.replace(/^\//, ""), "index.html");
+}
+
+function themeScriptHash(html) {
+  const match = html.match(/<script>([\s\S]*?)<\/script>/);
+  if (!match) {
+    throw new Error("Script inline de thème introuvable dans le HTML pré-rendu.");
+  }
+  return `sha256-${createHash("sha256").update(match[1], "utf8").digest("base64")}`;
+}
+
+async function assertThemeCspHash(html) {
+  const hash = themeScriptHash(html);
+  const vercel = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
+  const csp = vercel.headers
+    ?.flatMap((entry) => entry.headers || [])
+    .find((header) => header.key === "Content-Security-Policy")?.value;
+  if (!csp || !csp.includes(`'${hash}'`)) {
+    throw new Error(
+      `Le hash CSP du script de thème (${hash}) est absent de frontend/vercel.json.`,
+    );
+  }
+  return hash;
 }
 
 function inject(template, appHtml, headHtml, data) {
@@ -58,6 +81,7 @@ try {
   const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
+  const themeHash = await assertThemeCspHash(template);
   const routes = ["/", "/cours", "/academie", "/connexion", "/inscription", "/academie/inscription"];
   const sitemap = ["/", "/cours", "/academie", "/inscription", "/academie/inscription"];
 
@@ -186,6 +210,7 @@ ${sitemap.map((route) => `  <url><loc>${base}${route === "/" ? "/" : route}</loc
   );
 
   console.log(`Prérendu de ${routes.length} pages, sitemap et robots.txt générés.`);
+  console.log(`Hash CSP du script de thème : ${themeHash}`);
 } finally {
   await vite.close();
 }

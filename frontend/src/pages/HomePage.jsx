@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { getAcademyOverview } from "../api/academy.js";
 import { listCourses } from "../api/courses.js";
 import { getSiteStats } from "../api/stats.js";

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
 import { academyRegisterHref } from "../utils/academyCta.js";
 import Logo from "./Logo.jsx";

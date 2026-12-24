@@ -18,7 +18,9 @@ Build de production :
 npm run build
 ```
 
-Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux, matières et les deux pages d'inscription. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+Le build compile l'application puis pré-rend les pages publiques en HTML (`scripts/prerender.mjs`) : accueil, catalogue, cours, leçons, quiz sous les leçons, Académie, niveaux, matières et les deux pages d'inscription. Chaque fichier contient le contenu, un `<title>` unique, la description, le canonical, Open Graph et le JSON-LD. Les données de pré-rendu sont dans `<script type="application/json" id="lc-data">` (lues avec `JSON.parse`, sans script exécutable). `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+
+Les en-têtes de sécurité (CSP, HSTS, etc.) sont dans `frontend/vercel.json`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts ; le pré-rendu vérifie que ce hash correspond au HTML généré. `connect-src` reste `'self'` : par défaut le client appelle `/api` sur la même origine (proxy Vite en développement). Si `VITE_API_URL` pointe vers un autre domaine, ajoute cette origine à `connect-src`.
 
 `VITE_SITE_URL` définit l'URL publique (défaut : `https://learn-code.example`). Le serveur de développement Vite et le proxy `/api` ne changent pas.
 

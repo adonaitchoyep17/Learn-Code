@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
 import { SITE_SLOGAN } from "../seo/site.js";
 import { academyRegisterHref } from "../utils/academyCta.js";
