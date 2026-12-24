@@ -558,6 +558,7 @@ button,
   opacity: 0.7;
 }
 
+.card img.cover-stage-logo,
 .cover-stage-logo {
   position: relative;
   z-index: 3;
