@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: learncode-mysql
+    restart: unless-stopped
+    ports:
+      # Uniquement en local : ne pas exposer MySQL sur le réseau.
+      - "127.0.0.1:3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: learncode
+      MYSQL_USER: learncode
+      MYSQL_PASSWORD: change-me
+    volumes:
+      - learncode_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  learncode_mysql:

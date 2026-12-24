@@ -212,6 +212,24 @@ button,
   display: none;
 }
 
+.nav-account {
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border);
+}
+
+.nav-list a.nav-cta {
+  font-weight: 650;
+  color: var(--primary-contrast);
+  background: var(--primary);
+}
+
+.nav-list a.nav-cta:hover,
+.nav-list a.nav-cta[aria-current="page"] {
+  background: color-mix(in srgb, var(--primary) 88%, var(--text));
+  color: var(--primary-contrast);
+}
+
 .site-nav.is-open {
   display: block;
   position: absolute;
@@ -916,17 +934,41 @@ button,
 
   .site-nav,
   .site-nav.is-open {
-    display: block;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
     position: static;
     background: transparent;
     border: 0;
     padding: 0;
-    justify-self: center;
+    width: 100%;
+    justify-self: stretch;
   }
 
   .nav-list {
     flex-direction: row;
     align-items: center;
+    gap: 0.15rem;
+  }
+
+  .nav-account {
+    margin-top: 0;
+    margin-left: auto;
+    padding-top: 0;
+    padding-left: 1.25rem;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    gap: 0.35rem;
+  }
+
+  .nav-list a {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .nav-account a {
+    white-space: nowrap;
   }
 
   .hero {
