@@ -51,7 +51,9 @@ export default function CoverMedia({
   const resolved = resolveSrc(src);
   const logo = isLogoCover(src);
   const srcSet = LOGO_SRCSET[resolved];
-  const sizes = srcSet ? "(max-width: 640px) 256px, 512px" : undefined;
+  // Carte mobile ~356px : annoncer 256px faisait choisir la variante 256w
+  // (surtout à DPR 1). 90vw ≈ largeur réelle → 512w dès ~285px CSS / DPR 1.
+  const sizes = srcSet ? "(max-width: 640px) 90vw, 512px" : undefined;
   const squareLogo = Boolean(srcSet);
   const intrinsicWidth = squareLogo ? 512 : width;
   const intrinsicHeight = squareLogo ? 512 : height;
