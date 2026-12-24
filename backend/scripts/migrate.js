@@ -14,6 +14,7 @@ async function ensureDatabase() {
       user: env.db.user,
       password: env.db.password,
       database: env.db.database,
+      allowPublicKeyRetrieval: true,
     });
     await existing.end();
     return;
@@ -29,6 +30,7 @@ async function ensureDatabase() {
     user: env.db.user,
     password: env.db.password,
     multipleStatements: true,
+    allowPublicKeyRetrieval: true,
   });
 
   try {
@@ -50,6 +52,7 @@ export async function migrate() {
     password: env.db.password,
     database: env.db.database,
     multipleStatements: true,
+    allowPublicKeyRetrieval: true,
   });
 
   try {

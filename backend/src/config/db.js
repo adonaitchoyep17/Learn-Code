@@ -16,6 +16,7 @@ export function getPool() {
       connectTimeout: 5000,
       timezone: "Z",
       charset: "utf8mb4",
+      allowPublicKeyRetrieval: true,
     });
   }
 
