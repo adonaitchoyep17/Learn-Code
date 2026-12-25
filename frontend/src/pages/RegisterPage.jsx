@@ -1,19 +1,11 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
-import { ACADEMIE_URL, OBJECTIVE_KEY } from "../api/config.js";
+import { ACADEMIE_URL } from "../api/config.js";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { authErrorMessage } from "../utils/authErrors.js";
 import { safeNext } from "../utils/safeNext.js";
-
-const OBJECTIVES = [
-  { value: "", label: "Aucun pour le moment" },
-  { value: "debuter", label: "Débuter en programmation" },
-  { value: "progresser", label: "Progresser sur un langage" },
-  { value: "projet", label: "Construire un projet personnel" },
-  { value: "reconversion", label: "Préparer une reconversion" },
-];
 
 export default function RegisterPage() {
   const { user, ready, register } = useAuth();
@@ -24,7 +16,6 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [objective, setObjective] = useState("");
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
 
@@ -38,13 +29,6 @@ export default function RegisterPage() {
     setPending(true);
     try {
       await register({ name, email, password });
-      if (objective) {
-        try {
-          localStorage.setItem(OBJECTIVE_KEY, objective);
-        } catch {
-          /* stockage indisponible */
-        }
-      }
       navigate(nextPath);
     } catch (err) {
       setError(authErrorMessage(err));
@@ -103,20 +87,6 @@ export default function RegisterPage() {
           <p id="password-help" className="field-help">
             Au moins 8 caractères, avec une lettre et un chiffre.
           </p>
-          <label>
-            Objectif (facultatif)
-            <select
-              name="objective"
-              value={objective}
-              onChange={(event) => setObjective(event.target.value)}
-            >
-              {OBJECTIVES.map((option) => (
-                <option key={option.value || "none"} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
           {error ? (
             <p className="alert alert-error" role="alert">
               {error}

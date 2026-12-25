@@ -21,5 +21,4 @@ export const TOKEN_KEY = "lc_token";
 export const THEME_KEY = "lc_theme";
 export const MOCK_PROGRESS_KEY = "lc_mock_progress";
 export const MOCK_USERS_KEY = "lc_mock_users";
-export const OBJECTIVE_KEY = "lc_objective";
 export const AUTH_EVENT = "lc_unauthorized";
