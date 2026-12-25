@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { authErrorMessage } from "../utils/authErrors.js";
 import { safeNext } from "../utils/safeNext.js";
 
 export default function LoginPage() {
@@ -22,7 +23,7 @@ export default function LoginPage() {
       await login({ email, password });
       navigate(safeNext(params.get("next")));
     } catch (err) {
-      setError(err.message);
+      setError(authErrorMessage(err));
     } finally {
       setPending(false);
     }

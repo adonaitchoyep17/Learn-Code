@@ -2,19 +2,24 @@
   "name": "learn-code",
   "private": true,
   "version": "0.1.0",
-  "description": "Monorepo Learn & Code — frontend React et API Express",
+  "description": "Monorepo Learn & Code — frontend React, site Académie et API Express",
   "workspaces": [
     "frontend",
+    "frontend-academie",
     "backend"
   ],
   "scripts": {
-    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "dev": "concurrently -n backend,frontend,academie -c blue,green,yellow \"npm run dev -w backend\" \"npm run dev -w frontend\" \"npm run dev -w frontend-academie\"",
     "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run dev -w frontend",
-    "build": "npm run build -w frontend",
+    "dev:academie": "npm run dev -w frontend-academie",
+    "build": "npm run build -w frontend && npm run build -w frontend-academie",
+    "build:frontend": "npm run build -w frontend",
+    "build:academie": "npm run build -w frontend-academie",
     "lint": "npm run lint -w backend",
-    "test": "npm run test -w backend && npm run test -w frontend",
+    "test": "npm run test -w backend && npm run test -w frontend && npm run test -w frontend-academie",
     "test:frontend": "npm run test -w frontend",
+    "test:academie": "npm run test -w frontend-academie",
     "migrate": "npm run migrate -w backend",
     "seed": "npm run seed -w backend",
     "start": "npm run start -w backend"

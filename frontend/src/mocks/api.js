@@ -1,4 +1,3 @@
-import { ACADEMY_LEVELS, getLevel, listSubjectsForLevel } from "./academy.js";
 import {
   courseProgressFor,
   courseSummary,
@@ -92,7 +91,6 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
       const name = (body?.name || "").trim();
       const email = (body?.email || "").trim();
       const password = body?.password || "";
-      const grade = body?.grade || undefined;
       if (name.length < 2) fail(400, "Indique ton nom (2 caractères minimum).", "VALIDATION_ERROR");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         fail(400, "Indique une adresse e-mail valide.", "VALIDATION_ERROR");
@@ -109,7 +107,6 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
         email,
         password,
         role: "student",
-        grade,
         createdAt: new Date().toISOString(),
       };
       saveUsers([...getUsers(), created]);
@@ -123,11 +120,9 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
 
     if (method === "GET" && pathname === "/courses") {
       const items = listCourseSummaries({
-        track: params.get("track") || undefined,
+        track: params.get("track") || "programmation",
         level: params.get("level") || undefined,
         search: params.get("search") || undefined,
-        grade: params.get("grade") || undefined,
-        subject: params.get("subject") || undefined,
       });
       return paginate(items, params.get("page"), params.get("limit"));
     }
@@ -205,17 +200,15 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
 
     if (method === "GET" && pathname === "/stats") {
       const programming = listCourseSummaries({ track: "programmation" });
-      const academy = listCourseSummaries({ track: "academie" });
       let lessons = 0;
       let quizzes = 0;
-      for (const item of [...programming, ...academy]) {
+      for (const item of programming) {
         const full = findCourseBySlug(item.slug);
         lessons += full.lessonCount;
         if (full.quiz) quizzes += 1;
       }
       return {
         courses: programming.length,
-        grades: ACADEMY_LEVELS.length,
         lessons,
         quizzes,
       };
@@ -255,22 +248,4 @@ export async function mockRequest(path, { method = "GET", body, token } = {}) {
     }
     throw error;
   }
-}
-
-export function mockAcademyOverview() {
-  return {
-    title: "Académie",
-    intro:
-      "Un espace pour les élèves du collège et du lycée, calé sur le système francophone (Cameroun / France) : de la 6e à la Terminale.",
-    levels: ACADEMY_LEVELS,
-  };
-}
-
-export function mockAcademyLevel(levelSlug) {
-  const level = getLevel(levelSlug);
-  if (!level) return null;
-  return {
-    level,
-    subjects: listSubjectsForLevel(levelSlug),
-  };
 }

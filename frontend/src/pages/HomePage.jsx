@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { getAcademyOverview } from "../api/academy.js";
+import { ACADEMIE_URL } from "../api/config.js";
 import { listCourses } from "../api/courses.js";
 import { getSiteStats } from "../api/stats.js";
 import CourseCard from "../components/CourseCard.jsx";
@@ -12,11 +12,11 @@ import { absoluteUrl, SITE_DESCRIPTION, SITE_SLOGAN, siteUrl } from "../seo/site
 const FAQ = [
   {
     q: "Learn & Code s'adresse à qui ?",
-    a: "Aux personnes qui débutent en programmation, et aux élèves de la 6e à la Terminale qui veulent réviser avec des leçons et des quiz.",
+    a: "Aux personnes qui débutent en programmation et veulent avancer avec des leçons courtes et des quiz.",
   },
   {
-    q: "Les contenus suivent-ils le programme scolaire ?",
-    a: "L'Académie est organisée par classe et par matière, dans l'esprit du système francophone (Cameroun / France) : collège puis lycée.",
+    q: "Où trouver les révisions scolaires ?",
+    a: "Les parcours de la 6e à la Terminale sont sur le site L'Académie, distinct de Learn & Code.",
   },
   {
     q: "Faut-il un compte pour lire une leçon ?",
@@ -24,13 +24,12 @@ const FAQ = [
   },
   {
     q: "Les chiffres affichés viennent d'où ?",
-    a: "Ils comptent les cours, niveaux, leçons et quiz réellement présents dans le catalogue actuel de Learn & Code.",
+    a: "Ils comptent les cours, leçons et quiz réellement présents dans le catalogue actuel de Learn & Code.",
   },
 ];
 
 export default function HomePage() {
   const courses = useAsync(() => listCourses({ page: 1, limit: 3 }), [], "home-courses");
-  const academy = useAsync(() => getAcademyOverview(), [], "academy");
   const stats = useAsync(() => getSiteStats(), [], "stats");
 
   const jsonLd = [
@@ -74,30 +73,26 @@ export default function HomePage() {
 
       <section className="hero hero-home reveal">
         <div>
-          <p className="pill">Programmation · Collège · Lycée</p>
-          <h1>Apprends à coder et révise tes cours, à ton rythme.</h1>
+          <p className="pill">Programmation</p>
+          <h1>Apprends à coder, à ton rythme.</h1>
           <p className="hero-slogan">{SITE_SLOGAN}</p>
           <p className="lede">
-            Des parcours clairs pour débuter en programmation, et une Académie pour les élèves de
-            6e à la Terminale. Tu avances leçon après leçon, puis tu vérifies avec un quiz.
+            Des parcours clairs pour débuter en programmation. Tu avances leçon après leçon, puis tu
+            vérifies avec un quiz.
           </p>
           <div className="hero-actions">
             <Link className="btn btn-primary" to="/cours">
               Voir le catalogue
             </Link>
-            <Link className="btn btn-accent" to="/academie">
-              Entrer dans l'Académie
-            </Link>
+            <a className="btn btn-accent" href={ACADEMIE_URL} rel="noopener noreferrer">
+              Aller sur L'Académie
+            </a>
           </div>
           {stats.data ? (
             <ul className="stat-row">
               <li>
                 <strong>{stats.data.courses}</strong>
                 <span>cours de code</span>
-              </li>
-              <li>
-                <strong>{stats.data.grades}</strong>
-                <span>niveaux scolaires</span>
               </li>
               <li>
                 <strong>{stats.data.lessons}</strong>
@@ -119,7 +114,7 @@ export default function HomePage() {
           <li>
             <span>1</span>
             <h3>Choisis un parcours</h3>
-            <p className="muted">Un cours de programmation, ou ta classe dans l'Académie.</p>
+            <p className="muted">Un cours de programmation, du HTML au SQL.</p>
           </li>
           <li>
             <span>2</span>
@@ -161,25 +156,20 @@ export default function HomePage() {
 
       <section className="section academy-band reveal">
         <div className="section-head">
-          <h2>Académie, de la 6e à la Terminale</h2>
-          <Link to="/academie">Voir l'Académie</Link>
+          <h2>L'Académie, de la 6e à la Terminale</h2>
+          <a href={ACADEMIE_URL} rel="noopener noreferrer">
+            Ouvrir L'Académie
+          </a>
         </div>
         <p className="lede">
-          Choisis ta classe, puis une matière : mathématiques, physique-chimie, SVT, informatique,
-          français ou anglais.
+          Les révisions scolaires (mathématiques, physique-chimie, SVT, informatique, français,
+          anglais) ont leur propre site, leurs propres comptes et leur propre suivi.
         </p>
-        <StatusMessage loading={academy.loading} error={academy.error} />
-        {academy.data ? (
-          <div className="level-track">
-            {academy.data.levels.map((level) => (
-              <Link key={level.slug} className="level-tile" to={`/academie/${level.slug}`}>
-                <span className="pill">{level.cycleLabel}</span>
-                <strong>{level.label}</strong>
-                <span>{level.name}</span>
-              </Link>
-            ))}
-          </div>
-        ) : null}
+        <p>
+          <a className="btn btn-accent" href={ACADEMIE_URL} rel="noopener noreferrer">
+            Entrer dans L'Académie
+          </a>
+        </p>
       </section>
 
       <section className="section reveal">
@@ -196,14 +186,14 @@ export default function HomePage() {
 
       <section className="cta-band reveal">
         <h2>Prêt à commencer ?</h2>
-        <p>Ouvre un cours, ou entre dans l'Académie et choisis ta classe.</p>
+        <p>Ouvre un cours de programmation, ou rejoins L'Académie sur son site dédié.</p>
         <div className="hero-actions">
           <Link className="btn btn-primary" to="/cours">
             Parcourir les cours
           </Link>
-          <Link className="btn btn-accent" to="/academie">
-            Choisir mon niveau
-          </Link>
+          <a className="btn btn-accent" href={ACADEMIE_URL} rel="noopener noreferrer">
+            Aller sur L'Académie
+          </a>
         </div>
       </section>
     </>

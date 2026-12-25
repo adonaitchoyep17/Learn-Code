@@ -26,11 +26,17 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Test
+      - name: Test Learn & Code
         run: npm run test:frontend
 
-      - name: Build
-        run: npm run build
+      - name: Test Académie
+        run: npm run test:academie
+
+      - name: Build Learn & Code
+        run: npm run build:frontend
+
+      - name: Build Académie
+        run: npm run build:academie
 
   backend:
     name: Backend

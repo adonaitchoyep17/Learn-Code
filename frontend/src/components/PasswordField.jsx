@@ -48,6 +48,7 @@ export default function PasswordField({
   required = false,
   minLength,
   id,
+  describedBy,
 }) {
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -67,6 +68,7 @@ export default function PasswordField({
           onChange={onChange}
           required={required}
           minLength={minLength}
+          aria-describedby={describedBy}
         />
         <button
           type="button"

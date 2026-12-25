@@ -1,11 +1,4 @@
 import { COURSES } from "./courses.js";
-import {
-  ACADEMY_LEVELS,
-  SUBJECT_SLUG_TO_API,
-  getAcademySubjectData,
-  getLevel,
-  listSubjectsForLevel,
-} from "./academy.js";
 
 const LEVEL_LABEL_TO_API = {
   Débutant: "debutant",
@@ -77,66 +70,14 @@ function normalizeProgrammingCourse(raw) {
   };
 }
 
-function normalizeAcademyCourse(levelSlug, subjectSlug) {
-  const raw = getAcademySubjectData(levelSlug, subjectSlug);
-  const level = getLevel(levelSlug);
-  if (!raw || !level) return null;
-  const apiSubject = SUBJECT_SLUG_TO_API[subjectSlug] || subjectSlug;
-  const slug = `${levelSlug}-${subjectSlug}`;
-  const lessons = raw.lessons.map((lesson) => ({
-    id: lesson.id,
-    courseId: raw.id,
-    courseSlug: slug,
-    slug: lesson.slug,
-    title: lesson.title,
-    order: lesson.order,
-    content: lesson.content,
-    durationMinutes: lessonMinutes(lesson),
-    chapter: lesson.chapter,
-    hasQuiz: false,
-  }));
-  const quiz = raw.quizzes?.[0] || null;
-  if (quiz && lessons.length) {
-    lessons[lessons.length - 1].hasQuiz = true;
-  }
-  const durationMinutes = lessons.reduce((sum, item) => sum + item.durationMinutes, 0);
-  return {
-    id: raw.id,
-    slug,
-    title: raw.title,
-    description: raw.description,
-    level: "debutant",
-    imageUrl: raw.imageUrl ?? raw.image,
-    imageAlt: raw.imageAlt,
-    lessonCount: lessons.length,
-    track: "academie",
-    grade: levelSlug,
-    subject: apiSubject,
-    language: "fr",
-    durationMinutes,
-    lessons,
-    quiz,
-    chapters: raw.chapters,
-    academyLevel: levelSlug,
-    subjectSlug,
-  };
-}
-
 let catalogCache;
 
 function buildCatalog() {
   const programming = COURSES.map(normalizeProgrammingCourse);
-  const academy = [];
-  for (const level of ACADEMY_LEVELS) {
-    for (const subject of listSubjectsForLevel(level.slug)) {
-      const normalized = normalizeAcademyCourse(level.slug, subject.slug);
-      if (normalized) academy.push(normalized);
-    }
-  }
   const bySlug = new Map();
   const byLessonId = new Map();
   const byQuizId = new Map();
-  for (const course of [...programming, ...academy]) {
+  for (const course of programming) {
     bySlug.set(course.slug, course);
     for (const lesson of course.lessons) {
       byLessonId.set(lesson.id, { course, lesson });
@@ -145,7 +86,7 @@ function buildCatalog() {
       byQuizId.set(course.quiz.id, { course, quiz: course.quiz });
     }
   }
-  return { programming, academy, all: [...programming, ...academy], bySlug, byLessonId, byQuizId };
+  return { programming, academy: [], all: programming, bySlug, byLessonId, byQuizId };
 }
 
 export function getCatalog() {
@@ -172,12 +113,10 @@ export function courseSummary(course) {
 }
 
 export function listCourseSummaries(filters = {}) {
-  const { track, level, search, grade, subject } = filters;
+  const { track, level, search } = filters;
   let items = getCatalog().all.map(courseSummary);
-  if (track) items = items.filter((item) => item.track === track);
+  if (track && track !== "programmation") return [];
   if (level) items = items.filter((item) => item.level === level);
-  if (grade) items = items.filter((item) => item.grade === grade);
-  if (subject) items = items.filter((item) => item.subject === subject);
   if (search) {
     const q = search.trim().toLowerCase();
     if (q) {

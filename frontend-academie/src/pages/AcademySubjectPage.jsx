@@ -7,6 +7,8 @@ import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
+import { GRADE_VALUES } from "../utils/grades.js";
+import NotFoundPage from "./NotFoundPage.jsx";
 
 function chapterLessons(chapter, lessons) {
   if (chapter.lessonIds?.length) {
@@ -24,15 +26,17 @@ export default function AcademySubjectPage() {
     `academy-subject:${levelSlug}:${subjectSlug}`,
   );
 
+  if (!GRADE_VALUES.includes(levelSlug)) return <NotFoundPage />;
+
   return (
     <>
-      <StatusMessage loading={loading} error={error} />
+      <StatusMessage loading={loading} error={error} notFoundPage />
       {data ? (
         <>
           <Seo
             title={`${data.course.title} ${data.level.label}`}
             description={data.course.description}
-            path={`/academie/${levelSlug}/${subjectSlug}`}
+            path={`/${levelSlug}/${subjectSlug}`}
             type="article"
             jsonLd={[
               {
@@ -40,15 +44,14 @@ export default function AcademySubjectPage() {
                 "@type": "Course",
                 name: `${data.course.title} — ${data.level.name}`,
                 description: data.course.description,
-                provider: { "@type": "Organization", name: "Learn & Code", url: siteUrl() },
+                provider: { "@type": "Organization", name: "L'Académie", url: siteUrl() },
                 inLanguage: "fr",
               },
               breadcrumbJsonLd(
                 [
                   { href: "/", label: "Accueil" },
-                  { href: "/academie", label: "Académie" },
-                  { href: `/academie/${levelSlug}`, label: data.level.label },
-                  { href: `/academie/${levelSlug}/${subjectSlug}`, label: data.course.title },
+                  { href: `/${levelSlug}`, label: data.level.label },
+                  { href: `/${levelSlug}/${subjectSlug}`, label: data.course.title },
                 ],
                 siteUrl(),
               ),
@@ -57,8 +60,7 @@ export default function AcademySubjectPage() {
           <Breadcrumbs
             items={[
               { href: "/", label: "Accueil" },
-              { href: "/academie", label: "Académie" },
-              { href: `/academie/${levelSlug}`, label: data.level.name },
+              { href: `/${levelSlug}`, label: data.level.name },
               { label: data.course.title },
             ]}
           />
@@ -81,10 +83,10 @@ export default function AcademySubjectPage() {
               <LessonList
                 lessons={chapterLessons(chapter, data.course.lessons)}
                 lessonHref={(lesson) =>
-                  `/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`
+                  `/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`
                 }
                 quizHref={(lesson) =>
-                  `/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`
+                  `/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`
                 }
               />
             </section>

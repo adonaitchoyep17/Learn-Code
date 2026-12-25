@@ -8,6 +8,8 @@ import StatusMessage from "../components/StatusMessage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
+import { GRADE_VALUES } from "../utils/grades.js";
+import NotFoundPage from "./NotFoundPage.jsx";
 
 export default function AcademyLessonPage() {
   const { levelSlug, subjectSlug, lessonId } = useParams();
@@ -19,7 +21,7 @@ export default function AcademyLessonPage() {
   );
   const [done, setDone] = useState(false);
   const [actionError, setActionError] = useState(null);
-  const lessonPath = `/academie/${levelSlug}/${subjectSlug}/lecons/${lessonId}`;
+  const lessonPath = `/${levelSlug}/${subjectSlug}/lecons/${lessonId}`;
 
   useEffect(() => {
     setDone(false);
@@ -38,9 +40,11 @@ export default function AcademyLessonPage() {
 
   const isDone = done || data?.lesson?.completed;
 
+  if (!GRADE_VALUES.includes(levelSlug)) return <NotFoundPage />;
+
   return (
     <>
-      <StatusMessage loading={loading} error={error} />
+      <StatusMessage loading={loading} error={error} notFoundPage />
       {data?.lesson ? (
         <article>
           <Seo
@@ -52,9 +56,8 @@ export default function AcademyLessonPage() {
               breadcrumbJsonLd(
                 [
                   { href: "/", label: "Accueil" },
-                  { href: "/academie", label: "Académie" },
-                  { href: `/academie/${levelSlug}`, label: data.level?.label || levelSlug },
-                  { href: `/academie/${levelSlug}/${subjectSlug}`, label: data.course.title },
+                  { href: `/${levelSlug}`, label: data.level?.label || levelSlug },
+                  { href: `/${levelSlug}/${subjectSlug}`, label: data.course.title },
                   { href: lessonPath, label: data.lesson.title },
                 ],
                 siteUrl(),
@@ -64,9 +67,8 @@ export default function AcademyLessonPage() {
           <Breadcrumbs
             items={[
               { href: "/", label: "Accueil" },
-              { href: "/academie", label: "Académie" },
-              { href: `/academie/${levelSlug}`, label: data.level?.name || levelSlug },
-              { href: `/academie/${levelSlug}/${subjectSlug}`, label: data.course.title },
+              { href: `/${levelSlug}`, label: data.level?.name || levelSlug },
+              { href: `/${levelSlug}/${subjectSlug}`, label: data.course.title },
               { label: data.lesson.title },
             ]}
           />
@@ -100,7 +102,7 @@ export default function AcademyLessonPage() {
             {data.prevLessonId ? (
               <Link
                 className="btn btn-ghost"
-                to={`/academie/${levelSlug}/${subjectSlug}/lecons/${data.prevLessonId}`}
+                to={`/${levelSlug}/${subjectSlug}/lecons/${data.prevLessonId}`}
               >
                 ← Leçon précédente
               </Link>
@@ -108,7 +110,7 @@ export default function AcademyLessonPage() {
             {data.nextLessonId ? (
               <Link
                 className="btn btn-ghost"
-                to={`/academie/${levelSlug}/${subjectSlug}/lecons/${data.nextLessonId}`}
+                to={`/${levelSlug}/${subjectSlug}/lecons/${data.nextLessonId}`}
               >
                 Leçon suivante →
               </Link>

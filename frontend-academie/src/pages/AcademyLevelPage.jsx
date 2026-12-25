@@ -6,6 +6,8 @@ import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
+import { GRADE_VALUES } from "../utils/grades.js";
+import NotFoundPage from "./NotFoundPage.jsx";
 
 export default function AcademyLevelPage() {
   const { levelSlug } = useParams();
@@ -21,19 +23,20 @@ export default function AcademyLevelPage() {
     : "Niveau";
   const crumbs = [
     { href: "/", label: "Accueil" },
-    { href: "/academie", label: "Académie" },
-    { href: `/academie/${levelSlug}`, label: data?.level.label || "Niveau" },
+    { href: `/${levelSlug}`, label: data?.level.label || "Niveau" },
   ];
+
+  if (!GRADE_VALUES.includes(levelSlug)) return <NotFoundPage />;
 
   return (
     <>
-      <StatusMessage loading={loading} error={error} />
+      <StatusMessage loading={loading} error={error} notFoundPage />
       {data ? (
         <>
           <Seo
             title={`Académie ${title}`}
             description={data.level.description}
-            path={`/academie/${levelSlug}`}
+            path={`/${levelSlug}`}
             jsonLd={[
               breadcrumbJsonLd(crumbs, siteUrl()),
               {
@@ -44,7 +47,7 @@ export default function AcademyLevelPage() {
                   "@type": "ListItem",
                   position: index + 1,
                   name: subject.title,
-                  url: `${siteUrl()}/academie/${levelSlug}/${subject.slug}`,
+                  url: `${siteUrl()}/${levelSlug}/${subject.slug}`,
                 })),
               },
             ]}
@@ -62,7 +65,7 @@ export default function AcademyLevelPage() {
               <CourseCard
                 key={subject.id}
                 course={subject}
-                to={`/academie/${levelSlug}/${subject.slug}`}
+                to={`/${levelSlug}/${subject.slug}`}
               />
             ))}
           </div>

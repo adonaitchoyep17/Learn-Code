@@ -16,7 +16,7 @@ export default function QuizPage() {
 
   return (
     <>
-      <StatusMessage loading={loading} error={error} />
+      <StatusMessage loading={loading} error={error} notFoundPage />
       {lessonState.data && quizState.data ? (
         <>
           <p className="muted">

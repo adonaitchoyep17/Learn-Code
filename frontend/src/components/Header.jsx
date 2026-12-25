@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { NavLink, Link } from "react-router";
+import { ACADEMIE_URL } from "../api/config.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Logo from "./Logo.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
@@ -7,7 +8,6 @@ import ThemeToggle from "./ThemeToggle.jsx";
 const PRIMARY_LINKS = [
   { to: "/", label: "Accueil" },
   { to: "/cours", label: "Cours" },
-  { to: "/academie", label: "Académie", academie: true },
 ];
 
 export default function Header() {
@@ -45,16 +45,21 @@ export default function Header() {
           <ul className="nav-list">
             {PRIMARY_LINKS.map((link) => (
               <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  end={link.to === "/"}
-                  className={link.academie ? "nav-academie" : undefined}
-                  onClick={() => setOpen(false)}
-                >
+                <NavLink to={link.to} end={link.to === "/"} onClick={() => setOpen(false)}>
                   {link.label}
                 </NavLink>
               </li>
             ))}
+            <li>
+              <a
+                className="nav-academie"
+                href={ACADEMIE_URL}
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+              >
+                Académie
+              </a>
+            </li>
           </ul>
           <ul className="nav-list nav-account">
             <li>

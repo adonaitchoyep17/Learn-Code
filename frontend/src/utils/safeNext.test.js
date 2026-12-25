@@ -6,7 +6,7 @@ describe("safeNext", () => {
   it("accepte un chemin interne", () => {
     assert.equal(safeNext("/tableau-de-bord"), "/tableau-de-bord");
     assert.equal(safeNext("/cours/html-css-debuter"), "/cours/html-css-debuter");
-    assert.equal(safeNext("/academie/3e/maths?x=1"), "/academie/3e/maths?x=1");
+    assert.equal(safeNext("/cours/html-css-debuter?x=1"), "/cours/html-css-debuter?x=1");
   });
 
   it("refuse les redirections ouvertes", () => {

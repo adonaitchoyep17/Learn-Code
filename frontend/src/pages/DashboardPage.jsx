@@ -25,7 +25,7 @@ export default function DashboardPage() {
         loading={loading}
         error={error}
         empty={!loading && !error && !data?.courses?.length}
-        emptyText="Tu n'as encore terminé aucune leçon. Commence un cours ou l'Académie."
+        emptyText="Tu n'as encore terminé aucune leçon. Commence un cours du catalogue."
       />
       {data?.courses?.length ? (
         <div className="grid">
@@ -56,9 +56,6 @@ export default function DashboardPage() {
       <div className="hero-actions section">
         <Link className="btn btn-primary" to="/cours">
           Catalogue
-        </Link>
-        <Link className="btn btn-accent" to="/academie">
-          Académie
         </Link>
       </div>
     </>

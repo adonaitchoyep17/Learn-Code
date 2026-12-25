@@ -102,18 +102,16 @@ try {
   const { listCourses, getCourse, getLesson, getLessonQuiz } = await vite.ssrLoadModule(
     "/src/api/courses.js",
   );
-  const academyApi = await vite.ssrLoadModule("/src/api/academy.js");
   const { getSiteStats } = await vite.ssrLoadModule("/src/api/stats.js");
   const { getCatalog } = await vite.ssrLoadModule("/src/mocks/catalog.js");
-  const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const csp = await readCsp();
   const themeHashes = assertInlineScriptsAllowed(template, csp, "index.html (gabarit Vite)");
   const themeHash = themeHashes[0];
   await writeFile(path.join(dist, "spa.html"), spaShell(template));
-  const routes = ["/", "/cours", "/academie", "/connexion", "/inscription"];
-  const sitemap = ["/", "/cours", "/academie"];
+  const routes = ["/", "/cours", "/connexion", "/inscription"];
+  const sitemap = ["/", "/cours"];
 
   const catalog = getCatalog();
 
@@ -130,40 +128,15 @@ try {
     }
   }
 
-  for (const level of ACADEMY_LEVELS) {
-    routes.push(`/academie/${level.slug}`);
-    sitemap.push(`/academie/${level.slug}`);
-  }
-
-  for (const course of catalog.academy) {
-    const subjectSlug = course.subjectSlug;
-    const levelSlug = course.grade;
-    routes.push(`/academie/${levelSlug}/${subjectSlug}`);
-    sitemap.push(`/academie/${levelSlug}/${subjectSlug}`);
-    for (const lesson of course.lessons) {
-      routes.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`);
-      sitemap.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`);
-      if (lesson.hasQuiz) {
-        routes.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`);
-        sitemap.push(`/academie/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`);
-      }
-    }
-  }
-
   async function preload(route) {
     cache.beginPrerenderCache();
     if (route === "/") {
       cache.setPrerenderData("stats", await getSiteStats());
       cache.setPrerenderData("home-courses", await listCourses({ page: 1, limit: 3 }));
-      cache.setPrerenderData("academy", await academyApi.getAcademyOverview());
       return;
     }
     if (route === "/cours") {
       cache.setPrerenderData("catalog", await listCourses({ page: 1, limit: 12 }));
-      return;
-    }
-    if (route === "/academie") {
-      cache.setPrerenderData("academy", await academyApi.getAcademyOverview());
       return;
     }
 
@@ -181,35 +154,6 @@ try {
     match = route.match(/^\/cours\/([^/]+)\/lecons\/([^/]+)$/);
     if (match) {
       cache.setPrerenderData(`lesson:${match[1]}:${match[2]}`, await getLesson(match[2]));
-      return;
-    }
-    match = route.match(/^\/academie\/([^/]+)$/);
-    if (match) {
-      cache.setPrerenderData(`academy-level:${match[1]}`, await academyApi.getAcademyLevel(match[1]));
-      return;
-    }
-    match = route.match(/^\/academie\/([^/]+)\/([^/]+)\/lecons\/([^/]+)\/quiz$/);
-    if (match) {
-      cache.setPrerenderData(
-        `academy-quiz:${match[1]}:${match[2]}:${match[3]}`,
-        await academyApi.getAcademyQuiz(match[1], match[2], match[3]),
-      );
-      return;
-    }
-    match = route.match(/^\/academie\/([^/]+)\/([^/]+)\/lecons\/([^/]+)$/);
-    if (match) {
-      cache.setPrerenderData(
-        `academy-lesson:${match[1]}:${match[2]}:${match[3]}`,
-        await academyApi.getAcademyLesson(match[1], match[2], match[3]),
-      );
-      return;
-    }
-    match = route.match(/^\/academie\/([^/]+)\/([^/]+)$/);
-    if (match) {
-      cache.setPrerenderData(
-        `academy-subject:${match[1]}:${match[2]}`,
-        await academyApi.getAcademySubject(match[1], match[2]),
-      );
     }
   }
 

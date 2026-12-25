@@ -23,14 +23,25 @@ function notFound(message) {
   throw new ApiError(message, "NOT_FOUND", 404);
 }
 
+function courseSlugFor(levelSlug, subjectSlug) {
+  return `${levelSlug}-${subjectSlug}`;
+}
+
+function assertLessonBelongs(levelSlug, subjectSlug, lesson) {
+  const expected = courseSlugFor(levelSlug, subjectSlug);
+  if (!lesson || lesson.courseSlug !== expected) {
+    notFound("Leçon introuvable.");
+  }
+}
+
 export function getAcademyOverview() {
   if (USE_MOCK) {
     return Promise.resolve(mockAcademyOverview());
   }
   return Promise.resolve({
-    title: "Académie",
+    title: "L'Académie",
     intro:
-      "Un espace pour les élèves du collège et du lycée, calé sur le système francophone (Cameroun / France) : de la 6e à la Terminale.",
+      "Un espace pour les élèves du collège et du lycée, calé sur le programme camerounais : de la 6e à la Terminale.",
     levels: ACADEMY_LEVELS,
   });
 }
@@ -59,7 +70,7 @@ export async function getAcademyLevel(levelSlug) {
 }
 
 async function resolveAcademyCourseSlug(levelSlug, subjectSlug) {
-  const mockSlug = `${levelSlug}-${subjectSlug}`;
+  const mockSlug = courseSlugFor(levelSlug, subjectSlug);
   if (USE_MOCK) return mockSlug;
 
   const apiSubject = SUBJECT_SLUG_TO_API[subjectSlug] || subjectSlug;
@@ -97,6 +108,7 @@ export async function getAcademySubject(levelSlug, subjectSlug) {
 
 export async function getAcademyLesson(levelSlug, subjectSlug, lessonId) {
   const data = await getLesson(lessonId);
+  assertLessonBelongs(levelSlug, subjectSlug, data.lesson);
   const level = ACADEMY_LEVELS.find((item) => item.slug === levelSlug);
   const courseSlug = data.lesson.courseSlug;
   const full = USE_MOCK ? findCourseBySlug(courseSlug) : null;
@@ -117,8 +129,9 @@ export function completeAcademyLesson(_levelSlug, _subjectSlug, lessonId) {
   return completeLesson(lessonId);
 }
 
-export async function getAcademyQuiz(_levelSlug, _subjectSlug, lessonId) {
+export async function getAcademyQuiz(levelSlug, subjectSlug, lessonId) {
   const lessonData = await getLesson(lessonId);
+  assertLessonBelongs(levelSlug, subjectSlug, lessonData.lesson);
   const { quiz } = await getLessonQuiz(lessonId);
   const full = USE_MOCK ? findCourseBySlug(lessonData.lesson.courseSlug) : null;
   return {

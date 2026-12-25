@@ -1,4 +1,4 @@
-import { API_BASE, TOKEN_KEY, USE_MOCK } from "./config.js";
+import { API_BASE, AUTH_EVENT, TOKEN_KEY, USE_MOCK } from "./config.js";
 import { mockRequest } from "../mocks/api.js";
 
 export class ApiError extends Error {
@@ -31,7 +31,7 @@ export function setToken(token) {
 function signalUnauthorized() {
   setToken(null);
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("lc-unauthorized"));
+    window.dispatchEvent(new CustomEvent(AUTH_EVENT));
   }
 }
 

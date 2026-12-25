@@ -22,7 +22,7 @@ export default function CoursePage() {
 
   return (
     <>
-      <StatusMessage loading={loading} error={error} />
+      <StatusMessage loading={loading} error={error} notFoundPage />
       {course && lessons ? (
         <>
           <Seo

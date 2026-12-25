@@ -1,23 +1,3 @@
-function escapeXml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-function cover(label, from, to) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
-    </linearGradient></defs>
-    <rect width="640" height="360" fill="url(#g)"/>
-    <circle cx="80" cy="280" r="70" fill="#FBA52A" opacity="0.3"/>
-    <text x="40" y="180" fill="#F6F4E8" font-family="Georgia, serif" font-size="40">${escapeXml(label)}</text>
-  </svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
 export const ACADEMY_LEVELS = [
   {
     slug: "6e",
@@ -91,38 +71,38 @@ const SUBJECTS = [
     slug: "mathematiques",
     title: "Mathématiques",
     description: "Nombres, calcul, géométrie et fonctions, selon le programme de la classe.",
-    image: cover("Maths", "#1A4A7A", "#0C1D31"),
+    image: "/covers/mathematiques.webp",
   },
   {
     slug: "physique-chimie",
     title: "Physique-Chimie",
     description: "Matière, énergie, circuits et transformations, avec des expériences simples.",
-    image: cover("Physique", "#8A3B12", "#0C1D31"),
+    image: "/covers/physique-chimie.webp",
   },
   {
     slug: "svt",
     title: "SVT",
     description: "Le vivant, la Terre et le corps humain, observés avec méthode.",
-    image: cover("SVT", "#1B5E4A", "#0C1D31"),
+    image: "/covers/svt.webp",
   },
   {
     slug: "informatique",
     title: "Informatique",
     description: "Algorithmique, données et citoyenneté numérique, du collège au lycée.",
-    image: "/covers/securite-informatique.webp",
+    image: "/covers/informatique.webp",
     imageAlt: "Bouclier et cadenas protégeant un terminal et un réseau",
   },
   {
     slug: "francais",
     title: "Français",
     description: "Lecture, grammaire, écriture et oral, pour progresser en expression.",
-    image: cover("Français", "#6B2D5B", "#0C1D31"),
+    image: "/covers/francais.webp",
   },
   {
     slug: "anglais",
     title: "Anglais",
     description: "Compréhension, vocabulaire et expression, du niveau A1 vers B2.",
-    image: cover("English", "#3D2A6D", "#0C1D31"),
+    image: "/covers/anglais.webp",
   },
 ];
 
@@ -377,7 +357,7 @@ export function listAcademyProgressTargets() {
         slug: full.slug,
         title: `${full.title} · ${level.label}`,
         lessonCount: full.lessonCount,
-        href: `/academie/${level.slug}/${full.slug}`,
+        href: `/${level.slug}/${full.slug}`,
         kind: "academie",
       });
     }

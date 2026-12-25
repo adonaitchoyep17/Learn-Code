@@ -10,7 +10,16 @@ export const USE_MOCK =
 const apiUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const API_BASE = apiUrl || "/api";
 
-export const TOKEN_KEY = "lc-token";
-export const THEME_KEY = "lc-theme";
-export const MOCK_PROGRESS_KEY = "lc-mock-progress";
-export const MOCK_USERS_KEY = "lc-mock-users";
+const academieUrl = (import.meta.env.VITE_ACADEMIE_URL || "https://academie.learn-code.example").replace(
+  /\/$/,
+  "",
+);
+/** URL publique du site L'Académie (sous-domaine distinct). */
+export const ACADEMIE_URL = academieUrl;
+
+export const TOKEN_KEY = "lc_token";
+export const THEME_KEY = "lc_theme";
+export const MOCK_PROGRESS_KEY = "lc_mock_progress";
+export const MOCK_USERS_KEY = "lc_mock_users";
+export const OBJECTIVE_KEY = "lc_objective";
+export const AUTH_EVENT = "lc_unauthorized";

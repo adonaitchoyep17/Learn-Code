@@ -41,7 +41,7 @@ export default function LessonPage() {
 
   return (
     <>
-      <StatusMessage loading={loading} error={error} />
+      <StatusMessage loading={loading} error={error} notFoundPage />
       {data?.lesson ? (
         <article>
           <Seo

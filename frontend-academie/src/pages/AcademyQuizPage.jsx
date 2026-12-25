@@ -4,6 +4,8 @@ import QuizForm from "../components/QuizForm.jsx";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
+import { GRADE_VALUES } from "../utils/grades.js";
+import NotFoundPage from "./NotFoundPage.jsx";
 
 export default function AcademyQuizPage() {
   const { levelSlug, subjectSlug, lessonId } = useParams();
@@ -12,17 +14,19 @@ export default function AcademyQuizPage() {
     [levelSlug, subjectSlug, lessonId],
     `academy-quiz:${levelSlug}:${subjectSlug}:${lessonId}`,
   );
-  const quizPath = `/academie/${levelSlug}/${subjectSlug}/lecons/${lessonId}/quiz`;
+  const quizPath = `/${levelSlug}/${subjectSlug}/lecons/${lessonId}/quiz`;
+
+  if (!GRADE_VALUES.includes(levelSlug)) return <NotFoundPage />;
 
   return (
     <>
-      <StatusMessage loading={loading} error={error} />
+      <StatusMessage loading={loading} error={error} notFoundPage />
       {data ? (
         <>
           <p className="muted">
-            <Link to={`/academie/${levelSlug}/${subjectSlug}`}>{data.course.title}</Link>
+            <Link to={`/${levelSlug}/${subjectSlug}`}>{data.course.title}</Link>
             {" · "}
-            <Link to={`/academie/${levelSlug}/${subjectSlug}/lecons/${lessonId}`}>
+            <Link to={`/${levelSlug}/${subjectSlug}/lecons/${lessonId}`}>
               {data.lesson.title}
             </Link>
           </p>

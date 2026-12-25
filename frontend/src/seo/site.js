@@ -1,7 +1,7 @@
 export const SITE_NAME = "Learn & Code";
 export const SITE_SLOGAN = "Toujours prêt à relever des défis et à coder le futur";
 export const SITE_DESCRIPTION =
-  "Toujours prêt à relever des défis et à coder le futur. Learn & Code : cours de programmation et Académie de la 6e à la Terminale, en français.";
+  "Toujours prêt à relever des défis et à coder le futur. Learn & Code : cours de programmation en français, leçons, quiz et suivi de progression.";
 
 export function siteUrl() {
   const env = import.meta.env || {};

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import Footer from "./Footer.jsx";
 import Header from "./Header.jsx";
+import { AUTH_EVENT } from "../api/config.js";
 import { clearNotFoundShell } from "../ssr/boot.js";
 
 export default function Layout() {
@@ -19,8 +20,8 @@ export default function Layout() {
       if (location.pathname.startsWith("/connexion")) return;
       navigate(`/connexion?next=${encodeURIComponent(next)}`, { replace: true });
     }
-    window.addEventListener("lc-unauthorized", onUnauthorized);
-    return () => window.removeEventListener("lc-unauthorized", onUnauthorized);
+    window.addEventListener(AUTH_EVENT, onUnauthorized);
+    return () => window.removeEventListener(AUTH_EVENT, onUnauthorized);
   }, [navigate, location.pathname, location.search]);
 
   return (

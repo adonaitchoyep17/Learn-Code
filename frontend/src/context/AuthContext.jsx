@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { fetchMe, login as apiLogin, logout as apiLogout, register as apiRegister } from "../api/auth.js";
 import { getToken } from "../api/client.js";
+import { AUTH_EVENT } from "../api/config.js";
 
 const AuthContext = createContext(null);
 
@@ -13,8 +14,8 @@ export function AuthProvider({ children }) {
       setUser(null);
     }
     if (typeof window === "undefined") return undefined;
-    window.addEventListener("lc-unauthorized", onUnauthorized);
-    return () => window.removeEventListener("lc-unauthorized", onUnauthorized);
+    window.addEventListener(AUTH_EVENT, onUnauthorized);
+    return () => window.removeEventListener(AUTH_EVENT, onUnauthorized);
   }, []);
 
   useEffect(() => {
