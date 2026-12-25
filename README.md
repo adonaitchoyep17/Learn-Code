@@ -1,15 +1,20 @@
 # Learn & Code
 
-Plateforme d'apprentissage du code. Ce dépôt est un **monorepo** : le site React vit dans `frontend/`, l'API Node.js + Express (MySQL) vit dans `backend/`.
+Plateforme d'apprentissage du code. Ce dépôt est un **monorepo** : le site Learn & Code vit dans `frontend/`, le site L'Académie vit dans `frontend-academie/`, l'API Node.js + Express (MySQL) vit dans `backend/`. Les deux sites se déploient séparément, avec des comptes et des API distincts.
 
 ## Structure
 
 ```
 Learn-Code/
-├── frontend/                 # Application React (Vite, JavaScript)
+├── frontend/                 # Site Learn & Code (Vite, JavaScript)
 │   ├── src/
 │   ├── index.html
 │   ├── vite.config.js        # Proxy de développement /api → backend
+│   └── package.json
+├── frontend-academie/        # Site L'Académie (Vite, JavaScript), déployable à part
+│   ├── src/
+│   ├── index.html
+│   ├── vite.config.js        # Proxy de développement /api → API Académie
 │   └── package.json
 ├── backend/                  # API REST Express
 │   ├── src/
@@ -45,7 +50,7 @@ Learn-Code/
 npm install
 ```
 
-Cette commande installe les dépendances du frontend, du backend et les outils racine (workspaces npm).
+Cette commande installe les dépendances des deux frontends, du backend et les outils racine (workspaces npm).
 
 Copie ensuite le fichier d'exemple du backend, puis adapte les valeurs si besoin :
 
@@ -57,7 +62,7 @@ Aucun secret réel n'est versionné. `backend/.env` reste local.
 
 ## Lancer en local
 
-### Les deux applications ensemble
+### Les applications ensemble
 
 Depuis la racine :
 
@@ -65,7 +70,7 @@ Depuis la racine :
 npm run dev
 ```
 
-### Frontend seul
+### Frontend Learn & Code seul
 
 ```bash
 npm run dev:frontend
@@ -74,7 +79,16 @@ npm run dev:frontend
 
 Le site est servi sur [http://localhost:5173](http://localhost:5173).
 
-En développement, Vite redirige les appels `/api` vers le backend (`http://localhost:3000`). Exemple : `fetch('/api/health')`.
+### Frontend L'Académie seul
+
+```bash
+npm run dev:academie
+# ou : cd frontend-academie && npm run dev
+```
+
+Le site est servi sur [http://localhost:5174](http://localhost:5174).
+
+En développement, le proxy Vite de Learn & Code redirige `/api` vers `http://localhost:4000`, et celui de L'Académie vers `http://localhost:4001`. Les deux fronts utilisent `VITE_API_URL` (défaut `/api`). Côté Académie, `VITE_ACADEMIE_API_URL` reste un repli.
 
 ### Backend seul
 
@@ -110,21 +124,23 @@ Réponse attendue (JSON) :
 
 ### Ports
 
-| Service   | Port | URL                      |
-|-----------|------|--------------------------|
-| Frontend  | 5173 | http://localhost:5173    |
-| Backend   | 3000 | http://localhost:3000    |
-| MySQL     | 3306 | localhost:3306           |
+| Service                 | Port | URL                      |
+|-------------------------|------|--------------------------|
+| Learn & Code            | 5173 | http://localhost:5173    |
+| L'Académie              | 5174 | http://localhost:5174    |
+| API Learn & Code        | 4000 | http://localhost:4000    |
+| API Académie            | 4001 | http://localhost:4001    |
+| MySQL                   | 3306 | localhost:3306           |
 
-Le port du backend se change avec `PORT` dans `backend/.env`. Si tu le modifies, mets aussi à jour la cible du proxy dans `frontend/vite.config.js`.
+Si tu changes le port d'une API, mets aussi à jour la cible du proxy dans `frontend/vite.config.js` ou `frontend-academie/vite.config.js`.
 
-### Build du frontend
+### Build des frontends
 
 ```bash
 npm run build
 ```
 
-Les fichiers compilés sont générés dans `frontend/dist/`.
+Les fichiers compilés sont générés dans `frontend/dist/` et `frontend-academie/dist/`.
 
 ## Variables d'environnement (backend)
 
@@ -154,7 +170,7 @@ Ne pas déployer depuis cette étape : un collègue s'en charge. Avant toute mis
 2. Définir `NODE_ENV=production`, `FRONTEND_URL` sur l'origine réelle du site, et `TRUST_PROXY=true` si l'API est derrière nginx, un load balancer ou Vercel.
 3. Activer TLS vers MySQL (`DB_SSL` vide ou `true`) et fournir `DB_SSL_CA` si l'hébergeur utilise une CA privée.
 4. Ne pas lancer `npm run seed` en production : le script refuse de s'exécuter sauf `ALLOW_DEMO_SEED=true`, et même alors il n'écrase pas un compte déjà présent. Créer le premier admin autrement.
-5. Le frontend actuel de `dev` est encore le starter Vite. Les en-têtes de sécurité sont dans `frontend/vercel.json`. Si le site Académie (PR #2) est fusionné plus tard, recalculer le hash CSP du script inline de thème et brancher `safeNext()` sur le paramètre `next` de la page de connexion.
+5. Chaque frontend sert ses en-têtes de sécurité depuis son `vercel.json` (`frontend/` et `frontend-academie/`). La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts. Learn & Code place les données de pré-rendu dans `#lc-data` ; L'Académie dans `#academie-data`. La page de connexion passe le paramètre `next` par `safeNext()`. `connect-src` reste `'self'` tant que le client appelle `/api` sur la même origine ; si l'URL d'API pointe vers un autre domaine, ajoute cette origine à `connect-src`.
 6. `main` ne contient toujours que le README : clarifier quelle application part en production (`frontend` + `backend`, ou le prototype `client`/`server` de la PR #6) avant de déployer.
 
 ## Workflow Git
@@ -172,4 +188,4 @@ Déroulement :
 5. Après revue et CI verte, fusionner dans `dev`
 6. Une mise en production se fait par pull request de `dev` vers `main`
 
-La CI GitHub Actions s'exécute sur les push et les pull requests ciblant `dev` et `main` : installation + build du frontend, installation + lint, migrations, seed, tests et contrôle de démarrage du backend.
+La CI GitHub Actions s'exécute sur les push et les pull requests ciblant `dev` et `main` : installation + tests + build de `frontend/` et `frontend-academie/`, installation + lint, migrations, seed, tests et contrôle de démarrage du backend.
