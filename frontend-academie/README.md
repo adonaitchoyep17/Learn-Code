@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Le site est servi sur [http://localhost:5174](http://localhost:5174).
+Le site est servi sur [http://localhost:5174](http://localhost:5174). Le CORS de l'API Académie est configuré sur cette origine. En développement, Vite redirige `/api` vers `http://localhost:4001`.
 
 Build de production :
 
@@ -31,7 +31,8 @@ Les en-têtes de sécurité sont dans `frontend-academie/vercel.json`. La CSP au
 | Variable | Effet |
 |----------|--------|
 | `VITE_USE_MOCKS` absent ou ≠ `false` | Mocks dans `src/mocks/` (défaut) |
-| `VITE_ACADEMIE_API_URL` | Base de l'API Académie. Sinon `/api` (proxy Vite → `http://localhost:3001`) |
+| `VITE_API_URL` | Base de l'API Académie (prioritaire). Ex. `http://localhost:4001/api` |
+| `VITE_ACADEMIE_API_URL` | Repli si `VITE_API_URL` est absent. Sinon `/api` (proxy Vite → `http://localhost:4001`) |
 | `VITE_SITE_URL` | URL publique. Défaut : `https://academie.learn-code.example` |
 | `VITE_LEARNCODE_URL` | Lien vers Learn & Code. Défaut : `https://learn-code.example` |
 

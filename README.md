@@ -88,7 +88,7 @@ npm run dev:academie
 
 Le site est servi sur [http://localhost:5174](http://localhost:5174).
 
-En développement, Vite redirige les appels `/api` vers le backend (`http://localhost:3000`). Exemple : `fetch('/api/health')`.
+En développement, le proxy Vite de Learn & Code redirige `/api` vers `http://localhost:4000`, et celui de L'Académie vers `http://localhost:4001`. Les deux fronts utilisent `VITE_API_URL` (défaut `/api`). Côté Académie, `VITE_ACADEMIE_API_URL` reste un repli.
 
 ### Backend seul
 
@@ -124,14 +124,15 @@ Réponse attendue (JSON) :
 
 ### Ports
 
-| Service            | Port | URL                      |
-|--------------------|------|--------------------------|
-| Learn & Code       | 5173 | http://localhost:5173    |
-| L'Académie         | 5174 | http://localhost:5174    |
-| Backend            | 3000 | http://localhost:3000    |
-| MySQL              | 3306 | localhost:3306           |
+| Service                 | Port | URL                      |
+|-------------------------|------|--------------------------|
+| Learn & Code            | 5173 | http://localhost:5173    |
+| L'Académie              | 5174 | http://localhost:5174    |
+| API Learn & Code        | 4000 | http://localhost:4000    |
+| API Académie            | 4001 | http://localhost:4001    |
+| MySQL                   | 3306 | localhost:3306           |
 
-Le port du backend se change avec `PORT` dans `backend/.env`. Si tu le modifies, mets aussi à jour la cible du proxy dans `frontend/vite.config.js`.
+Si tu changes le port d'une API, mets aussi à jour la cible du proxy dans `frontend/vite.config.js` ou `frontend-academie/vite.config.js`.
 
 ### Build des frontends
 

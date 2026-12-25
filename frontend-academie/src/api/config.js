@@ -7,7 +7,19 @@ export const USE_MOCK =
     ? mocksFlag !== "false"
     : legacyMock !== "false";
 
-const apiUrl = (import.meta.env.VITE_ACADEMIE_API_URL || "").replace(/\/$/, "");
+function firstDefinedUrl(...values) {
+  for (const value of values) {
+    const trimmed = String(value || "").replace(/\/$/, "");
+    if (trimmed) return trimmed;
+  }
+  return "";
+}
+
+// Contrat unifié : VITE_API_URL d'abord, puis l'ancien nom, puis /api (proxy Vite → :4001).
+const apiUrl = firstDefinedUrl(
+  import.meta.env.VITE_API_URL,
+  import.meta.env.VITE_ACADEMIE_API_URL,
+);
 export const API_BASE = apiUrl || "/api";
 
 const learnCodeUrl = (import.meta.env.VITE_LEARNCODE_URL || "https://learn-code.example").replace(

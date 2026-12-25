@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Le site est servi sur [http://localhost:5173](http://localhost:5173).
+Le site est servi sur [http://localhost:5173](http://localhost:5173). Le CORS de l'API Learn & Code est configuré sur cette origine. En développement, Vite redirige `/api` vers `http://localhost:4000`.
 
 Build de production :
 
@@ -43,7 +43,7 @@ Tous les accès réseau passent par `src/api/`.
 | `VITE_USE_MOCKS` absent ou ≠ `false` | Mocks dans `src/mocks/` (défaut) |
 | `VITE_USE_MOCKS=false` | `fetch` vers l'API réelle |
 | `VITE_USE_MOCK` (legacy) | Pris en compte si `VITE_USE_MOCKS` est absent ; mocks sauf si `false` |
-| `VITE_API_URL` | Base absolue (ex. `https://api.example.com/api`). Sinon `/api` (proxy Vite → `http://localhost:3000`) |
+| `VITE_API_URL` | Base absolue (ex. `http://localhost:4000/api` ou `https://api.example.com/api`). Sinon `/api` (proxy Vite → `http://localhost:4000`) |
 | `VITE_ACADEMIE_URL` | URL du site L'Académie. Défaut : `https://academie.learn-code.example` |
 
 Copie `.env.example` vers `.env` pour changer le mode. Le prérendu force les mocks si aucune variable n'est définie.
