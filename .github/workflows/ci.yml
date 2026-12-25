@@ -67,35 +67,52 @@ jobs:
         run: npm run lint
 
       - name: Prepare env
-        run: cp backend/.env.example backend/.env
+        run: |
+          cp backend/learncode/.env.example backend/learncode/.env
+          cp backend/academie/.env.example backend/academie/.env
 
-      - name: Create test database
+      - name: Create test databases
         env:
           MYSQL_ROOT_PASSWORD: root
           DB_HOST: 127.0.0.1
-        run: npm run prepare-test-db -w backend
+        run: npm run prepare-test-db
 
-      - name: Migrate, seed and test
+      - name: Migrate, seed and test both services
         env:
           DB_HOST: 127.0.0.1
-          DB_NAME_TEST: learncode_test
+          LEARNCODE_DB_NAME_TEST: learncode_test
+          ACADEMIE_DB_NAME_TEST: learncode_academie_test
         run: |
-          npm run migrate -w backend
-          npm run seed -w backend
-          npm test
+          npm run migrate:learncode
+          npm run migrate:academie
+          npm run seed:learncode
+          npm run seed:academie
+          npm run test:learncode
+          npm run test:academie
+          npm run test:isolation
 
-      - name: Start API and check /api/health
+      - name: Start both APIs and check /api/health
         run: |
-          npm run start &
-          pid=$!
+          npm run start:learncode &
+          learncode_pid=$!
+          npm run start:academie &
+          academie_pid=$!
+          learncode_ok=0
+          academie_ok=0
           for i in $(seq 1 20); do
-            if curl -fsS http://localhost:3000/api/health; then
+            if [ "$learncode_ok" -eq 0 ] && curl -fsS http://localhost:4000/api/health | grep -q '"service":"learncode"'; then
+              learncode_ok=1
+            fi
+            if [ "$academie_ok" -eq 0 ] && curl -fsS http://localhost:4001/api/health | grep -q '"service":"academie"'; then
+              academie_ok=1
+            fi
+            if [ "$learncode_ok" -eq 1 ] && [ "$academie_ok" -eq 1 ]; then
               echo
-              kill "$pid"
+              kill "$learncode_pid" "$academie_pid"
               exit 0
             fi
             sleep 1
           done
-          echo "L'API n'a pas répondu sur /api/health"
-          kill "$pid" || true
+          echo "Les API n'ont pas répondu correctement sur /api/health"
+          kill "$learncode_pid" "$academie_pid" || true
           exit 1

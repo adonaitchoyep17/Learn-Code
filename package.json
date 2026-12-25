@@ -2,22 +2,38 @@
   "name": "learn-code",
   "private": true,
   "version": "0.1.0",
-  "description": "Monorepo Learn & Code — frontend React et API Express",
+  "type": "module",
+  "description": "Monorepo Learn & Code — frontend React et deux API Express isolées",
   "workspaces": [
     "frontend",
-    "backend"
+    "backend/shared",
+    "backend/learncode",
+    "backend/academie"
   ],
   "scripts": {
-    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "dev:backend": "npm run dev -w backend",
+    "dev": "concurrently -n learncode,academie,frontend -c blue,magenta,green \"npm run dev:learncode\" \"npm run dev:academie\" \"npm run dev:frontend\"",
+    "dev:backend": "concurrently -n learncode,academie -c blue,magenta \"npm run dev:learncode\" \"npm run dev:academie\"",
+    "dev:learncode": "npm run dev -w learncode-api",
+    "dev:academie": "npm run dev -w academie-api",
     "dev:frontend": "npm run dev -w frontend",
     "build": "npm run build -w frontend",
-    "lint": "npm run lint -w backend",
-    "test": "npm run test -w backend && npm run test -w frontend",
+    "lint": "npm run lint -w @learn-code/api-core",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:backend": "npm run test:learncode && npm run test:academie && npm run test:isolation",
+    "test:learncode": "npm run test -w learncode-api",
+    "test:academie": "npm run test -w academie-api",
+    "test:isolation": "node --test --test-concurrency=1 backend/tests/isolation.test.js",
     "test:frontend": "npm run test -w frontend",
-    "migrate": "npm run migrate -w backend",
-    "seed": "npm run seed -w backend",
-    "start": "npm run start -w backend"
+    "migrate": "npm run migrate:learncode && npm run migrate:academie",
+    "migrate:learncode": "npm run migrate -w learncode-api",
+    "migrate:academie": "npm run migrate -w academie-api",
+    "seed": "npm run seed:learncode && npm run seed:academie",
+    "seed:learncode": "npm run seed -w learncode-api",
+    "seed:academie": "npm run seed -w academie-api",
+    "prepare-test-db": "npm run prepare-test-db -w learncode-api",
+    "start": "npm run start -w learncode-api",
+    "start:learncode": "npm run start -w learncode-api",
+    "start:academie": "npm run start -w academie-api"
   },
   "engines": {
     "node": ">=20"
