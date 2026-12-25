@@ -1,8 +1,15 @@
-# API Learn & Code
+# APIs Learn & Code et Académie
 
-Documentation de l'API REST du backend (`/backend`). Préfixe : `/api`. Corps et réponses en JSON.
+Deux API REST indépendantes partagent le même contrat, le même préfixe `/api` et des corps JSON. Chaque front n'a qu'à pointer `VITE_API_URL` vers son API.
 
-Le front React (Vite) appelle ces routes via le proxy `/api` → `http://localhost:3000`.
+| Service | Identifiant | Port local | Base MySQL | Front local |
+|---------|-------------|------------|------------|-------------|
+| Learn & Code | `learncode` | `4000` | `learncode` | `http://localhost:5173` |
+| Académie | `academie` | `4001` | `learncode_academie` | `http://localhost:5174` |
+
+En production, les origines CORS typiques sont le domaine principal pour Learn & Code et le sous-domaine `academie.` pour l'Académie.
+
+Le socle commun vit dans `backend/shared`. Chaque service a sa config, ses seeds, son `.env` et son processus.
 
 ## Lancer MySQL en local
 
@@ -14,50 +21,54 @@ Depuis `backend/` :
 docker compose up -d
 ```
 
-Cela démarre MySQL 8 sur le port `3306` avec :
+MySQL 8 écoute sur `3306` et initialise :
 
-- base : `learncode`
-- utilisateur : `learncode`
-- mot de passe : `change-me`
+- bases : `learncode`, `learncode_test`, `learncode_academie`, `learncode_academie_test`
+- utilisateur Learn & Code : `learncode` / `change-me` (uniquement les bases Learn & Code)
+- utilisateur Académie : `academie` / `change-me` (uniquement les bases Académie)
+
+Si un volume Docker existe déjà, recrée-le pour rejouer l'initialisation : `docker compose down -v && docker compose up -d`.
 
 ### Sans Docker
-
-Installe MySQL 8, puis crée la base et l'utilisateur :
 
 ```sql
 CREATE DATABASE learncode CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE learncode_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE learncode_academie CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE learncode_academie_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 CREATE USER 'learncode'@'localhost' IDENTIFIED BY 'change-me';
+CREATE USER 'academie'@'localhost' IDENTIFIED BY 'change-me';
 GRANT ALL PRIVILEGES ON learncode.* TO 'learncode'@'localhost';
 GRANT ALL PRIVILEGES ON learncode_test.* TO 'learncode'@'localhost';
+GRANT ALL PRIVILEGES ON learncode_academie.* TO 'academie'@'localhost';
+GRANT ALL PRIVILEGES ON learncode_academie_test.* TO 'academie'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
 ## Configuration
 
 ```bash
-cp backend/.env.example backend/.env
+cp backend/learncode/.env.example backend/learncode/.env
+cp backend/academie/.env.example backend/academie/.env
 ```
 
-Variables principales :
+Variables principales, **propres à chaque service** :
 
-| Variable | Rôle |
-|----------|------|
-| `PORT` | Port HTTP (défaut `3000`) |
-| `FRONTEND_URL` | Origine CORS autorisée (ex. `http://localhost:5173`) |
-| `JWT_SECRET` | Secret de signature des jetons. En production : 32 caractères minimum, valeur d'exemple refusée |
-| `JWT_EXPIRES_IN` | Durée de vie du JWT (défaut `12h`) |
-| `ENCRYPTION_KEY` | Clé de chiffrement des secrets 2FA. En production : 32 caractères minimum, valeur d'exemple refusée |
-| `TWO_FACTOR_EXPIRES_IN` | Durée du jeton temporaire 2FA (défaut `5m`) |
-| `TRUST_PROXY` | `true` derrière un proxy de confiance |
-| `ALLOW_DEMO_SEED` | Autorise le seed en production uniquement sur un environnement jetable |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Connexion MySQL |
-| `DB_SSL`, `DB_SSL_REJECT_UNAUTHORIZED`, `DB_SSL_CA` | TLS MySQL (activé par défaut en production) |
-| `AUTH_RATE_LIMIT_WINDOW_MS`, `AUTH_RATE_LIMIT_MAX` | Limite de débit sur `/api/auth` |
-| `API_RATE_LIMIT_WINDOW_MS`, `API_RATE_LIMIT_MAX` | Limite de débit globale de l'API |
-| `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES` | Verrouillage après échecs de connexion |
+| Variable | Learn & Code | Académie |
+|----------|--------------|----------|
+| `SERVICE_ID` | `learncode` | `academie` |
+| `PORT` | `4000` | `4001` |
+| `FRONTEND_URL` | origine du front Learn & Code | origine du front Académie |
+| `JWT_SECRET` | secret Learn & Code | secret Académie, distinct |
+| `JWT_ISSUER` | `learncode` | `academie` |
+| `JWT_AUDIENCE` | `learncode-api` | `academie-api` |
+| `ENCRYPTION_KEY` | clé 2FA Learn & Code | clé 2FA Académie, distincte |
+| `DB_USER` / `DB_NAME` | `learncode` / `learncode` | `academie` / `learncode_academie` |
 
-Aucun secret réel n'est versionné.
+Autres variables communes : `JWT_EXPIRES_IN`, `TWO_FACTOR_EXPIRES_IN`, `TRUST_PROXY`, `ALLOW_DEMO_SEED`, `DB_HOST`, `DB_PORT`, `DB_PASSWORD`, `DB_SSL`, `DB_SSL_REJECT_UNAUTHORIZED`, `DB_SSL_CA`, limites de débit, `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES`.
+
+Un JWT Learn & Code est rejeté par l'API Académie, et inversement : secrets distincts + vérification de `iss`, `aud` et `svc`.
 
 ## Migrations et seed
 
@@ -68,43 +79,56 @@ npm run migrate
 npm run seed
 ```
 
-Ou dans `backend/` : `npm run db:setup`.
+Ou par service :
 
-Le seed recrée le catalogue. Hors production, il crée deux comptes de démonstration s'ils n'existent pas encore, sans écraser un compte déjà présent. En production, le seed est refusé sauf `ALLOW_DEMO_SEED=true`.
+```bash
+npm run migrate:learncode && npm run seed:learncode
+npm run migrate:academie && npm run seed:academie
+```
+
+Le seed recrée le catalogue du service. Hors production, il crée les comptes de démonstration s'ils n'existent pas encore. En production, le seed est refusé sauf `ALLOW_DEMO_SEED=true`.
+
+### Comptes Learn & Code
 
 | Rôle | E-mail | Mot de passe |
 |------|--------|--------------|
 | student | `eleve@learncode.cm` | `LearnCode1!` |
 | admin | `admin@learncode.cm` | `LearnCode1!` |
 
-Cours d'exemple :
+Cours : `html-css-debuter`, `python-premiers-pas` (`track=programmation`).
 
-- `html-css-debuter` — programmation, HTML & CSS
-- `python-premiers-pas` — programmation, Python
-- `maths-3e-nombres-calculs` — académie, maths, 3e
+### Comptes Académie
 
-Chaque cours contient des leçons en Markdown et au moins un quiz.
+| Rôle | E-mail | Mot de passe |
+|------|--------|--------------|
+| student | `eleve@academie.learncode.cm` | `Academie1!` |
+| admin | `admin@academie.learncode.cm` | `Academie1!` |
 
-## Lancer l'API
+Cours : `maths-3e-nombres-calculs`, `francais-6e-grammaire`, `physique-chimie-4e-circuits` (`track=academie`, niveaux 6e–Terminale).
+
+## Lancer les API
 
 ```bash
 npm run dev:backend
-# ou : cd backend && npm run dev
+# Learn & Code : http://localhost:4000
+# Académie     : http://localhost:4001
 ```
 
-Vérification : `curl http://localhost:3000/api/health`
+Vérifications :
+
+```bash
+curl http://localhost:4000/api/health
+curl http://localhost:4001/api/health
+```
 
 ## Tests
 
-Les tests d'intégration utilisent MySQL (base `learncode_test` par défaut) :
-
 ```bash
-# optionnel si l'utilisateur root local est accessible
-MYSQL_ROOT_PASSWORD=root npm run prepare-test-db -w backend
-npm test
+MYSQL_ROOT_PASSWORD=root npm run prepare-test-db
+npm run test:backend
 ```
 
-En CI, un service MySQL 8 est démarré, puis lint, migrations, seed et tests sont exécutés.
+`npm run test:learncode` et `npm run test:academie` exécutent la suite métier de chaque service. `npm run test:isolation` vérifie l'inscription séparée, le rejet croisé des JWT, l'isolation des cours/progressions et le CORS.
 
 ## Authentification
 
@@ -116,20 +140,20 @@ Authorization: Bearer <token>
 
 Les mots de passe sont hachés avec bcrypt. Les rôles sont `student` et `admin`.
 
-Mesures de sécurité :
+Mesures de sécurité, **dans chaque base** :
 
 - politique de mot de passe à l'inscription et au changement (8 caractères, lettre et chiffre)
 - verrouillage temporaire après 5 échecs
 - sessions JWT révocables (`sid` + `token_version`)
-- secrets TOTP chiffrés au repos (AES-256-GCM)
+- secrets TOTP chiffrés au repos (AES-256-GCM) + codes de secours
 - limitation de débit globale et renforcée sur les routes sensibles
-- helmet, CORS limité à `FRONTEND_URL`, SQL paramétré
+- helmet, CORS limité au `FRONTEND_URL` du service, SQL paramétré
 
-Si la 2FA est activée, `POST /api/auth/login` ne renvoie plus `{ token, user }` tout de suite : il faut ensuite appeler `POST /api/auth/2fa/verify`. Les comptes sans 2FA conservent le format d'origine.
+Si la 2FA est activée, `POST /api/auth/login` renvoie `{ requiresTwoFactor, twoFactorToken }` : il faut ensuite `POST /api/auth/2fa/verify`.
+
+Les comptes, sessions, 2FA et progressions ne sont **pas** partagés entre les deux API. Un même e-mail peut exister des deux côtés, avec des mots de passe indépendants.
 
 ## Format d'erreur
-
-Toutes les erreurs suivent :
 
 ```json
 { "error": { "message": "Texte lisible", "code": "VALIDATION_ERROR" } }
@@ -144,13 +168,15 @@ Toutes les erreurs suivent :
 | `CONFLICT` | 409 |
 | `INTERNAL` | 500 |
 
-Un dépassement de limite de débit sur `/api/auth` répond `429` avec le même format.
+Un dépassement de limite de débit répond `429` avec le même format.
 
-## Routes
+## Routes (identiques sur les deux API)
 
 ### Santé
 
 `GET /api/health` → `{ status: "ok", service, database }`
+
+`service` vaut `learncode` ou `academie`.
 
 ### Auth
 
@@ -166,7 +192,7 @@ Un dépassement de limite de débit sur `/api/auth` répond `429` avec le même 
 
 Le champ `code` accepte un TOTP à 6 chiffres ou un code de secours.
 
-`grade` (inscription, optionnel) : `6e`, `5e`, `4e`, `3e`, `2nde`, `1ere`, `terminale`.
+`grade` (inscription, optionnel) : `6e`, `5e`, `4e`, `3e`, `2nde`, `1ere`, `terminale`. Utile surtout côté Académie.
 
 ### Catalogue
 
@@ -180,121 +206,35 @@ Filtres :
 - `subject` : `maths` \| `physique-chimie` \| `svt` \| `informatique` \| `francais` \| `anglais`
 - `search` : recherche dans le titre et la description
 
-Réponse :
+Learn & Code ne sert que des cours `programmation`. L'Académie ne sert que des cours `academie`. Un slug de l'autre catalogue répond `404`.
 
-```json
-{
-  "data": [
-    {
-      "id": 1,
-      "slug": "html-css-debuter",
-      "title": "HTML & CSS pour débuter",
-      "description": "…",
-      "level": "debutant",
-      "imageUrl": "/covers/html-css.webp",
-      "lessonCount": 3,
-      "track": "programmation",
-      "grade": null,
-      "subject": null,
-      "language": "html-css",
-      "durationMinutes": 75
-    }
-  ],
-  "pagination": { "page": 1, "limit": 12, "total": 3, "totalPages": 1 }
-}
-```
-
-`GET /api/courses/:slug` (auth optionnelle)
-
-```json
-{
-  "course": { "id": 1, "slug": "…", "title": "…", "description": "…", "level": "…", "imageUrl": "…", "track": "…", "grade": null, "subject": null, "language": "…", "durationMinutes": 75 },
-  "lessons": [{ "id": 1, "title": "…", "order": 1, "completed": false, "hasQuiz": false }]
-}
-```
-
-`completed` vaut `false` si l'appelant n'est pas connecté.
+`GET /api/courses/:slug` (auth optionnelle) → `{ course, lessons }`
 
 ### Leçons
 
-`GET /api/lessons/:id` (auth optionnelle ; si connecté, la leçon est enregistrée comme dernière consultation)
-
-```json
-{
-  "lesson": {
-    "id": 1,
-    "courseId": 1,
-    "courseSlug": "html-css-debuter",
-    "title": "…",
-    "order": 1,
-    "content": "# Markdown…",
-    "hasQuiz": false,
-    "durationMinutes": 20
-  },
-  "prevLessonId": null,
-  "nextLessonId": 2
-}
-```
+`GET /api/lessons/:id` (auth optionnelle)
 
 `POST /api/lessons/:id/complete` (auth) → `{ completed: true, courseProgress }`
 
-`courseProgress` : `{ completedLessons, totalLessons, percent }`
-
 ### Quiz
 
-`GET /api/lessons/:id/quiz` → `{ quiz: { id, questions: [{ id, text, choices: [{ id, text }] }] } }`
+`GET /api/lessons/:id/quiz` → `{ quiz: { id, questions } }` sans les bonnes réponses.
 
-Les bonnes réponses et les explications ne sont pas exposées.
-
-`POST /api/quizzes/:id/submit` (auth)
-
-Corps : `{ "answers": [{ "questionId": 1, "choiceId": 2 }] }`
-
-Réponse :
-
-```json
-{
-  "score": 2,
-  "total": 3,
-  "percent": 67,
-  "results": [
-    { "questionId": 1, "correct": true, "correctChoiceId": 2, "explanation": "…" }
-  ]
-}
-```
+`POST /api/quizzes/:id/submit` (auth) corps `{ answers: [{ questionId, choiceId }] }`
 
 ### Progression
 
-`GET /api/me/progress` (auth)
-
-```json
-{
-  "courses": [
-    {
-      "courseId": 1,
-      "slug": "html-css-debuter",
-      "title": "HTML & CSS pour débuter",
-      "completedLessons": 1,
-      "totalLessons": 3,
-      "percent": 33,
-      "lastQuizScore": 67,
-      "lastLessonId": 2
-    }
-  ]
-}
-```
-
-`lastLessonId` est la dernière leçon consultée ou terminée du cours, pour un bouton « Reprendre ». `lastQuizScore` est le pourcentage du dernier essai, ou `null`.
+`GET /api/me/progress` (auth) → `{ courses: [...] }`
 
 ### Stats
 
 `GET /api/stats` → `{ courses, grades, lessons, quizzes }`
 
-`grades` est le nombre de niveaux scolaires distincts couverts par les cours `academie`.
+`grades` compte les niveaux scolaires distincts des cours `academie`. Côté Learn & Code, cette valeur est en général `0`.
 
 ### Espace compte
 
-Toutes ces routes exigent l'authentification.
+Toutes ces routes exigent l'authentification du **même** service.
 
 | Méthode | Chemin | Corps | Réponse |
 |---------|--------|-------|---------|
@@ -309,28 +249,20 @@ Toutes ces routes exigent l'authentification.
 | `POST` | `/api/me/2fa/disable` | `{ password, code }` | `{ enabled: false }` |
 | `POST` | `/api/me/2fa/recovery-codes` | `{ password, code }` | `{ recoveryCodes }` |
 
-`GET /api/me/account` :
-
-```json
-{
-  "user": { "id": 1, "name": "…", "email": "…", "role": "student", "grade": "3e", "twoFactorEnabled": false, "createdAt": "…" },
-  "security": { "twoFactorEnabled": false, "recoveryCodesRemaining": 0, "passwordChangedAt": "…", "lastLoginAt": "…" },
-  "sessions": [{ "id": "…", "ip": "…", "userAgent": "…", "createdAt": "…", "lastSeenAt": "…", "expiresAt": "…", "current": true }],
-  "recentLogins": [{ "id": 1, "success": true, "ip": "…", "userAgent": "…", "createdAt": "…" }],
-  "progress": []
-}
-```
-
-Les codes de secours ne sont affichés qu'à l'activation ou à la régénération. Un changement de mot de passe ou une désactivation 2FA révoque les sessions : il faut se reconnecter.
-
-Activation 2FA :
-
-1. `POST /api/me/2fa/setup` puis scanner `otpauthUrl` dans une application TOTP
-2. `POST /api/me/2fa/enable` avec le code à 6 chiffres
-3. conserver les `recoveryCodes`
+L'`otpauthUrl` utilise l'émetteur `Learn & Code` ou `Académie Learn & Code`.
 
 ### Admin
 
 `GET /api/admin/ping` (auth, rôle `admin`) → `{ ok: true, role: "admin" }`
 
-Un compte `student` reçoit `403 FORBIDDEN`.
+## Différences utiles pour le front
+
+| Sujet | Learn & Code | Académie |
+|-------|--------------|----------|
+| `VITE_API_URL` local | `http://localhost:4000` | `http://localhost:4001` |
+| Catalogue | programmation / code | scolaire 6e–Terminale |
+| Comptes démo | `@learncode.cm` | `@academie.learncode.cm` |
+| JWT | `iss=learncode`, `aud=learncode-api` | `iss=academie`, `aud=academie-api` |
+| CORS | `FRONTEND_URL` Learn & Code | `FRONTEND_URL` Académie |
+
+Le contrat des routes, des payloads et des codes d'erreur est le même.
