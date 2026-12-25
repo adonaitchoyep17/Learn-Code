@@ -3,7 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Learn & Code</title>
+    <meta
+      name="description"
+      content="Toujours prêt à relever des défis et à coder le futur. Learn & Code : cours de programmation et Académie de la 6e à la Terminale, en français."
+    />
+    <meta property="og:title" content="Toujours prêt à coder le futur · Learn & Code" />
+    <meta
+      property="og:description"
+      content="Toujours prêt à relever des défis et à coder le futur. Learn & Code : cours de programmation et Académie de la 6e à la Terminale, en français."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og-image.png" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <title>Toujours prêt à coder le futur · Learn & Code</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("lc-theme");
+          var theme =
+            stored === "day" || stored === "night"
+              ? stored
+              : window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "night"
+                : "day";
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "day");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
