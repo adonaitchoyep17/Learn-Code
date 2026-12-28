@@ -1,6 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "cd ../.. && npm ci",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://learn-and-code.vercel.app/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/api", "destination": "/api" },
     { "source": "/api/(.*)", "destination": "/api" }
