@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { detectNotFoundShell } from "./ssr/boot.js";
+import "./styles/tokens.css";
 import "./index.css";
 
 detectNotFoundShell();

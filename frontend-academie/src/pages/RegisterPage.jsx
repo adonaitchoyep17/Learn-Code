@@ -4,9 +4,14 @@ import { LEARNCODE_URL } from "../api/config.js";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { SITE_SLOGAN } from "../seo/site.js";
 import { authErrorMessage } from "../utils/authErrors.js";
 import { GRADE_OPTIONS } from "../utils/grades.js";
+import { safeHref } from "../utils/safeUrl.js";
 import { safeNext } from "../utils/safeNext.js";
+
+const COLLEGE = GRADE_OPTIONS.filter((option) => ["6e", "5e", "4e", "3e"].includes(option.value));
+const LYCEE = GRADE_OPTIONS.filter((option) => ["2nde", "1ere", "terminale"].includes(option.value));
 
 export default function RegisterPage() {
   const { user, ready, register } = useAuth();
@@ -19,6 +24,7 @@ export default function RegisterPage() {
   const [grade, setGrade] = useState("");
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+  const learnCodeHref = `${safeHref(LEARNCODE_URL) || "https://learn-code.example"}/inscription`;
 
   function destination(selectedGrade) {
     const fallback = selectedGrade ? `/${selectedGrade}` : "/tableau-de-bord";
@@ -48,43 +54,45 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-wrap">
+    <div className="auth">
       <Seo
         title="Inscription Académie"
-        description="Inscris-toi à l'Académie : révisions de la 6e à la Terminale, programme camerounais, leçons et quiz par classe."
+        description={`${SITE_SLOGAN}. Inscris-toi à l'Académie : révisions de la 6e à la Terminale, programme camerounais, leçons et quiz par classe.`}
         path="/inscription"
         noindex
       />
-      <section className="auth-card auth-card-academie">
-        <p className="pill">Académie · 6e à la Terminale</p>
+      <aside className="auth-aside">
+        <p className="eyebrow">Académie · 6e à la Terminale</p>
+        <h2>
+          Bienvenue à <em>L'Académie</em>
+        </h2>
+        <p>{SITE_SLOGAN}</p>
+        <p>Pour les élèves du collège et du lycée. Choisis ta classe, puis retrouve tes matières et tes quiz.</p>
+        <ol className="auth-steps">
+          <li><span className="n">1</span> Crée ton compte élève</li>
+          <li><span className="n">2</span> Choisis ta classe, de la 6e à la Terminale</li>
+          <li><span className="n">3</span> Suis tes leçons et tes quiz corrigés</li>
+        </ol>
+        <div className="ladder" aria-hidden="true">
+          {GRADE_OPTIONS.map((option) => (
+            <span key={option.value} className={grade === option.value ? "on" : undefined}>
+              {option.registerLabel || option.label}
+            </span>
+          ))}
+        </div>
+      </aside>
+      <section className="auth-card">
+        <span className="badge">Inscription élève</span>
         <h1>Inscription à l'Académie</h1>
-        <p className="muted">
-          Pour les élèves du collège et du lycée. Choisis ta classe, puis retrouve tes matières et
-          tes quiz.
-        </p>
+        <p className="muted">Pour les élèves du collège et du lycée. Choisis ta classe, puis retrouve tes matières et tes quiz.</p>
         <form className="form" onSubmit={onSubmit}>
           <label>
             Nom
-            <input
-              type="text"
-              name="name"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-              minLength={2}
-            />
+            <input type="text" name="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required minLength={2} />
           </label>
           <label>
             Adresse e-mail
-            <input
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
+            <input type="email" name="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
           </label>
           <PasswordField
             autoComplete="new-password"
@@ -94,53 +102,67 @@ export default function RegisterPage() {
             minLength={8}
             describedBy="academy-password-help"
           />
-          <p id="academy-password-help" className="field-help">
-            Au moins 8 caractères, avec une lettre et un chiffre.
-          </p>
-          <label>
-            Classe
-            <select
-              name="grade"
-              value={grade}
-              onChange={(event) => setGrade(event.target.value)}
-              required
-              aria-required="true"
-            >
-              <option value="">Choisis ta classe</option>
-              {GRADE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.registerLabel || option.label}
-                </option>
+          <p id="academy-password-help" className="field-help">Au moins 8 caractères, avec une lettre et un chiffre.</p>
+          <fieldset className="grade-picker">
+            <legend>
+              Classe <span className="req">*</span> obligatoire
+            </legend>
+            <div className="grade-row college">
+              <small>Collège</small>
+              {COLLEGE.map((option) => (
+                <label key={option.value} className="grade-opt">
+                  <input
+                    type="radio"
+                    name="grade"
+                    value={option.value}
+                    checked={grade === option.value}
+                    onChange={() => setGrade(option.value)}
+                    required
+                  />
+                  <span>{option.registerLabel || option.label}</span>
+                </label>
               ))}
-            </select>
-          </label>
+            </div>
+            <div className="grade-row lycee">
+              <small>Lycée</small>
+              {LYCEE.map((option) => (
+                <label key={option.value} className="grade-opt">
+                  <input
+                    type="radio"
+                    name="grade"
+                    value={option.value}
+                    checked={grade === option.value}
+                    onChange={() => setGrade(option.value)}
+                    required
+                  />
+                  <span>{option.registerLabel || option.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           {error ? (
             <p className="alert alert-error" role="alert">
               {error}
             </p>
           ) : null}
-          <button type="submit" className="btn btn-primary" disabled={pending}>
+          <button type="submit" className="btn btn-primary btn-block" disabled={pending}>
             {pending ? "Création…" : "Créer mon compte Académie"}
           </button>
         </form>
-        <p>
-          Déjà inscrit ?{" "}
-          <Link
-            to={
-              nextParam
-                ? `/connexion?next=${encodeURIComponent(destination(grade || undefined))}`
-                : "/connexion"
-            }
-          >
-            Se connecter
-          </Link>
-        </p>
-        <p>
-          Tu veux apprendre la programmation ?{" "}
-          <a href={`${LEARNCODE_URL}/inscription`} rel="noopener noreferrer">
-            Inscris-toi à Learn & Code
-          </a>
-        </p>
+        <div className="auth-links">
+          <p>
+            Déjà inscrit ?{" "}
+            <Link to={nextParam ? `/connexion?next=${encodeURIComponent(destination(grade || undefined))}` : "/connexion"}>
+              Se connecter
+            </Link>
+          </p>
+          <p>
+            Tu veux apprendre la programmation ?{" "}
+            <a href={learnCodeHref} rel="noopener noreferrer">
+              Inscris-toi à Learn & Code
+            </a>
+          </p>
+        </div>
       </section>
     </div>
   );

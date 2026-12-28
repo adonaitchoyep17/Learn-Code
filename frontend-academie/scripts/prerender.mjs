@@ -85,7 +85,9 @@ async function writeRoute(route, html) {
   await writeFile(file, html);
 }
 
-process.env.VITE_USE_MOCKS = process.env.VITE_USE_MOCKS || "true";
+if (process.env.VITE_USE_MOCKS === "true" || process.env.VITE_USE_MOCK === "true") {
+  throw new Error("Les mocks sont interdits pendant le build de production.");
+}
 
 const vite = await createServer({
   root,
@@ -98,9 +100,8 @@ try {
   const { render } = await vite.ssrLoadModule("/src/entry-server.jsx");
   const { renderHead } = await vite.ssrLoadModule("/src/seo/renderHead.js");
   const cache = await vite.ssrLoadModule("/src/ssr/cache.js");
-  const academyApi = await vite.ssrLoadModule("/src/api/academy.js");
+  const catalogApi = await vite.ssrLoadModule("/src/seo/publicCatalog.js");
   const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
-  const { getCatalog } = await vite.ssrLoadModule("/src/mocks/catalog.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const csp = await readCsp();
@@ -110,61 +111,39 @@ try {
   const routes = ["/", "/connexion", "/inscription"];
   const sitemap = ["/"];
 
-  const catalog = getCatalog();
-
   for (const level of ACADEMY_LEVELS) {
     routes.push(`/${level.slug}`);
     sitemap.push(`/${level.slug}`);
-  }
-
-  for (const course of catalog.academy) {
-    const subjectSlug = course.subjectSlug;
-    const levelSlug = course.grade;
-    routes.push(`/${levelSlug}/${subjectSlug}`);
-    sitemap.push(`/${levelSlug}/${subjectSlug}`);
-    for (const lesson of course.lessons) {
-      routes.push(`/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`);
-      sitemap.push(`/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`);
-      if (lesson.hasQuiz) {
-        routes.push(`/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`);
-        sitemap.push(`/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`);
-      }
+    const pack = catalogApi.publicGradeSubjects(level.slug);
+    for (const subject of pack.subjects) {
+      routes.push(`/${level.slug}/${subject.slug}`);
+      sitemap.push(`/${level.slug}/${subject.slug}`);
     }
   }
 
   async function preload(route) {
     cache.beginPrerenderCache();
     if (route === "/") {
-      cache.setPrerenderData("academy", await academyApi.getAcademyOverview());
+      cache.setPrerenderData("academy", {
+        title: "L'Académie",
+        intro:
+          "Un espace pour les élèves du collège et du lycée, calé sur le programme camerounais : de la 6e à la Terminale.",
+        levels: catalogApi.publicGrades(),
+      });
       return;
     }
 
     let match = route.match(/^\/([^/]+)$/);
     if (match && ACADEMY_LEVELS.some((level) => level.slug === match[1])) {
-      cache.setPrerenderData(`academy-level:${match[1]}`, await academyApi.getAcademyLevel(match[1]));
-      return;
-    }
-    match = route.match(/^\/([^/]+)\/([^/]+)\/lecons\/([^/]+)\/quiz$/);
-    if (match) {
-      cache.setPrerenderData(
-        `academy-quiz:${match[1]}:${match[2]}:${match[3]}`,
-        await academyApi.getAcademyQuiz(match[1], match[2], match[3]),
-      );
-      return;
-    }
-    match = route.match(/^\/([^/]+)\/([^/]+)\/lecons\/([^/]+)$/);
-    if (match) {
-      cache.setPrerenderData(
-        `academy-lesson:${match[1]}:${match[2]}:${match[3]}`,
-        await academyApi.getAcademyLesson(match[1], match[2], match[3]),
-      );
+      const pack = catalogApi.publicGradeSubjects(match[1]);
+      cache.setPrerenderData(`academy-level:${match[1]}`, { level: pack.grade, subjects: pack.subjects });
       return;
     }
     match = route.match(/^\/([^/]+)\/([^/]+)$/);
     if (match) {
       cache.setPrerenderData(
         `academy-subject:${match[1]}:${match[2]}`,
-        await academyApi.getAcademySubject(match[1], match[2]),
+        catalogApi.publicSubject(match[1], match[2]),
       );
     }
   }

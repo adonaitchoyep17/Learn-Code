@@ -1,23 +1,5 @@
 import { apiRequest } from "./client.js";
 
-export function listCourses({
-  page = 1,
-  limit = 12,
-  level,
-  track = "academie",
-  search,
-  grade,
-  subject,
-} = {}) {
-  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  if (track) params.set("track", track);
-  if (level) params.set("level", level);
-  if (search) params.set("search", search);
-  if (grade) params.set("grade", grade);
-  if (subject) params.set("subject", subject);
-  return apiRequest(`/courses?${params.toString()}`);
-}
-
 export function getCourse(slug) {
   return apiRequest(`/courses/${encodeURIComponent(slug)}`);
 }

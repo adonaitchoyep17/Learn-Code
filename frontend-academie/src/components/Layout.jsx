@@ -10,7 +10,6 @@ export default function Layout() {
   const location = useLocation();
 
   useEffect(() => {
-    // Après le premier rendu, les navigations client doivent refaire un fetch.
     clearNotFoundShell();
   }, [location.pathname]);
 

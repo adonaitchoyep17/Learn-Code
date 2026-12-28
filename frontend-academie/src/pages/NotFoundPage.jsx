@@ -11,11 +11,18 @@ export default function NotFoundPage() {
         path="/404"
         noindex
       />
-      <h1>{NOT_FOUND_HEADING}</h1>
-      <p className="lede">Cette adresse ne correspond à aucune page de L'Académie.</p>
-      <Link className="btn btn-primary" to="/">
-        Retour à l'accueil
-      </Link>
+      <section className="page-head">
+        <div>
+          <p className="eyebrow">Erreur 404</p>
+          <h1>{NOT_FOUND_HEADING}</h1>
+          <p className="lede">Cette adresse ne correspond à aucune page de L'Académie.</p>
+          <div className="hero-actions">
+            <Link className="btn btn-primary" to="/">
+              Retour à l'accueil
+            </Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

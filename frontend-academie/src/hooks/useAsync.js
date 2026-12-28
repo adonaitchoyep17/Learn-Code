@@ -24,22 +24,23 @@ export function useAsync(factory, deps, cacheKey) {
     const cached = readPrerenderData(cacheKey);
     if (cached !== undefined) {
       setState({ data: cached, error: null, loading: false });
-      return undefined;
-    }
-
-    if (boot.notFoundShell) {
+    } else if (boot.notFoundShell) {
       setState({ data: null, error: notFoundError(), loading: false });
       return undefined;
     }
 
     let active = true;
-    setState({ data: null, error: null, loading: true });
+    if (cached === undefined) {
+      setState({ data: null, error: null, loading: true });
+    }
     factory()
       .then((data) => {
         if (active) setState({ data, error: null, loading: false });
       })
       .catch((error) => {
-        if (active) setState({ data: null, error, loading: false });
+        if (!active) return;
+        if (cached !== undefined) return;
+        setState({ data: null, error, loading: false });
       });
     return () => {
       active = false;

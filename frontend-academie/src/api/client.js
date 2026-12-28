@@ -1,5 +1,5 @@
-import { API_BASE, AUTH_EVENT, TOKEN_KEY, USE_MOCK } from "./config.js";
-import { mockRequest } from "../mocks/api.js";
+import { API_BASE, AUTH_EVENT, TOKEN_KEY } from "./config.js";
+import { clearAcademyStorage } from "./session.js";
 
 export class ApiError extends Error {
   constructor(message, code, status) {
@@ -29,16 +29,14 @@ export function setToken(token) {
 }
 
 function signalUnauthorized() {
-  setToken(null);
+  clearAcademyStorage();
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(AUTH_EVENT));
   }
 }
 
 function defaultMessage(status) {
-  if (status === 429) {
-    return "Trop de tentatives. Attends un moment puis réessaie.";
-  }
+  if (status === 429) return "Trop de tentatives. Attends un moment puis réessaie.";
   return "Une erreur est survenue. Réessaie dans un instant.";
 }
 
@@ -47,8 +45,7 @@ function normalizeError(payload, status) {
     payload?.error?.message ||
     (typeof payload?.error === "string" ? payload.error : null) ||
     defaultMessage(status);
-  const code =
-    payload?.error?.code || (status === 429 ? "RATE_LIMIT" : `HTTP_${status}`);
+  const code = payload?.error?.code || (status === 429 ? "RATE_LIMIT" : `HTTP_${status}`);
   return new ApiError(message, code, status);
 }
 
@@ -60,19 +57,6 @@ function authHeaders() {
 }
 
 export async function apiRequest(path, { method = "GET", body, auth = false } = {}) {
-  if (USE_MOCK) {
-    try {
-      return await mockRequest(path, { method, body, auth, token: getToken() });
-    } catch (error) {
-      if (error instanceof ApiError) throw error;
-      throw new ApiError(
-        error.message || "Une erreur est survenue.",
-        error.code || "MOCK_ERROR",
-        error.status || 500,
-      );
-    }
-  }
-
   const headers = { Accept: "application/json", ...authHeaders() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth && !headers.Authorization) {
@@ -87,11 +71,7 @@ export async function apiRequest(path, { method = "GET", body, auth = false } = 
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError(
-      "Impossible de joindre le serveur. Vérifie ta connexion.",
-      "NETWORK_ERROR",
-      0,
-    );
+    throw new ApiError("Impossible de joindre le serveur. Vérifie ta connexion.", "NETWORK_ERROR", 0);
   }
 
   const text = await response.text();

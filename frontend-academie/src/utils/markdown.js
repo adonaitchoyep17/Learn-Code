@@ -11,10 +11,13 @@ function inline(text) {
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-  html = html.replace(
-    /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
-    '<a href="$2" rel="noopener noreferrer">$1</a>',
-  );
+  html = html.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_match, label, href) => {
+    const safe =
+      href.startsWith("https://") || (href.startsWith("/") && !href.startsWith("//") && !href.includes("\\"));
+    if (!safe) return label;
+    const extra = href.startsWith("https://") ? ' rel="noopener noreferrer"' : "";
+    return `<a href="${href}"${extra}>${label}</a>`;
+  });
   return html;
 }
 

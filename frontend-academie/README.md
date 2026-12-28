@@ -20,9 +20,11 @@ Build de production :
 npm run build
 ```
 
-Le build compile l'application puis pré-rend les pages publiques : accueil, classes, matières, leçons et quiz. Les données de pré-rendu sont dans `<script type="application/json" id="academie-data">`. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
+Le build compile l'application puis pré-rend les pages publiques : accueil, classes et matières. Les leçons et quiz restent dynamiques, car leurs identifiants viennent de l'API. Les données de pré-rendu sont dans `<script type="application/json" id="academie-data">`. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
 
-`/tableau-de-bord` reçoit `spa.html`. Les URL inconnues reçoivent `404.html` en HTTP 404.
+`/tableau-de-bord` reçoit `spa.html`. Les leçons et quiz (`/:classe/:matiere/lecons/:id`) sont aussi servis par `spa.html`, car leurs identifiants viennent de l'API. Les URL inconnues reçoivent `404.html` en HTTP 404.
+
+En production, le front appelle `/api` sur la même origine. Configure une réécriture Vercel de `/api/*` vers l'API Académie, pour que `connect-src 'self'` reste valide. Aucune politique de confidentialité n'est présente dans ce dépôt : n'en invente pas le texte ici.
 
 Les en-têtes de sécurité sont dans `frontend-academie/vercel.json`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts.
 
@@ -30,7 +32,7 @@ Les en-têtes de sécurité sont dans `frontend-academie/vercel.json`. La CSP au
 
 | Variable | Effet |
 |----------|--------|
-| `VITE_USE_MOCKS` absent ou ≠ `false` | Mocks dans `src/mocks/` (défaut) |
+| `VITE_USE_MOCKS` | Mocks désactivés par défaut. `true` uniquement en développement local ; interdit en production |
 | `VITE_API_URL` | Base de l'API Académie (prioritaire). Ex. `http://localhost:4001/api` |
 | `VITE_ACADEMIE_API_URL` | Repli si `VITE_API_URL` est absent. Sinon `/api` (proxy Vite → `http://localhost:4001`) |
 | `VITE_SITE_URL` | URL publique. Défaut : `https://academie.learn-code.example` |

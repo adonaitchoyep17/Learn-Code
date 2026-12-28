@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">L'Académie</title>
+  <!-- Tuile en arche : la porte de l'école -->
+  <path d="M4 32C4 16.5 16.5 4 32 4s28 12.5 28 28v22a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V32Z" fill="#5B3A9E"/>
+  <!-- A dont la barre est un signet citron vert -->
+  <path d="M20.5 47 32 18.5 43.5 47" fill="none" stroke="#F6F2FB" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.2 38.2h13.6l-2.6 3.4 2.6 3.4H25.2Z" fill="#CDEB6A"/>
+</svg>

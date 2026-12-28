@@ -1,22 +1,10 @@
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { getAcademySubject } from "../api/academy.js";
-import Breadcrumbs, { breadcrumbJsonLd } from "../components/Breadcrumbs.jsx";
-import CoverMedia from "../components/CoverMedia.jsx";
-import LessonList from "../components/LessonList.jsx";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
-import { siteUrl } from "../seo/site.js";
 import { GRADE_VALUES } from "../utils/grades.js";
 import NotFoundPage from "./NotFoundPage.jsx";
-
-function chapterLessons(chapter, lessons) {
-  if (chapter.lessonIds?.length) {
-    const set = new Set(chapter.lessonIds);
-    return lessons.filter((lesson) => set.has(lesson.id));
-  }
-  return lessons.filter((lesson) => chapter.lessonSlugs?.includes(lesson.slug));
-}
 
 export default function AcademySubjectPage() {
   const { levelSlug, subjectSlug } = useParams();
@@ -38,59 +26,54 @@ export default function AcademySubjectPage() {
             description={data.course.description}
             path={`/${levelSlug}/${subjectSlug}`}
             type="article"
-            jsonLd={[
-              {
-                "@context": "https://schema.org",
-                "@type": "Course",
-                name: `${data.course.title} — ${data.level.name}`,
-                description: data.course.description,
-                provider: { "@type": "Organization", name: "L'Académie", url: siteUrl() },
-                inLanguage: "fr",
-              },
-              breadcrumbJsonLd(
-                [
-                  { href: "/", label: "Accueil" },
-                  { href: `/${levelSlug}`, label: data.level.label },
-                  { href: `/${levelSlug}/${subjectSlug}`, label: data.course.title },
-                ],
-                siteUrl(),
-              ),
-            ]}
           />
-          <Breadcrumbs
-            items={[
-              { href: "/", label: "Accueil" },
-              { href: `/${levelSlug}`, label: data.level.name },
-              { label: data.course.title },
-            ]}
-          />
-          <h1>
-            {data.course.title} · {data.level.label}
-          </h1>
-          <CoverMedia
-            className="course-cover"
-            src={data.course.imageUrl ?? data.course.image}
-            alt={
-              data.course.imageAlt ||
-              `Illustration du parcours ${data.course.title}`
-            }
-            eager
-          />
-          <p className="lede">{data.course.description}</p>
-          {data.course.chapters.map((chapter) => (
-            <section key={chapter.slug} className="section">
-              <h2>{chapter.title}</h2>
-              <LessonList
-                lessons={chapterLessons(chapter, data.course.lessons)}
-                lessonHref={(lesson) =>
-                  `/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`
-                }
-                quizHref={(lesson) =>
-                  `/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`
-                }
-              />
-            </section>
-          ))}
+          <nav className="crumbs" aria-label="Fil d'Ariane">
+            <Link to="/">Accueil</Link>
+            <span className="sep">/</span>
+            <Link to={`/${levelSlug}`}>{data.level.label}</Link>
+            <span className="sep">/</span>
+            <span>{data.course.title}</span>
+          </nav>
+          <div className="lesson-panel">
+            <aside className="lesson-intro">
+              <span className="badge">
+                {data.level.name} · {data.level.label}
+              </span>
+              <h1>
+                {data.course.title} · {data.level.label}
+              </h1>
+              <p>{data.course.description}</p>
+            </aside>
+            <ol className="lesson-list">
+              {data.course.lessons.map((lesson) => (
+                <li key={lesson.id} className={lesson.completed ? "done" : undefined}>
+                  <span className="lesson-num">{lesson.completed ? "✓" : lesson.order}</span>
+                  <div>
+                    <Link className="lesson-title" to={`/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`}>
+                      {lesson.title}
+                      <small>
+                        {[lesson.chapter, lesson.durationMinutes != null ? `${lesson.durationMinutes} min` : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </small>
+                    </Link>
+                    {lesson.hasQuiz ? (
+                      <p>
+                        <Link className="btn btn-secondary btn-sm" to={`/${levelSlug}/${subjectSlug}/lecons/${lesson.id}/quiz`}>
+                          Quiz de fin de parcours
+                        </Link>
+                      </p>
+                    ) : null}
+                  </div>
+                  {lesson.completed != null ? (
+                    <span className={`status ${lesson.completed ? "status-done" : "status-todo"}`}>
+                      {lesson.completed ? "Terminée" : "À faire"}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </div>
         </>
       ) : null}
     </>

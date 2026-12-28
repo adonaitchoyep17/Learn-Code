@@ -46,7 +46,7 @@ export default function AcademyLessonPage() {
     <>
       <StatusMessage loading={loading} error={error} notFoundPage />
       {data?.lesson ? (
-        <article>
+        <article className="lesson-article">
           <Seo
             title={`${data.lesson.title} — ${data.course.title} ${data.level?.label || ""}`}
             description={`Leçon d'Académie : ${data.lesson.title}.`}
@@ -77,7 +77,7 @@ export default function AcademyLessonPage() {
           <MarkdownContent source={data.lesson.content} />
           {data.lesson.hasQuiz ? (
             <p className="section">
-              <Link className="btn btn-accent" to={`${lessonPath}/quiz`}>
+              <Link className="btn btn-secondary" to={`${lessonPath}/quiz`}>
                 Passer le quiz
               </Link>
             </p>
