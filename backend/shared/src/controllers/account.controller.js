@@ -39,6 +39,7 @@ import { env } from "../config/env.js";
 import {
   parseOptionalGrade,
   parsePassword,
+  parseRequiredGrade,
   parseTotpCode,
   requireString,
 } from "../utils/validate.js";
@@ -88,8 +89,14 @@ export async function updateAccount(req, res) {
     req.body?.name === undefined
       ? current.name
       : requireString(req.body.name, "name", { min: 2, max: 120 });
-  const grade =
-    req.body?.grade === undefined ? current.grade : parseOptionalGrade(req.body.grade);
+  let grade = current.grade;
+  if (req.body?.grade !== undefined) {
+    if (env.serviceId === "academie" && current.role === "student") {
+      grade = parseRequiredGrade(req.body.grade);
+    } else {
+      grade = parseOptionalGrade(req.body.grade);
+    }
+  }
 
   const updated = await updateUserProfile(req.user.id, { name, grade });
   res.json({ user: toAccountUser(updated) });

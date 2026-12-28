@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { env } from "../config/env.js";
 import healthRoutes from "./health.routes.js";
 import authRoutes from "./auth.routes.js";
 import accountRoutes from "./account.routes.js";
@@ -8,6 +9,7 @@ import quizRoutes from "./quiz.routes.js";
 import progressRoutes from "./progress.routes.js";
 import statsRoutes from "./stats.routes.js";
 import adminRoutes from "./admin.routes.js";
+import academyRoutes from "./academy.routes.js";
 
 const router = Router();
 
@@ -20,5 +22,8 @@ router.use(quizRoutes);
 router.use(progressRoutes);
 router.use(statsRoutes);
 router.use(adminRoutes);
+if (env.serviceId === "academie") {
+  router.use(academyRoutes);
+}
 
 export default router;

@@ -34,6 +34,27 @@ describe("auth", () => {
     assert.equal(result.body.user.password, undefined);
   });
 
+  it("applique la règle de classe à l'inscription", async () => {
+    const email = `classe-${Date.now()}@${fixtures.emailDomain}`;
+    const withoutGrade = await api("/api/auth/register", {
+      method: "POST",
+      body: {
+        name: "Sans classe",
+        email,
+        password: fixtures.password,
+      },
+    });
+
+    if (fixtures.serviceId === "academie") {
+      assert.equal(withoutGrade.status, 400);
+      assert.equal(withoutGrade.body.error.code, "VALIDATION_ERROR");
+      return;
+    }
+
+    assert.equal(withoutGrade.status, 201);
+    assert.equal(withoutGrade.body.user.grade, null);
+  });
+
   it("refuse une inscription invalide", async () => {
     const result = await api("/api/auth/register", {
       method: "POST",
@@ -51,6 +72,7 @@ describe("auth", () => {
         name: "Doublon",
         email: fixtures.studentEmail,
         password: fixtures.password,
+        grade: fixtures.registerGrade,
       },
     });
 

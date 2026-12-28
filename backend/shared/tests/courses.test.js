@@ -23,7 +23,8 @@ describe("cours et leçons", () => {
     const result = await api("/api/courses?page=1&limit=12");
     assert.equal(result.status, 200);
     assert.ok(Array.isArray(result.body.data));
-    assert.ok(result.body.data.length >= fixtures.minCourses);
+    assert.ok(result.body.data.length >= Math.min(12, fixtures.minCourses));
+    assert.ok(result.body.pagination.total >= fixtures.minCourses);
     assert.equal(result.body.pagination.page, 1);
     assert.equal(result.body.pagination.limit, 12);
 
@@ -56,7 +57,7 @@ describe("cours et leçons", () => {
       const academy = await api("/api/courses?track=academie&grade=3e&subject=maths");
       assert.equal(academy.status, 200);
       assert.equal(academy.body.data.length, 1);
-      assert.equal(academy.body.data[0].slug, "maths-3e-nombres-calculs");
+      assert.equal(academy.body.data[0].slug, "3e-mathematiques");
       assert.equal(academy.body.data[0].language, null);
       return;
     }
@@ -100,6 +101,15 @@ describe("cours et leçons", () => {
     assert.equal(typeof lesson.body.lesson.durationMinutes, "number");
   });
 
+  it("n'expose les routes classes que sur l'Académie", async () => {
+    const grades = await api("/api/grades");
+    if (fixtures.serviceId === "academie") {
+      assert.equal(grades.status, 200);
+      return;
+    }
+    assert.equal(grades.status, 404);
+  });
+
   it("expose les stats publiques du catalogue", async () => {
     const result = await api("/api/stats");
     assert.equal(result.status, 200);
@@ -107,6 +117,9 @@ describe("cours et leçons", () => {
     assert.ok(result.body.grades >= fixtures.minGrades);
     assert.ok(result.body.lessons >= 3);
     assert.ok(result.body.quizzes >= 2);
+    if (fixtures.serviceId === "academie") {
+      assert.equal(result.body.grades, 7);
+    }
   });
 
   it("marque une leçon terminée pour un élève connecté", async () => {

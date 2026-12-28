@@ -1,3 +1,230 @@
+const GRADES = [
+  { slug: "6e", name: "Sixième", cycle: "college", exam: null },
+  { slug: "5e", name: "Cinquième", cycle: "college", exam: null },
+  { slug: "4e", name: "Quatrième", cycle: "college", exam: null },
+  { slug: "3e", name: "Troisième", cycle: "college", exam: "BEPC" },
+  { slug: "2nde", name: "Seconde", cycle: "lycee", exam: null },
+  { slug: "1ere", name: "Première", cycle: "lycee", exam: "épreuves anticipées" },
+  { slug: "terminale", name: "Terminale", cycle: "lycee", exam: "baccalauréat" },
+];
+
+const SUBJECTS = [
+  {
+    apiSubject: "maths",
+    uiSlug: "mathematiques",
+    title: "Mathématiques",
+    imageUrl: "/covers/mathematiques.webp",
+    college: {
+      chapter: "Nombres et calculs",
+      focus: "priorités opératoires, fractions et proportionnalité",
+      example: "8 + 2 × 5 = 18, car la multiplication passe avant l'addition.",
+      quiz: [
+        ["Combien vaut 8 + 2 × 5 ?", "18", "50", "La multiplication est prioritaire."],
+        ["Quelle est la forme simplifiée de 3/6 ?", "1/2", "3/2", "On divise par 3."],
+      ],
+    },
+    lycee: {
+      chapter: "Fonctions et équations",
+      focus: "images, variations et résolution d'équations",
+      example: "Si f(x) = 2x + 1, alors f(3) = 7.",
+      quiz: [
+        ["Si f(x) = 2x + 1, que vaut f(3) ?", "7", "6", "On remplace x par 3."],
+        ["Une fonction croissante…", "augmente quand x augmente", "reste toujours nulle", "C'est la définition d'une croissance."],
+      ],
+    },
+  },
+  {
+    apiSubject: "physique-chimie",
+    uiSlug: "physique-chimie",
+    title: "Physique-Chimie",
+    imageUrl: "/covers/physique-chimie.webp",
+    college: {
+      chapter: "Matière et circuits",
+      focus: "états de la matière et circuits électriques simples",
+      example: "Le courant circule seulement si le circuit est fermé.",
+      quiz: [
+        ["Quand le courant circule-t-il ?", "circuit fermé", "circuit ouvert", "Il faut une boucle fermée."],
+        ["L'eau qui bout passe à l'état…", "gaz", "solide", "L'ébullition est un passage liquide → gaz."],
+      ],
+    },
+    lycee: {
+      chapter: "Mouvement et réactions",
+      focus: "vitesse, énergie et transformations chimiques",
+      example: "La vitesse moyenne est la distance divisée par la durée.",
+      quiz: [
+        ["La vitesse moyenne se calcule par…", "distance / durée", "durée / distance", "v = d / t."],
+        ["Dans une réaction, les réactifs…", "se transforment en produits", "disparaissent sans trace", "La matière se réorganise."],
+      ],
+    },
+  },
+  {
+    apiSubject: "svt",
+    uiSlug: "svt",
+    title: "SVT",
+    imageUrl: "/covers/svt.webp",
+    college: {
+      chapter: "Le vivant et la Terre",
+      focus: "cellule, alimentation et environnement proche",
+      example: "La cellule est l'unité de base du vivant.",
+      quiz: [
+        ["L'unité du vivant est…", "la cellule", "le minéral", "Tous les êtres vivants sont faits de cellules."],
+        ["Un producteur dans un milieu est souvent…", "une plante", "un rocher", "Les végétaux produisent leur matière."],
+      ],
+    },
+    lycee: {
+      chapter: "Génétique et environnement",
+      focus: "information génétique, immunité et enjeux climatiques",
+      example: "L'ADN porte l'information héréditaire.",
+      quiz: [
+        ["L'information génétique est portée par…", "l'ADN", "le glucose", "L'ADN est le support de l'hérédité."],
+        ["Un vaccin aide surtout…", "le système immunitaire", "la digestion", "Il prépare les défenses de l'organisme."],
+      ],
+    },
+  },
+  {
+    apiSubject: "informatique",
+    uiSlug: "informatique",
+    title: "Informatique",
+    imageUrl: "/covers/informatique.webp",
+    college: {
+      chapter: "Algorithmes et citoyenneté",
+      focus: "séquences d'instructions, fichiers et traces numériques",
+      example: "Un algorithme est une suite d'étapes pour résoudre un problème.",
+      quiz: [
+        ["Un algorithme est…", "une suite d'étapes", "un écran", "C'est une méthode ordonnée."],
+        ["Une bonne pratique est de…", "sauvegarder ses fichiers", "partager son mot de passe", "La sauvegarde évite les pertes."],
+      ],
+    },
+    lycee: {
+      chapter: "Programmation et Web",
+      focus: "variables, boucles, pages web et réseaux",
+      example: "En Python, print affiche une valeur.",
+      quiz: [
+        ["Quelle instruction affiche un texte en Python ?", "print()", "echo()", "print() écrit dans la console."],
+        ["Une URL sert à…", "désigner une ressource du Web", "éteindre l'ordinateur", "C'est l'adresse d'une page ou d'un fichier."],
+      ],
+    },
+  },
+  {
+    apiSubject: "francais",
+    uiSlug: "francais",
+    title: "Français",
+    imageUrl: "/covers/francais.webp",
+    college: {
+      chapter: "Grammaire et lecture",
+      focus: "classes de mots, accords et compréhension d'un texte",
+      example: "Dans « La forêt est calme », forêt est un nom.",
+      quiz: [
+        ["Dans « Un chat dort », le verbe est…", "dort", "chat", "Le verbe indique l'action ou l'état."],
+        ["Un adjectif sert à…", "préciser un nom", "remplacer un verbe", "Il qualifie le nom."],
+      ],
+    },
+    lycee: {
+      chapter: "Argumenter et lire",
+      focus: "thèse, arguments, genres littéraires et oral",
+      example: "Un argument s'appuie sur une idée et un exemple.",
+      quiz: [
+        ["Argumenter, c'est surtout…", "défendre une idée avec des preuves", "raconter sans ordre", "Il faut une thèse et des arguments."],
+        ["Le théâtre appartient…", "aux genres littéraires", "aux tableurs", "C'est un genre destiné à la scène."],
+      ],
+    },
+  },
+  {
+    apiSubject: "anglais",
+    uiSlug: "anglais",
+    title: "Anglais",
+    imageUrl: "/covers/anglais.webp",
+    college: {
+      chapter: "Se présenter et le quotidien",
+      focus: "greetings, school life and short answers",
+      example: "Hello, my name is Amina. I am in form 3.",
+      quiz: [
+        ["How do you greet someone in the morning?", "Good morning", "Good night", "Good morning is used before noon."],
+        ["I ___ a student.", "am", "is", "With I, we use am."],
+      ],
+    },
+    lycee: {
+      chapter: "Opinions and writing",
+      focus: "giving opinions, media and structured paragraphs",
+      example: "In my opinion, reading every day improves vocabulary.",
+      quiz: [
+        ["To give an opinion, you can start with…", "In my opinion", "Once upon a time", "This phrase introduces a viewpoint."],
+        ["A well-structured paragraph has…", "a main idea and examples", "only a title", "The idea is then supported."],
+      ],
+    },
+  },
+];
+
+function courseLevel(grade) {
+  if (grade.cycle === "lycee") return "avance";
+  if (grade.slug === "6e" || grade.slug === "5e") return "debutant";
+  return "intermediaire";
+}
+
+function buildCourse(grade, subject) {
+  const pack = grade.cycle === "lycee" ? subject.lycee : subject.college;
+  const examHint = grade.exam ? ` Préparation ${grade.exam}.` : "";
+
+  return {
+    slug: `${grade.slug}-${subject.uiSlug}`,
+    title: `${subject.title} ${grade.name}`,
+    description: `${pack.chapter} en ${grade.name}, programme camerounais.${examHint}`,
+    level: courseLevel(grade),
+    imageUrl: subject.imageUrl,
+    track: "academie",
+    grade: grade.slug,
+    subject: subject.apiSubject,
+    language: null,
+    durationMinutes: 45,
+    lessons: [
+      {
+        title: `${pack.chapter} : découvrir`,
+        durationMinutes: 20,
+        content: `# ${pack.chapter}
+
+Classe : **${grade.name}** · Matière : **${subject.title}** · Programme camerounais
+
+Cette leçon pose les idées essentielles : ${pack.focus}.
+
+## Exemple
+
+${pack.example}
+
+## À retenir
+
+Relis, reformule avec tes mots, puis passe à l'entraînement.
+`,
+      },
+      {
+        title: `${pack.chapter} : s'entraîner`,
+        durationMinutes: 25,
+        quiz: {
+          title: `Quiz ${subject.title} ${grade.slug}`,
+          questions: pack.quiz.map(([text, correct, wrong, explanation]) => ({
+            text,
+            explanation,
+            choices: [
+              { text: correct, correct: true },
+              { text: wrong, correct: false },
+              { text: "Aucune de ces réponses", correct: false },
+            ],
+          })),
+        },
+        content: `# ${pack.chapter} : s'entraîner
+
+On applique ${pack.focus} à une situation de ${grade.cycle === "lycee" ? "lycée" : "collège"}.
+
+## Mini-exercice
+
+1. Note trois mots-clés du chapitre.
+2. Écris une phrase qui les relie.
+3. Vérifie ensuite avec le quiz.
+`,
+      },
+    ],
+  };
+}
+
 export const seedUsers = [
   {
     name: "Amina N.",
@@ -15,239 +242,6 @@ export const seedUsers = [
   },
 ];
 
-export const seedCourses = [
-  {
-    slug: "maths-3e-nombres-calculs",
-    title: "Mathématiques 3e : nombres et calculs",
-    description:
-      "Réviser les priorités opératoires, les fractions et les puissances au programme de 3e.",
-    level: "intermediaire",
-    imageUrl: "/covers/maths-3e.webp",
-    track: "academie",
-    grade: "3e",
-    subject: "maths",
-    language: null,
-    durationMinutes: 80,
-    lessons: [
-      {
-        title: "Priorités opératoires",
-        durationMinutes: 25,
-        content: `# Priorités opératoires
-
-Dans un calcul, on effectue d'abord les parenthèses, puis les multiplications et divisions, enfin les additions et soustractions.
-
-## Exemple
-
-\`8 + 2 × 5 = 8 + 10 = 18\`
-
-Sans priorité, on pourrait croire à tort que le résultat est 50.
-`,
-      },
-      {
-        title: "Additionner des fractions",
-        durationMinutes: 25,
-        content: `# Additionner des fractions
-
-Pour additionner deux fractions, on les met au même dénominateur.
-
-## Exemple
-
-\`1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2\`
-
-On simplifie ensuite le résultat lorsque c'est possible.
-`,
-      },
-      {
-        title: "Puissances simples",
-        durationMinutes: 30,
-        quiz: {
-          title: "Quiz maths 3e",
-          questions: [
-            {
-              text: "Combien vaut 8 + 2 × 5 ?",
-              explanation: "La multiplication est prioritaire : 2 × 5 = 10, puis 8 + 10 = 18.",
-              choices: [
-                { text: "50", correct: false },
-                { text: "18", correct: true },
-                { text: "15", correct: false },
-              ],
-            },
-            {
-              text: "Quelle est la forme simplifiée de 3/6 ?",
-              explanation: "On divise le numérateur et le dénominateur par 3 : 3/6 = 1/2.",
-              choices: [
-                { text: "1/2", correct: true },
-                { text: "3/2", correct: false },
-                { text: "2/3", correct: false },
-              ],
-            },
-            {
-              text: "Combien vaut 2³ ?",
-              explanation: "2³ = 2 × 2 × 2 = 8.",
-              choices: [
-                { text: "6", correct: false },
-                { text: "8", correct: true },
-                { text: "9", correct: false },
-              ],
-            },
-          ],
-        },
-        content: `# Puissances simples
-
-Une puissance indique une multiplication répétée.
-
-\`2³ = 2 × 2 × 2 = 8\`
-
-\`10² = 100\`
-
-Les puissances de 10 servent aussi à écrire de très grands ou très petits nombres.
-`,
-      },
-    ],
-  },
-  {
-    slug: "francais-6e-grammaire",
-    title: "Français 6e : classes grammaticales",
-    description:
-      "Identifier le nom, le verbe, l'adjectif et le déterminant dans des phrases simples.",
-    level: "debutant",
-    imageUrl: "/covers/francais-6e.webp",
-    track: "academie",
-    grade: "6e",
-    subject: "francais",
-    language: null,
-    durationMinutes: 60,
-    lessons: [
-      {
-        title: "Le nom et le déterminant",
-        durationMinutes: 20,
-        content: `# Le nom et le déterminant
-
-Le nom désigne une personne, un animal, une chose ou une idée. Le déterminant l'accompagne souvent : *le*, *la*, *un*, *une*, *mes*.
-
-## Exemple
-
-Dans « La forêt est calme », *forêt* est un nom et *La* est un déterminant.
-`,
-      },
-      {
-        title: "Le verbe et l'adjectif",
-        durationMinutes: 20,
-        content: `# Le verbe et l'adjectif
-
-Le verbe indique une action ou un état. L'adjectif précise un nom.
-
-## Exemple
-
-« Les élèves lisent un texte clair. »
-- *lisent* est le verbe
-- *clair* est l'adjectif qui qualifie *texte*
-`,
-      },
-      {
-        title: "Repérer les classes dans une phrase",
-        durationMinutes: 20,
-        quiz: {
-          title: "Quiz français 6e",
-          questions: [
-            {
-              text: "Dans « Un chat dort », quel mot est le verbe ?",
-              explanation: "« dort » indique l'action ou l'état du chat.",
-              choices: [
-                { text: "Un", correct: false },
-                { text: "chat", correct: false },
-                { text: "dort", correct: true },
-              ],
-            },
-            {
-              text: "Quel mot est un adjectif dans « une fleur rouge » ?",
-              explanation: "« rouge » précise le nom « fleur ».",
-              choices: [
-                { text: "une", correct: false },
-                { text: "fleur", correct: false },
-                { text: "rouge", correct: true },
-              ],
-            },
-          ],
-        },
-        content: `# Repérer les classes dans une phrase
-
-Pour analyser une phrase, on peut se demander :
-1. De qui ou de quoi parle-t-on ? → le nom
-2. Que fait-on ou quel est l'état ? → le verbe
-3. Comment est la chose ? → l'adjectif
-`,
-      },
-    ],
-  },
-  {
-    slug: "physique-chimie-4e-circuits",
-    title: "Physique-chimie 4e : circuits électriques",
-    description:
-      "Comprendre un circuit simple, le rôle d'un générateur et la différence entre série et dérivation.",
-    level: "intermediaire",
-    imageUrl: "/covers/physique-4e.webp",
-    track: "academie",
-    grade: "4e",
-    subject: "physique-chimie",
-    language: null,
-    durationMinutes: 70,
-    lessons: [
-      {
-        title: "Les éléments d'un circuit",
-        durationMinutes: 20,
-        content: `# Les éléments d'un circuit
-
-Un circuit simple comprend un générateur, des fils de connexion et un dipôle récepteur, par exemple une lampe.
-
-Le courant ne circule que si le circuit est fermé.
-`,
-      },
-      {
-        title: "Série et dérivation",
-        durationMinutes: 25,
-        content: `# Série et dérivation
-
-En série, les dipôles sont placés les uns à la suite des autres. Si l'un est débranché, le circuit s'ouvre.
-
-En dérivation, chaque dipôle a sa propre branche. Une lampe peut rester allumée même si l'autre est retirée.
-`,
-      },
-      {
-        title: "Vérifier ses acquis",
-        durationMinutes: 25,
-        quiz: {
-          title: "Quiz circuits 4e",
-          questions: [
-            {
-              text: "Que faut-il pour que le courant circule ?",
-              explanation: "Le circuit doit être fermé pour former une boucle.",
-              choices: [
-                { text: "Un circuit ouvert", correct: false },
-                { text: "Un circuit fermé", correct: true },
-                { text: "Uniquement une lampe", correct: false },
-              ],
-            },
-            {
-              text: "En dérivation, si une lampe est retirée…",
-              explanation: "Les autres branches restent alimentées.",
-              choices: [
-                { text: "Toutes les lampes s'éteignent", correct: false },
-                { text: "Les autres lampes peuvent rester allumées", correct: true },
-                { text: "Le générateur s'arrête toujours", correct: false },
-              ],
-            },
-          ],
-        },
-        content: `# Vérifier ses acquis
-
-Avant le quiz, retiens :
-- générateur, fils, récepteur
-- circuit fermé
-- série : une seule boucle
-- dérivation : plusieurs branches
-`,
-      },
-    ],
-  },
-];
+export const seedCourses = GRADES.flatMap((grade) =>
+  SUBJECTS.map((subject) => buildCourse(grade, subject)),
+);

@@ -104,7 +104,7 @@ Cours : `html-css-debuter`, `python-premiers-pas` (`track=programmation`).
 | student | `eleve@academie.learncode.cm` | `Academie1!` |
 | admin | `admin@academie.learncode.cm` | `Academie1!` |
 
-Cours : `maths-3e-nombres-calculs`, `francais-6e-grammaire`, `physique-chimie-4e-circuits` (`track=academie`, niveaux 6e–Terminale).
+Cours : 42 parcours, un par classe et par matière, slug `{classe}-{matiere}` (ex. `3e-mathematiques`, `6e-francais`, `terminale-anglais`). Classes : `6e` … `terminale`. Matières API : `maths`, `physique-chimie`, `svt`, `informatique`, `francais`, `anglais`.
 
 ## Lancer les API
 
@@ -192,7 +192,10 @@ Un dépassement de limite de débit répond `429` avec le même format.
 
 Le champ `code` accepte un TOTP à 6 chiffres ou un code de secours.
 
-`grade` (inscription, optionnel) : `6e`, `5e`, `4e`, `3e`, `2nde`, `1ere`, `terminale`. Utile surtout côté Académie.
+`grade` : `6e`, `5e`, `4e`, `3e`, `2nde`, `1ere`, `terminale`.
+
+- Learn & Code : facultatif à l'inscription.
+- Académie : **obligatoire** à l'inscription d'un élève.
 
 ### Catalogue
 
@@ -255,6 +258,127 @@ L'`otpauthUrl` utilise l'émetteur `Learn & Code` ou `Académie Learn & Code`.
 
 `GET /api/admin/ping` (auth, rôle `admin`) → `{ ok: true, role: "admin" }`
 
+## Spécificités Académie
+
+Ces routes n'existent que sur l'API Académie (`:4001`). Learn & Code répond `404`.
+
+### Classes
+
+`GET /api/grades`
+
+```json
+{
+  "data": [
+    {
+      "slug": "3e",
+      "label": "3e",
+      "name": "Troisième",
+      "cycle": "college",
+      "cycleLabel": "Collège",
+      "description": "Année du BEPC : révisions structurées et entraînement.",
+      "subjectCount": 6,
+      "courseCount": 6,
+      "lessonCount": 12,
+      "quizCount": 6
+    }
+  ]
+}
+```
+
+Les 7 classes sont toujours renvoyées, de la 6e à la Terminale.
+
+`GET /api/grades/:grade` → `{ grade, subjects }`
+
+`GET /api/grades/:grade/subjects`
+
+```json
+{
+  "grade": { "slug": "3e", "label": "3e", "name": "Troisième", "cycle": "college", "cycleLabel": "Collège", "description": "…" },
+  "data": [
+    {
+      "slug": "mathematiques",
+      "apiSubject": "maths",
+      "title": "Mathématiques",
+      "description": "…",
+      "imageUrl": "/covers/mathematiques.webp",
+      "courseId": 1,
+      "courseSlug": "3e-mathematiques",
+      "courseCount": 1,
+      "lessonCount": 2,
+      "quizCount": 1
+    }
+  ]
+}
+```
+
+`slug` est le segment d'URL du front (`/3e/mathematiques`). `apiSubject` est la valeur du filtre `GET /api/courses?subject=`.
+
+Une classe inconnue répond `404`.
+
+### Inscription et compte
+
+`POST /api/auth/register` exige `{ name, email, password, grade }` pour un élève.
+
+`PATCH /api/me/account` : un élève peut changer de classe (`6e` … `terminale`) mais ne peut pas envoyer `grade: null` ni `grade: ""`.
+
+### Tableau de bord élève
+
+`GET /api/me/dashboard` (auth)
+
+```json
+{
+  "user": { "id": 1, "name": "Amina N.", "email": "eleve@academie.learncode.cm", "role": "student", "grade": "3e" },
+  "grade": { "slug": "3e", "label": "3e", "name": "Troisième", "cycle": "college", "cycleLabel": "Collège", "description": "…" },
+  "overview": {
+    "completedLessons": 1,
+    "totalLessons": 12,
+    "percent": 8,
+    "subjectsStarted": 1,
+    "subjectsCompleted": 0
+  },
+  "subjects": [
+    {
+      "subject": "maths",
+      "slug": "mathematiques",
+      "title": "Mathématiques",
+      "courseId": 1,
+      "courseSlug": "3e-mathematiques",
+      "courseTitle": "Mathématiques Troisième",
+      "completedLessons": 1,
+      "totalLessons": 2,
+      "percent": 50,
+      "lastQuizScore": 50
+    }
+  ],
+  "resume": {
+    "lessonId": 10,
+    "lessonTitle": "…",
+    "courseSlug": "3e-mathematiques",
+    "courseTitle": "Mathématiques Troisième",
+    "subject": "maths",
+    "grade": "3e"
+  },
+  "recentQuizzes": [
+    {
+      "id": 1,
+      "quizId": 4,
+      "quizTitle": "Quiz Mathématiques 3e",
+      "lessonId": 11,
+      "courseSlug": "3e-mathematiques",
+      "courseTitle": "Mathématiques Troisième",
+      "subject": "maths",
+      "grade": "3e",
+      "score": 1,
+      "total": 2,
+      "percent": 50,
+      "createdAt": "…"
+    }
+  ]
+}
+```
+
+`overview` et `subjects` portent sur la classe de l'élève. `resume` est la dernière leçon consultée. `GET /api/me/progress` reste disponible.
+
 ## Différences utiles pour le front
 
 | Sujet | Learn & Code | Académie |
@@ -264,5 +388,7 @@ L'`otpauthUrl` utilise l'émetteur `Learn & Code` ou `Académie Learn & Code`.
 | Comptes démo | `@learncode.cm` | `@academie.learncode.cm` |
 | JWT | `iss=learncode`, `aud=learncode-api` | `iss=academie`, `aud=academie-api` |
 | CORS | `FRONTEND_URL` Learn & Code | `FRONTEND_URL` Académie |
+| `grade` à l'inscription | facultatif | obligatoire |
+| Classes / matières / dashboard | non | `GET /api/grades`, `/api/grades/:grade/subjects`, `/api/me/dashboard` |
 
-Le contrat des routes, des payloads et des codes d'erreur est le même.
+Les routes communes (`/api/auth/*`, `/api/courses/*`, `/api/lessons/*`, `/api/quizzes/*`, `/api/me/progress`, `/api/stats`) restent compatibles.

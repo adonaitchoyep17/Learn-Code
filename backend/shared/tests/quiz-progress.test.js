@@ -13,7 +13,7 @@ describe("quiz et progression", () => {
     const email = `quiz-${Date.now()}@${fixtures.emailDomain}`;
     const register = await api("/api/auth/register", {
       method: "POST",
-      body: { name: "Quiz élève", email, password: fixtures.password },
+      body: { name: "Quiz élève", email, password: fixtures.password, grade: fixtures.registerGrade },
     });
     token = register.body.token;
 

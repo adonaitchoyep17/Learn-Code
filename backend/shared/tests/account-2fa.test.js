@@ -132,7 +132,12 @@ describe("compte et 2FA", () => {
     const lockedEmail = `lock-${Date.now()}@${fixtures.emailDomain}`;
     await api("/api/auth/register", {
       method: "POST",
-      body: { name: "Lock User", email: lockedEmail, password: fixtures.password },
+      body: {
+        name: "Lock User",
+        email: lockedEmail,
+        password: fixtures.password,
+        grade: fixtures.registerGrade,
+      },
     });
 
     for (let i = 0; i < 5; i += 1) {

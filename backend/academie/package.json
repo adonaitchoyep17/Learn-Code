@@ -12,7 +12,7 @@
     "seed": "node --import ./src/bootstrap-env.js ../shared/scripts/seed.js",
     "prepare-test-db": "node ../shared/scripts/prepare-test-db.js",
     "db:setup": "npm run migrate && npm run seed",
-    "test": "node --import ./tests/setup-env.js --test --test-concurrency=1 ../shared/tests/*.test.js"
+    "test": "node --import ./tests/setup-env.js --test --test-concurrency=1 ../shared/tests/*.test.js tests/*.test.js"
   },
   "engines": {
     "node": ">=20"

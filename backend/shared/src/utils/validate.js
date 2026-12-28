@@ -61,6 +61,14 @@ export function parseOptionalGrade(value) {
   return value;
 }
 
+export function parseRequiredGrade(value) {
+  const grade = parseOptionalGrade(value);
+  if (!grade) {
+    throw errors.validation("La classe est obligatoire.");
+  }
+  return grade;
+}
+
 export function parsePositiveInt(value, fallback, { min = 1, max = 100 } = {}) {
   if (value === undefined || value === null || value === "") {
     return fallback;
