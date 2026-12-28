@@ -1,6 +1,7 @@
 import { createApp } from "./app.js";
 import { env, assertSecurityConfig } from "./config/env.js";
 import { pingDatabase } from "./config/db.js";
+import { maybePurgeExpiredLoginEvents } from "./services/login-events.service.js";
 
 export function startServer() {
   assertSecurityConfig();
@@ -14,6 +15,7 @@ export function startServer() {
   pingDatabase().then((result) => {
     if (result.ok) {
       console.log("MySQL : connexion établie");
+      maybePurgeExpiredLoginEvents();
     } else {
       console.warn(`MySQL : indisponible (${result.error}). L'API continue de répondre.`);
     }

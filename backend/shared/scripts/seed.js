@@ -173,6 +173,7 @@ export async function seedCatalog() {
     console.log(
       `Catalogue ${env.serviceId} : ${inserted} cours ajoutés, ${seedCourses.length} cours attendus. Les comptes existants sont conservés.`,
     );
+    return { inserted, skipped: 0, total: seedCourses.length };
   } catch (error) {
     await connection.rollback();
     throw error;

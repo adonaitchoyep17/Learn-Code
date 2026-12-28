@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   changePassword,
+  deleteAccount,
   deleteSession,
   disableTwoFactor,
   enableTwoFactor,
@@ -19,6 +20,7 @@ const router = Router();
 
 router.get("/me/account", requireAuth, asyncHandler(getAccount));
 router.patch("/me/account", requireAuth, asyncHandler(updateAccount));
+router.delete("/me/account", requireAuth, sensitiveRateLimit, asyncHandler(deleteAccount));
 router.post("/me/password", requireAuth, sensitiveRateLimit, asyncHandler(changePassword));
 router.get("/me/sessions", requireAuth, asyncHandler(getSessions));
 router.delete("/me/sessions/:id", requireAuth, asyncHandler(deleteSession));

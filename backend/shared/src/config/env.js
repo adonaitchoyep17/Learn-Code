@@ -64,6 +64,15 @@ function dbSslConfig() {
   return ssl;
 }
 
+function readRetentionDays(value, fallback = 30) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(365, Math.max(1, Math.floor(parsed)));
+}
+
+const isVercel = Boolean(process.env.VERCEL);
+const defaultConnectionLimit = isVercel || nodeEnv === "production" ? 2 : 10;
+
 export const env = {
   nodeEnv,
   serviceId,
@@ -84,7 +93,12 @@ export const env = {
   apiRateLimitMax: readNumber(process.env.API_RATE_LIMIT_MAX, 300),
   loginMaxFailures: readNumber(process.env.LOGIN_MAX_FAILURES, 5),
   loginLockMinutes: readNumber(process.env.LOGIN_LOCK_MINUTES, 15),
+  loginEventRetentionDays: readRetentionDays(process.env.LOGIN_EVENT_RETENTION_DAYS, 30),
   trustProxy: process.env.TRUST_PROXY === "true",
+  isVercel,
+  netlifyProxySecret: process.env.NETLIFY_PROXY_SECRET || "",
+  netlifySiteUrl: process.env.NETLIFY_SITE_URL || "",
+  cronSecret: process.env.CRON_SECRET || "",
   allowDemoSeed: process.env.ALLOW_DEMO_SEED === "true",
   seedDataPath: process.env.SEED_DATA_PATH || "",
   db: {
@@ -92,11 +106,33 @@ export const env = {
     port: readNumber(process.env.DB_PORT, 3306),
     user: process.env.DB_USER || serviceDefaults.dbUser,
     password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || serviceDefaults.dbName,
+    database:
+      process.env.DB_NAME ||
+      (nodeEnv === "production" ? "" : serviceDefaults.dbName),
     ssl: dbSslConfig(),
     allowPublicKeyRetrieval: nodeEnv !== "production",
+    connectionLimit: Math.max(
+      1,
+      readNumber(process.env.DB_CONNECTION_LIMIT, defaultConnectionLimit),
+    ),
   },
 };
+
+export function mysqlConnectionOptions({
+  database = true,
+  multipleStatements = false,
+} = {}) {
+  return {
+    host: env.db.host,
+    port: env.db.port,
+    user: env.db.user,
+    password: env.db.password,
+    ...(database ? { database: env.db.database } : {}),
+    ssl: env.db.ssl,
+    allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval,
+    ...(multipleStatements ? { multipleStatements: true } : {}),
+  };
+}
 
 const WEAK_SECRETS = new Set([
   "",
@@ -176,6 +212,18 @@ export function assertSecurityConfig() {
   const encryptionProblem = encryptionKeyProblem(env.encryptionKey, env.nodeEnv);
   if (encryptionProblem) {
     throw new Error(encryptionProblem);
+  }
+  if (env.netlifyProxySecret && env.netlifyProxySecret.length < 32) {
+    throw new Error("NETLIFY_PROXY_SECRET trop court (32 caractères minimum).");
+  }
+  if (env.nodeEnv === "production" && env.cronSecret && env.cronSecret.length < 16) {
+    throw new Error("CRON_SECRET trop court (16 caractères minimum).");
+  }
+  if (env.nodeEnv === "production" && !env.db.database) {
+    throw new Error("DB_NAME est requis en production.");
+  }
+  if (env.nodeEnv === "production" && env.db.ssl == null) {
+    throw new Error("TLS MySQL est obligatoire en production (DB_SSL=true).");
   }
 }
 

@@ -10,6 +10,8 @@
     "lint": "node ../shared/scripts/lint.js",
     "migrate": "node --import ./src/bootstrap-env.js ../shared/scripts/migrate.js",
     "seed": "node --import ./src/bootstrap-env.js ../shared/scripts/seed.js",
+    "seed:catalog": "node --import ./src/bootstrap-env.js ../shared/scripts/seed-catalog.js",
+    "purge-login-events": "node --import ./src/bootstrap-env.js ../shared/scripts/purge-login-events.js",
     "prepare-test-db": "node ../shared/scripts/prepare-test-db.js",
     "db:setup": "npm run migrate && npm run seed",
     "test": "node --import ./tests/setup-env.js --test --test-concurrency=1 ../shared/tests/*.test.js"

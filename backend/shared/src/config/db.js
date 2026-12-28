@@ -1,23 +1,21 @@
 import mysql from "mysql2/promise";
-import { env } from "./env.js";
+import { env, mysqlConnectionOptions } from "./env.js";
 
 let pool;
 
 export function getPool() {
   if (!pool) {
     pool = mysql.createPool({
-      host: env.db.host,
-      port: env.db.port,
-      user: env.db.user,
-      password: env.db.password,
-      database: env.db.database,
+      ...mysqlConnectionOptions(),
       waitForConnections: true,
-      connectionLimit: 10,
-      connectTimeout: 5000,
+      connectionLimit: env.db.connectionLimit,
+      maxIdle: env.db.connectionLimit,
+      idleTimeout: 60_000,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 0,
+      connectTimeout: 10_000,
       timezone: "Z",
       charset: "utf8mb4",
-      allowPublicKeyRetrieval: env.db.allowPublicKeyRetrieval,
-      ssl: env.db.ssl,
     });
   }
 

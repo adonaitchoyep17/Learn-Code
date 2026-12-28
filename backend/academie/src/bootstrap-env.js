@@ -15,4 +15,6 @@ process.env.JWT_AUDIENCE = process.env.JWT_AUDIENCE || "academie-api";
 process.env.PORT = process.env.PORT || "4001";
 process.env.FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5174";
 process.env.DB_USER = process.env.DB_USER || "academie";
-process.env.DB_NAME = process.env.DB_NAME || "learncode_academie";
+if (!process.env.DB_NAME && process.env.NODE_ENV !== "production") {
+  process.env.DB_NAME = "learncode_academie";
+}

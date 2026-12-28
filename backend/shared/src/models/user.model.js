@@ -113,3 +113,8 @@ export async function disableTotp(id) {
 export async function bumpTokenVersion(id) {
   await query("UPDATE users SET token_version = token_version + 1 WHERE id = ?", [id]);
 }
+
+export async function deleteUserById(id) {
+  const result = await query("DELETE FROM users WHERE id = ?", [id]);
+  return result.affectedRows > 0;
+}

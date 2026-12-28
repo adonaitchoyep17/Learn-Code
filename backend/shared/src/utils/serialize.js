@@ -74,6 +74,25 @@ export function toCourseDetail(row) {
   };
 }
 
+export function toLessonChapter(value) {
+  if (value == null) return null;
+  const chapter = String(value).trim();
+  return chapter ? chapter : null;
+}
+
+export function toLessonListItem(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    order: row.order,
+    completed: Boolean(row.completed),
+    hasQuiz: Boolean(row.has_quiz),
+    chapter: toLessonChapter(row.chapter),
+    term: row.term == null ? null : Number(row.term),
+    durationMinutes: Number(row.duration_minutes ?? 0),
+  };
+}
+
 export function toSession(row, currentSessionId) {
   return {
     id: row.id,

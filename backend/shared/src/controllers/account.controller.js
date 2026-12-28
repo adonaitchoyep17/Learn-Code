@@ -21,6 +21,7 @@ import {
   updatePassword,
   updateUserProfile,
 } from "../models/user.model.js";
+import { withTransaction } from "../config/db.js";
 import { listUserProgress } from "../models/progress.model.js";
 import {
   decryptSecret,
@@ -37,6 +38,7 @@ import {
 import { buildOtpauthUrl, generateTotpSecret, verifyTotp } from "../utils/totp.js";
 import { env } from "../config/env.js";
 import {
+  parseLoginPassword,
   parseOptionalGrade,
   parsePassword,
   parseRequiredGrade,
@@ -110,6 +112,24 @@ export async function updateAccount(req, res) {
 
   const updated = await updateUserProfile(req.user.id, { name, grade, series });
   res.json({ user: toAccountUser(updated) });
+}
+
+export async function deleteAccount(req, res) {
+  const password = parseLoginPassword(req.body?.password);
+  const user = await requireCurrentPassword(req.user.id, password);
+
+  await withTransaction(async (connection) => {
+    await connection.execute(
+      "DELETE FROM login_events WHERE user_id = ? OR email = ?",
+      [user.id, user.email],
+    );
+    await connection.execute("DELETE FROM users WHERE id = ?", [user.id]);
+  });
+
+  res.json({
+    ok: true,
+    message: "Compte et données associées supprimés.",
+  });
 }
 
 export async function changePassword(req, res) {
