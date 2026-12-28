@@ -332,6 +332,16 @@ button { font: inherit; }
 
 .bento > .empty { grid-column: 1 / -1; }
 .bento-title { grid-column: span 6; display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+.account-danger { grid-column: 1 / -1; margin-top: 8px; padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); }
+.account-danger h2 { font-size: 1.45rem; }
+.account-danger p { margin-top: 8px; color: var(--muted); max-width: 62ch; }
+.account-danger .form { margin-top: 18px; max-width: 420px; }
+.account-danger .btn { margin-top: 16px; }
+.account-danger .form .btn { margin-top: 0; }
+.confirm-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; }
+.confirm-check input { margin-top: 4px; }
+.btn-danger { background: var(--danger); color: #fff; }
+[data-theme="night"] .btn-danger { color: #2A1216; }
 .bento-title h2 { font-size: 1.7rem; }
 .bento-title span { color: var(--muted); font-size: var(--text-sm); }
 
@@ -537,7 +547,7 @@ body.mobile .float-chip { bottom: -54px; }
   .nav-actions { margin-left: auto; }
   .hero, .auth, .lesson-panel, .dash, .page-head, .cta-band { grid-template-columns: 1fr; }
   .class-grid.college, .class-grid.lycee, .subject-grid, .steps, .stats { grid-template-columns: repeat(2, 1fr); }
-  .bento, .progress-card, .stat-tile, .welcome, .ring-card, .resume, .bento-title { grid-column: auto; }
+  .bento, .progress-card, .stat-tile, .welcome, .ring-card, .resume, .bento-title, .account-danger { grid-column: auto; }
   .bento { grid-template-columns: 1fr; }
   .side { position: static; }
   .footer-grid { grid-template-columns: 1fr 1fr; }

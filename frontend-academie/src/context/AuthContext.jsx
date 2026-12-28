@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
+  deleteAccount as apiDeleteAccount,
   fetchMe,
   login as apiLogin,
   logout as apiLogout,
@@ -149,6 +150,12 @@ export function AuthProvider({ children }) {
       },
       async logout() {
         await apiLogout();
+        setUser(null);
+      },
+      async deleteAccount(payload) {
+        return apiDeleteAccount(payload);
+      },
+      clearSession() {
         setUser(null);
       },
     }),

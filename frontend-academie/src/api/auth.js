@@ -1,4 +1,6 @@
-import { apiRequest, getToken, setToken } from "./client.js";
+import { ApiError, apiRequest, getToken, setToken } from "./client.js";
+import { AUTH_EVENT } from "./config.js";
+import { isWrongPasswordError } from "./accountErrors.js";
 import { clearAcademyStorage } from "./session.js";
 
 export async function login({ email, password }) {
@@ -42,5 +44,39 @@ export async function logout() {
     /* la session locale est effacée même si l'appel échoue */
   } finally {
     clearAcademyStorage();
+  }
+}
+
+function endLocalSession() {
+  clearAcademyStorage();
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(AUTH_EVENT));
+  }
+}
+
+export async function deleteAccount({ password }) {
+  const value = String(password || "");
+  if (!value) {
+    throw new ApiError(
+      "Saisis ton mot de passe pour confirmer la suppression.",
+      "VALIDATION_ERROR",
+      400,
+    );
+  }
+
+  try {
+    const data = await apiRequest("/me/account", {
+      method: "DELETE",
+      auth: true,
+      body: { password: value },
+      logoutOnUnauthorized: false,
+    });
+    clearAcademyStorage();
+    return data;
+  } catch (error) {
+    if (error?.status === 401 && !isWrongPasswordError(error)) {
+      endLocalSession();
+    }
+    throw error;
   }
 }

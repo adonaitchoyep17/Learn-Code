@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { LEARNCODE_URL } from "../api/config.js";
 import { getAcademyOverview } from "../api/academy.js";
 import Seo from "../components/Seo.jsx";
@@ -17,6 +17,8 @@ const SUBJECT_PILLS = [
 ];
 
 export default function HomePage() {
+  const [params] = useSearchParams();
+  const accountDeleted = params.get("compte") === "supprime";
   const { data, error, loading } = useAsync(() => getAcademyOverview(), [], "academy");
   const college = data?.levels.filter((level) => level.cycle === "college") || [];
   const lycee = data?.levels.filter((level) => level.cycle === "lycee") || [];
@@ -24,6 +26,11 @@ export default function HomePage() {
 
   return (
     <>
+      {accountDeleted ? (
+        <p className="alert alert-ok" role="status">
+          Compte et données associées supprimés.
+        </p>
+      ) : null}
       <StatusMessage loading={loading} error={error} />
       {data ? (
         <>

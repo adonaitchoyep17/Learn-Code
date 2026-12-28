@@ -56,7 +56,10 @@ function authHeaders() {
   return headers;
 }
 
-export async function apiRequest(path, { method = "GET", body, auth = false } = {}) {
+export async function apiRequest(
+  path,
+  { method = "GET", body, auth = false, logoutOnUnauthorized = true } = {},
+) {
   const headers = { Accept: "application/json", ...authHeaders() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (auth && !headers.Authorization) {
@@ -86,7 +89,7 @@ export async function apiRequest(path, { method = "GET", body, auth = false } = 
 
   if (!response.ok) {
     const err = normalizeError(payload, response.status);
-    if (response.status === 401) signalUnauthorized();
+    if (response.status === 401 && logoutOnUnauthorized) signalUnauthorized();
     throw err;
   }
 

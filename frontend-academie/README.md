@@ -22,11 +22,11 @@ npm run build
 
 Le build compile l'application puis pré-rend les pages publiques : accueil, classes et matières. Les leçons et quiz restent dynamiques, car leurs identifiants viennent de l'API. Les données de pré-rendu sont dans `<script type="application/json" id="academie-data">`. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
 
-`/tableau-de-bord` reçoit `spa.html`. Les leçons et quiz (`/:classe/:matiere/lecons/:id`) sont aussi servis par `spa.html` via les réécritures de `vercel.json`, y compris en accès direct et au rechargement. Les URL inconnues reçoivent `404.html` en HTTP 404.
+`/tableau-de-bord` reçoit `spa.html`. Les leçons et quiz (`/:classe/:matiere/lecons/:id`) sont aussi servis par `spa.html` via les réécritures de `vercel.json` et de `netlify.toml`, y compris en accès direct et au rechargement. Les URL inconnues reçoivent `404.html` en HTTP 404. Il n'y a pas de fallback `/*`.
 
-En production, le front appelle `/api` sur la même origine. Configure une réécriture Vercel de `/api/*` vers l'API Académie, pour que `connect-src 'self'` reste valide. Aucune politique de confidentialité n'est présente dans ce dépôt : n'en invente pas le texte ici.
+En production, le front appelle `/api` sur la même origine. Sur Netlify, `netlify.toml` relaie `/api/*` vers `https://academie-api.vercel.app/api/:splat` avec une réécriture signée. Définis la variable `NETLIFY_PROXY_SECRET` sur le site Netlify ; sa valeur n'est pas dans le dépôt. Sur Vercel, configure une réécriture `/api/*` vers l'API Académie, pour que `connect-src 'self'` reste valide. Aucune politique de confidentialité n'est présente dans ce dépôt : n'en invente pas le texte ici.
 
-Les en-têtes de sécurité sont dans `frontend-academie/vercel.json`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts.
+Les en-têtes de sécurité sont dans `frontend-academie/vercel.json` et `frontend-academie/netlify.toml`. La CSP autorise le script inline de thème par hash SHA-256, sans `'unsafe-inline'` pour les scripts. Le build vérifie ce hash contre les deux fichiers.
 
 ## Variables
 

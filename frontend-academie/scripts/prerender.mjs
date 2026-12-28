@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { escapeJsonForHtml } from "../src/seo/escapeJson.js";
+import { readHostCsps } from "./cspConfig.js";
 import { assertInlineScriptsAllowed } from "./inlineScripts.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,15 +18,8 @@ function outFile(route) {
   return path.join(dist, route.replace(/^\//, ""), "index.html");
 }
 
-async function readCsp() {
-  const vercel = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
-  const csp = vercel.headers
-    ?.flatMap((entry) => entry.headers || [])
-    .find((header) => header.key === "Content-Security-Policy")?.value;
-  if (!csp) {
-    throw new Error("Content-Security-Policy absente de frontend-academie/vercel.json.");
-  }
-  return csp;
+async function readCsps() {
+  return readHostCsps(root);
 }
 
 async function listHtmlFiles(dir) {
@@ -42,13 +36,15 @@ async function listHtmlFiles(dir) {
   return files;
 }
 
-async function assertDistInlineScripts(csp) {
+async function assertDistInlineScripts(csps) {
   const files = await listHtmlFiles(dist);
   const hashes = new Set();
   for (const file of files) {
     const html = await readFile(file, "utf8");
-    const found = assertInlineScriptsAllowed(html, csp, path.relative(dist, file));
-    found.forEach((hash) => hashes.add(hash));
+    for (const csp of csps) {
+      const found = assertInlineScriptsAllowed(html, csp, path.relative(dist, file));
+      found.forEach((hash) => hashes.add(hash));
+    }
   }
   return [...hashes];
 }
@@ -104,8 +100,10 @@ try {
   const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
-  const csp = await readCsp();
-  const themeHashes = assertInlineScriptsAllowed(template, csp, "index.html (gabarit Vite)");
+  const csps = await readCsps();
+  const themeHashes = csps.flatMap((csp) =>
+    assertInlineScriptsAllowed(template, csp, "index.html (gabarit Vite)"),
+  );
   const themeHash = themeHashes[0];
   await writeFile(path.join(dist, "spa.html"), spaShell(template));
   const routes = ["/", "/connexion", "/inscription"];
@@ -171,7 +169,7 @@ try {
     await writeFile(path.join(dist, "404.html"), inject(template, html, renderHead(seo), {}));
   }
 
-  const verifiedHashes = await assertDistInlineScripts(csp);
+  const verifiedHashes = await assertDistInlineScripts(csps);
   if (!verifiedHashes.includes(themeHash)) {
     throw new Error("Le hash du script de thème a changé pendant le pré-rendu.");
   }

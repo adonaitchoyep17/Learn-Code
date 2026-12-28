@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { getDashboard } from "../api/academy.js";
+import DeleteAccountPanel from "../components/DeleteAccountPanel.jsx";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import SubjectGlyph from "../components/SubjectGlyph.jsx";
@@ -219,6 +220,8 @@ export default function DashboardPage() {
                 </article>
               );
             })}
+
+            <DeleteAccountPanel />
           </div>
         </div>
       ) : null}
