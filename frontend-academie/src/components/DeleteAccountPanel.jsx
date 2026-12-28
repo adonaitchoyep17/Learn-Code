@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import { accountDeleteErrorMessage } from "../api/accountErrors.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import PasswordField from "./PasswordField.jsx";
@@ -7,11 +7,20 @@ import PasswordField from "./PasswordField.jsx";
 export default function DeleteAccountPanel() {
   const { deleteAccount, clearSession } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    if (!leaving) return;
+    if (location.pathname === "/" && location.search.includes("compte=supprime")) {
+      clearSession();
+    }
+  }, [leaving, location.pathname, location.search, clearSession]);
 
   function reset() {
     setOpen(false);
@@ -30,8 +39,8 @@ export default function DeleteAccountPanel() {
     setPending(true);
     try {
       await deleteAccount({ password });
+      setLeaving(true);
       navigate("/?compte=supprime", { replace: true });
-      clearSession();
     } catch (err) {
       setError(accountDeleteErrorMessage(err));
     } finally {

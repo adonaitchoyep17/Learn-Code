@@ -11,7 +11,8 @@ export default function Layout() {
 
   useEffect(() => {
     clearNotFoundShell();
-  }, [location.pathname]);
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     function onUnauthorized() {
