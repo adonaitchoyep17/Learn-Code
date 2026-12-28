@@ -79,18 +79,22 @@ export default function DashboardPage() {
               <div>
                 <strong>{firstName(user?.name)}</strong>
                 <small>
-                  {data.grade ? `Classe de ${data.grade.label} · ${data.grade.cycleLabel}` : "Classe à choisir"}
+                  {data.grade
+                    ? `Classe de ${data.grade.label} · ${data.grade.cycleLabel}${data.series ? ` · Série ${data.series.label}` : ""}`
+                    : "Classe à choisir"}
                 </small>
               </div>
             </div>
             <p className="side-group">Mon espace</p>
-            <Link to={user?.grade ? `/${user.grade}` : "/"}>Ma classe</Link>
+            <Link to={user?.grade ? (user.series ? `/${user.grade}/${user.series}` : `/${user.grade}`) : "/"}>
+              Ma classe
+            </Link>
             <Link to="/tableau-de-bord" aria-current="page">
               Tableau de bord
             </Link>
             <p className="side-group">Mes matières</p>
             {subjects.map((subject) => (
-              <Link key={subject.courseSlug} className={SUBJECT_CLASS[subject.subject] || ""} to={`/${subject.grade || user?.grade}/${subject.slug}`}>
+              <Link key={subject.courseSlug} className={SUBJECT_CLASS[subject.subject] || ""} to={user?.series ? `/${subject.grade || user?.grade}/${user.series}/${subject.slug}` : `/${subject.grade || user?.grade}/${subject.slug}`}>
                 <span className="dot" />
                 {subject.title}
                 <span className="pct">{subject.percent} %</span>
@@ -115,7 +119,10 @@ export default function DashboardPage() {
                     Reprendre ma leçon
                   </Link>
                 ) : null}
-                <Link className="btn btn-secondary" to={user?.grade ? `/${user.grade}` : "/"}>
+                <Link
+                  className="btn btn-secondary"
+                  to={user?.grade ? (user.series ? `/${user.grade}/${user.series}` : `/${user.grade}`) : "/"}
+                >
                   Ma classe
                 </Link>
               </div>
@@ -197,7 +204,7 @@ export default function DashboardPage() {
                       <SubjectGlyph slug={subject.slug || SUBJECT_SLUG[subject.subject]} />
                     </span>
                     <h3>
-                      <Link to={`/${user?.grade}/${subject.slug}`}>{subject.title}</Link>
+                      <Link to={user?.series ? `/${user.grade}/${user.series}/${subject.slug}` : `/${user?.grade}/${subject.slug}`}>{subject.title}</Link>
                     </h3>
                   </div>
                   <div className="progress-meta">
@@ -213,7 +220,7 @@ export default function DashboardPage() {
                     ) : (
                       <span className="quiz-score is-todo">quiz à faire</span>
                     )}
-                    <Link className="link-arrow" to={`/${user?.grade}/${subject.slug}`}>
+                    <Link className="link-arrow" to={user?.series ? `/${user.grade}/${user.series}/${subject.slug}` : `/${user?.grade}/${subject.slug}`}>
                       {percent === 100 ? "Revoir" : percent === 0 ? "Commencer" : "Reprendre"}
                     </Link>
                   </div>

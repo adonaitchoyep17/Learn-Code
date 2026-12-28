@@ -28,9 +28,15 @@ export default function App() {
         />
         <Route path=":levelSlug" element={<AcademyLevelPage />} />
         <Route path=":levelSlug/:subjectSlug" element={<AcademySubjectPage />} />
+        <Route path=":levelSlug/:seriesSlug/:subjectSlug" element={<AcademySubjectPage />} />
         <Route path=":levelSlug/:subjectSlug/lecons/:lessonId" element={<AcademyLessonPage />} />
+        <Route path=":levelSlug/:seriesSlug/:subjectSlug/lecons/:lessonId" element={<AcademyLessonPage />} />
         <Route
           path=":levelSlug/:subjectSlug/lecons/:lessonId/quiz"
+          element={<AcademyQuizPage />}
+        />
+        <Route
+          path=":levelSlug/:seriesSlug/:subjectSlug/lecons/:lessonId/quiz"
           element={<AcademyQuizPage />}
         />
         <Route path="*" element={<NotFoundPage />} />

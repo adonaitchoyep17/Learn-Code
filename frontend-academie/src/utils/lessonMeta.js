@@ -4,6 +4,8 @@ export function lessonMeta(lesson) {
   const duration = Number(lesson?.durationMinutes);
   const parts = [];
   if (chapter) parts.push(chapter);
+  const term = Number(lesson?.term);
+  if (Number.isFinite(term) && term > 0) parts.push(`Trimestre ${term}`);
   if (Number.isFinite(duration) && duration > 0) parts.push(`${duration} min`);
   return parts.join(" · ");
 }

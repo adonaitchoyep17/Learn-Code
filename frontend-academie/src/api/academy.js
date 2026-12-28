@@ -27,39 +27,65 @@ export async function getAcademyOverview() {
 
 export async function getAcademyLevel(levelSlug) {
   if (!GRADE_VALUES.includes(levelSlug)) notFound("Niveau introuvable.");
+  if (levelSlug === "2nde" || levelSlug === "1ere" || levelSlug === "terminale") {
+    const payload = await apiRequest(`/grades/${encodeURIComponent(levelSlug)}/series`);
+    return {
+      level: payload.grade,
+      series: payload.data || [],
+      subjects: [],
+    };
+  }
   const payload = await apiRequest(`/grades/${encodeURIComponent(levelSlug)}/subjects`);
   return {
     level: payload.grade,
+    series: [],
     subjects: (payload.data || []).map(withSafeImage),
   };
 }
 
-export async function getAcademySubject(levelSlug, subjectSlug) {
-  const levelData = await getAcademyLevel(levelSlug);
+export async function getAcademySeries(levelSlug, seriesSlug) {
+  if (!GRADE_VALUES.includes(levelSlug)) notFound("Niveau introuvable.");
+  const payload = await apiRequest(
+    `/grades/${encodeURIComponent(levelSlug)}/series/${encodeURIComponent(seriesSlug)}/subjects`,
+  );
+  return {
+    level: payload.grade,
+    series: payload.series,
+    subjects: (payload.data || []).map(withSafeImage),
+  };
+}
+
+export async function getAcademySubject(levelSlug, subjectSlug, seriesSlug = null) {
+  const levelData = seriesSlug
+    ? await getAcademySeries(levelSlug, seriesSlug)
+    : await getAcademyLevel(levelSlug);
   const subject = levelData.subjects.find((item) => item.slug === subjectSlug);
   if (!subject?.courseSlug) notFound("Parcours introuvable.");
   const { course, lessons } = await getCourse(subject.courseSlug);
   return {
     level: levelData.level,
+    series: levelData.series || null,
     subject,
     course: {
       ...course,
       imageUrl: safeLocalImage(course.imageUrl) || subject.imageUrl,
       lessons,
-      lessonCount: lessons.length,
+      outline: course.outline || [],
+      contentReady: course.contentReady !== false && lessons.length > 0,
+      lessonCount: lessons.length || subject.lessonCount,
     },
   };
 }
 
-function assertLessonCourse(levelSlug, subjectSlug, lesson) {
-  const expected = `${levelSlug}-${subjectSlug}`;
+function assertLessonCourse(levelSlug, subjectSlug, lesson, seriesSlug = null) {
+  const expected = seriesSlug ? `${levelSlug}-${seriesSlug}-${subjectSlug}` : `${levelSlug}-${subjectSlug}`;
   if (!lesson || lesson.courseSlug !== expected) notFound("Leçon introuvable.");
 }
 
-export async function getAcademyLesson(levelSlug, subjectSlug, lessonId) {
+export async function getAcademyLesson(levelSlug, subjectSlug, lessonId, seriesSlug = null) {
   const data = await getLesson(lessonId);
-  assertLessonCourse(levelSlug, subjectSlug, data.lesson);
-  const subject = await getAcademySubject(levelSlug, subjectSlug);
+  assertLessonCourse(levelSlug, subjectSlug, data.lesson, seriesSlug);
+  const subject = await getAcademySubject(levelSlug, subjectSlug, seriesSlug);
   const listed = subject.course.lessons.find((item) => String(item.id) === String(lessonId));
   return {
     level: subject.level,
@@ -80,8 +106,8 @@ export function completeAcademyLesson(_levelSlug, _subjectSlug, lessonId) {
   return completeLesson(lessonId);
 }
 
-export async function getAcademyQuiz(levelSlug, subjectSlug, lessonId) {
-  const lessonData = await getAcademyLesson(levelSlug, subjectSlug, lessonId);
+export async function getAcademyQuiz(levelSlug, subjectSlug, lessonId, seriesSlug = null) {
+  const lessonData = await getAcademyLesson(levelSlug, subjectSlug, lessonId, seriesSlug);
   const { quiz } = await getLessonQuiz(lessonId);
   return {
     course: lessonData.course,

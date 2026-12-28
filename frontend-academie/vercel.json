@@ -5,7 +5,11 @@
     { "source": "/:level/:subject/lecons/:lessonId", "destination": "/spa.html" },
     { "source": "/:level/:subject/lecons/:lessonId/", "destination": "/spa.html" },
     { "source": "/:level/:subject/lecons/:lessonId/quiz", "destination": "/spa.html" },
-    { "source": "/:level/:subject/lecons/:lessonId/quiz/", "destination": "/spa.html" }
+    { "source": "/:level/:subject/lecons/:lessonId/quiz/", "destination": "/spa.html" },
+    { "source": "/:level/:series/:subject/lecons/:lessonId", "destination": "/spa.html" },
+    { "source": "/:level/:series/:subject/lecons/:lessonId/", "destination": "/spa.html" },
+    { "source": "/:level/:series/:subject/lecons/:lessonId/quiz", "destination": "/spa.html" },
+    { "source": "/:level/:series/:subject/lecons/:lessonId/quiz/", "destination": "/spa.html" }
   ],
   "headers": [
     {

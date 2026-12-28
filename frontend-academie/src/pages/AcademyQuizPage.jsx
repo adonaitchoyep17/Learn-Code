@@ -9,13 +9,15 @@ import { GRADE_VALUES } from "../utils/grades.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
 export default function AcademyQuizPage() {
-  const { levelSlug, subjectSlug, lessonId } = useParams();
+  const { levelSlug, subjectSlug, lessonId, seriesSlug } = useParams();
   const { data, error, loading } = useAsync(
-    () => getAcademyQuiz(levelSlug, subjectSlug, lessonId),
-    [levelSlug, subjectSlug, lessonId],
-    `academy-quiz:${levelSlug}:${subjectSlug}:${lessonId}`,
+    () => getAcademyQuiz(levelSlug, subjectSlug, lessonId, seriesSlug || null),
+    [levelSlug, subjectSlug, lessonId, seriesSlug],
+    `academy-quiz:${levelSlug}:${seriesSlug || ""}:${subjectSlug}:${lessonId}`,
   );
-  const quizPath = `/${levelSlug}/${subjectSlug}/lecons/${lessonId}/quiz`;
+  const quizPath = seriesSlug
+    ? `/${levelSlug}/${seriesSlug}/${subjectSlug}/lecons/${lessonId}/quiz`
+    : `/${levelSlug}/${subjectSlug}/lecons/${lessonId}/quiz`;
 
   if (!GRADE_VALUES.includes(levelSlug)) return <NotFoundPage />;
 
@@ -25,9 +27,9 @@ export default function AcademyQuizPage() {
       {data ? (
         <>
           <p className="muted">
-            <Link to={`/${levelSlug}/${subjectSlug}`}>{data.course.title}</Link>
+            <Link to={seriesSlug ? `/${levelSlug}/${seriesSlug}/${subjectSlug}` : `/${levelSlug}/${subjectSlug}`}>{data.course.title}</Link>
             {" · "}
-            <Link to={`/${levelSlug}/${subjectSlug}/lecons/${lessonId}`}>
+            <Link to={seriesSlug ? `/${levelSlug}/${seriesSlug}/${subjectSlug}/lecons/${lessonId}` : `/${levelSlug}/${subjectSlug}/lecons/${lessonId}`}>
               {keepColon(data.lesson.title)}
             </Link>
           </p>

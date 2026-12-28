@@ -1,0 +1,50 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const programme = JSON.parse(
+  await readFile(path.resolve(root, "../backend/academie/seed/curriculum/programme.json"), "utf8"),
+);
+const pack = JSON.parse(
+  await readFile(path.resolve(root, "../backend/academie/seed/curriculum/terminale-c-pack.json"), "utf8"),
+);
+
+const ready = new Set(
+  pack.courses.map((course) => `terminale:c:${course.subjectSlug}`),
+);
+
+function subjectsOf(list, grade, series) {
+  return (list || []).map((subject) => ({
+    slug: subject.slug,
+    title: subject.title,
+    optional: Boolean(subject.optional),
+    contentReady: ready.has(`${grade}:${series || ""}:${subject.slug}`),
+    lessonCount: (subject.chapters || []).reduce((sum, chapter) => sum + (chapter.lessons || []).length, 0),
+    chapters: (subject.chapters || []).map((chapter) => ({
+      title: chapter.title,
+      term: chapter.term ?? null,
+      lessons: (chapter.lessons || []).map((lesson) => (typeof lesson === "string" ? lesson : lesson.title)),
+    })),
+  }));
+}
+
+const catalog = {
+  session: programme.session,
+  grades: programme.grades.map((grade) => ({
+    slug: grade.slug,
+    label: grade.label,
+    cycle: grade.cycle,
+    exam: grade.exam || null,
+    subjects: grade.subjects ? subjectsOf(grade.subjects, grade.slug, null) : [],
+    series: (grade.series || []).map((series) => ({
+      slug: series.slug,
+      label: series.label,
+      name: series.name,
+      subjects: subjectsOf(series.subjects, grade.slug, series.slug),
+    })),
+  })),
+};
+
+await writeFile(path.join(root, "src/seo/curriculum.json"), `${JSON.stringify(catalog)}\n`);
+console.log(`Catalogue public : ${catalog.grades.length} classes.`);

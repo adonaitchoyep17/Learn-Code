@@ -1,5 +1,5 @@
 import { errors } from "./errors.js";
-import { GRADES, LEVELS, SUBJECTS, TRACKS } from "./constants.js";
+import { GRADES, LEVELS, SERIES, TRACKS, gradeRequiresSeries } from "./constants.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -69,6 +69,27 @@ export function parseRequiredGrade(value) {
   return grade;
 }
 
+export function parseSeriesForGrade(grade, value, { required = false } = {}) {
+  if (!gradeRequiresSeries(grade)) {
+    if (value !== undefined && value !== null && value !== "") {
+      throw errors.validation("La série ne s'applique qu'à la 2nde, la 1re et la Terminale.");
+    }
+    return null;
+  }
+  if (value === undefined || value === null || value === "") {
+    if (required) throw errors.validation("La série est obligatoire pour cette classe.");
+    return null;
+  }
+  const slug = String(value).trim().toLowerCase();
+  if (!SERIES.includes(slug)) {
+    throw errors.validation("La série est invalide.");
+  }
+  if (grade === "2nde" && slug === "d") {
+    throw errors.validation("La série D commence en 1re.");
+  }
+  return slug;
+}
+
 export function parsePositiveInt(value, fallback, { min = 1, max = 100 } = {}) {
   if (value === undefined || value === null || value === "") {
     return fallback;
@@ -104,7 +125,13 @@ export function parseCourseFilters(query) {
   const level = parseOptionalEnum(query.level, LEVELS, "level");
   const track = parseOptionalEnum(query.track, TRACKS, "track");
   const grade = parseOptionalEnum(query.grade, GRADES, "grade");
-  const subject = parseOptionalEnum(query.subject, SUBJECTS, "subject");
+  let subject = null;
+  if (query.subject !== undefined && query.subject !== null && query.subject !== "") {
+    if (typeof query.subject !== "string" || !/^[a-z0-9-]{1,80}$/.test(query.subject)) {
+      throw errors.validation("Le filtre subject est invalide.");
+    }
+    subject = query.subject === "maths" ? "mathematiques" : query.subject;
+  }
   let search = null;
   if (query.search !== undefined && query.search !== null && query.search !== "") {
     if (typeof query.search !== "string") {

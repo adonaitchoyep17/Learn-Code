@@ -14,16 +14,19 @@ import { GRADE_VALUES } from "../utils/grades.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
 export default function AcademyLessonPage() {
-  const { levelSlug, subjectSlug, lessonId } = useParams();
+  const { levelSlug, subjectSlug, lessonId, seriesSlug } = useParams();
   const { user } = useAuth();
   const { data, error, loading } = useAsync(
-    () => getAcademyLesson(levelSlug, subjectSlug, lessonId),
-    [levelSlug, subjectSlug, lessonId],
-    `academy-lesson:${levelSlug}:${subjectSlug}:${lessonId}`,
+    () => getAcademyLesson(levelSlug, subjectSlug, lessonId, seriesSlug || null),
+    [levelSlug, subjectSlug, lessonId, seriesSlug],
+    `academy-lesson:${levelSlug}:${seriesSlug || ""}:${subjectSlug}:${lessonId}`,
   );
   const [done, setDone] = useState(false);
   const [actionError, setActionError] = useState(null);
-  const lessonPath = `/${levelSlug}/${subjectSlug}/lecons/${lessonId}`;
+  const coursePath = seriesSlug
+    ? `/${levelSlug}/${seriesSlug}/${subjectSlug}`
+    : `/${levelSlug}/${subjectSlug}`;
+  const lessonPath = `${coursePath}/lecons/${lessonId}`;
 
   useEffect(() => {
     setDone(false);
@@ -59,7 +62,7 @@ export default function AcademyLessonPage() {
                 [
                   { href: "/", label: "Accueil" },
                   { href: `/${levelSlug}`, label: data.level?.label || levelSlug },
-                  { href: `/${levelSlug}/${subjectSlug}`, label: data.course.title },
+                  { href: coursePath, label: data.course.title },
                   { href: lessonPath, label: data.lesson.title },
                 ],
                 siteUrl(),
@@ -70,7 +73,7 @@ export default function AcademyLessonPage() {
             items={[
               { href: "/", label: "Accueil" },
               { href: `/${levelSlug}`, label: data.level?.name || levelSlug },
-              { href: `/${levelSlug}/${subjectSlug}`, label: data.course.title },
+              { href: coursePath, label: data.course.title },
               { label: data.lesson.title },
             ]}
           />
@@ -105,7 +108,7 @@ export default function AcademyLessonPage() {
             {data.prevLessonId ? (
               <Link
                 className="btn btn-ghost"
-                to={`/${levelSlug}/${subjectSlug}/lecons/${data.prevLessonId}`}
+                to={`${coursePath}/lecons/${data.prevLessonId}`}
               >
                 ← Leçon précédente
               </Link>
@@ -113,7 +116,7 @@ export default function AcademyLessonPage() {
             {data.nextLessonId ? (
               <Link
                 className="btn btn-ghost"
-                to={`/${levelSlug}/${subjectSlug}/lecons/${data.nextLessonId}`}
+                to={`${coursePath}/lecons/${data.nextLessonId}`}
               >
                 Leçon suivante →
               </Link>

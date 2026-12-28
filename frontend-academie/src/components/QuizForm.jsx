@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../context/AuthContext.jsx";
+import { markdownToHtml } from "../utils/markdown.js";
+
+function MathText({ text }) {
+  const html = markdownToHtml(String(text || "")).replace(/^<p>|<\/p>$/g, "");
+  return <span dangerouslySetInnerHTML={{ __html: html }} />;
+}
 
 function coerceId(value) {
   const asNumber = Number(value);
@@ -47,7 +53,7 @@ export default function QuizForm({ quiz, onSubmit, loginNext }) {
         return (
           <fieldset key={question.id} className="quiz-card">
             <legend>
-              {index + 1}. {prompt}
+              {index + 1}. <MathText text={prompt} />
             </legend>
             {question.choices.map((choice) => {
               const selected = answers[question.id] === choice.id;
@@ -69,11 +75,15 @@ export default function QuizForm({ quiz, onSubmit, loginNext }) {
                     }
                     required
                   />
-                  <span>{choice.text}</span>
+                  <MathText text={choice.text} />
                 </label>
               );
             })}
-            {detail?.explanation ? <p className="muted">{detail.explanation}</p> : null}
+            {detail?.explanation ? (
+              <p className="muted">
+                <MathText text={detail.explanation} />
+              </p>
+            ) : null}
           </fieldset>
         );
       })}

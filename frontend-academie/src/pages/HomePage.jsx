@@ -146,7 +146,7 @@ export default function HomePage() {
             </div>
             <div className="stat">
               <b>2</b>
-              <span>cycles&nbsp;: collège et lycée</span>
+              <span>cycles&nbsp;: premier et second cycle</span>
             </div>
             <div className="stat">
               <b>1</b>
@@ -166,7 +166,7 @@ export default function HomePage() {
             </div>
 
             <div className="cycle-head">
-              <h3>Collège</h3>
+              <h3>Premier cycle</h3>
               <span className="badge badge-college">6e → 3e · BEPC</span>
               <span className="rule" />
             </div>
@@ -177,8 +177,8 @@ export default function HomePage() {
             </div>
 
             <div className="cycle-head">
-              <h3>Lycée</h3>
-              <span className="badge badge-lycee">2nde → Terminale · Bac</span>
+              <h3>Second cycle</h3>
+              <span className="badge badge-lycee">2nde → Terminale · Probatoire et Baccalauréat</span>
               <span className="rule" />
             </div>
             <div className="class-grid lycee">

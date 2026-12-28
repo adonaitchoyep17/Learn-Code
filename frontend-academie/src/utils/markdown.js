@@ -1,9 +1,40 @@
+import katex from "katex";
+
 function escapeHtml(value) {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function renderMath(tex, displayMode) {
+  try {
+    return katex.renderToString(tex, {
+      displayMode,
+      throwOnError: false,
+      output: "html",
+      strict: "ignore",
+    });
+  } catch {
+    return `<code>${escapeHtml(tex)}</code>`;
+  }
+}
+
+function extractMath(source) {
+  const slots = [];
+  const stash = (tex, displayMode) => {
+    const token = `@@MATH${slots.length}@@`;
+    slots.push(renderMath(tex, displayMode));
+    return token;
+  };
+  let text = source.replace(/\$\$([\s\S]+?)\$\$/g, (_match, tex) => stash(tex.trim(), true));
+  text = text.replace(/\$([^$\n]+?)\$/g, (_match, tex) => stash(tex.trim(), false));
+  return { text, slots };
+}
+
+function restoreMath(html, slots) {
+  return html.replace(/@@MATH(\d+)@@/g, (_match, index) => slots[Number(index)] || "");
 }
 
 function inline(text) {
@@ -28,7 +59,8 @@ function inline(text) {
 export function markdownToHtml(source) {
   if (!source) return "";
 
-  const lines = source.replaceAll("\r\n", "\n").split("\n");
+  const extracted = extractMath(source.replaceAll("\r\n", "\n"));
+  const lines = extracted.text.split("\n");
   const blocks = [];
   let i = 0;
 
@@ -108,5 +140,5 @@ export function markdownToHtml(source) {
     blocks.push(`<p>${inline(para.join(" "))}</p>`);
   }
 
-  return blocks.join("");
+  return restoreMath(blocks.join(""), extracted.slots);
 }

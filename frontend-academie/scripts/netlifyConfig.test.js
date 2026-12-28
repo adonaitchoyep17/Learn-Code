@@ -34,6 +34,10 @@ describe("configuration Netlify Académie", () => {
       "/:level/:subject/lecons/:lessonId/",
       "/:level/:subject/lecons/:lessonId/quiz",
       "/:level/:subject/lecons/:lessonId/quiz/",
+      "/:level/:series/:subject/lecons/:lessonId",
+      "/:level/:series/:subject/lecons/:lessonId/",
+      "/:level/:series/:subject/lecons/:lessonId/quiz",
+      "/:level/:series/:subject/lecons/:lessonId/quiz/",
     ]) {
       assert.match(toml, new RegExp(`from = "${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
     }

@@ -43,6 +43,26 @@
   to = "/spa.html"
   status = 200
 
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId/quiz"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId/quiz/"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId/"
+  to = "/spa.html"
+  status = 200
+
 # Pas de fallback /* : les URL inconnues restent en 404 avec 404.html.
 
 [[headers]]

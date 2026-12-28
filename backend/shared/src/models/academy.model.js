@@ -1,5 +1,11 @@
 import { query } from "../config/db.js";
-import { GRADE_CATALOG, SUBJECT_CATALOG, findGradeMeta, findSubjectMeta } from "../utils/constants.js";
+import {
+  GRADE_CATALOG,
+  SERIES_CATALOG,
+  findGradeMeta,
+  findSeriesMeta,
+  gradeRequiresSeries,
+} from "../utils/constants.js";
 
 export async function listGradeStats() {
   const rows = await query(
@@ -29,44 +35,100 @@ export async function listGradeStats() {
   });
 }
 
-export async function listSubjectsForGrade(grade) {
+function outlineLessonCount(outlineJson) {
+  if (!outlineJson) return 0;
+  try {
+    const outline = JSON.parse(outlineJson);
+    if (!Array.isArray(outline)) return 0;
+    return outline.reduce((sum, chapter) => sum + (chapter.lessons?.length || 0), 0);
+  } catch {
+    return 0;
+  }
+}
+
+function toSubjectCard(row) {
+  const readyLessons = Number(row.lesson_count || 0);
+  return {
+    slug: row.subject,
+    apiSubject: row.subject,
+    title: row.title.replace(/\s+—\s+.*$/, "") || row.title,
+    description: row.description,
+    imageUrl: row.image_url,
+    courseId: Number(row.id),
+    courseSlug: row.slug,
+    courseCount: 1,
+    lessonCount: readyLessons || outlineLessonCount(row.outline_json),
+    quizCount: Number(row.quiz_count || 0),
+    optional: Boolean(row.optional),
+    contentReady: Boolean(row.content_ready),
+    series: row.series ?? null,
+  };
+}
+
+export async function listSeriesForGrade(grade) {
   const meta = findGradeMeta(grade);
   if (!meta) return null;
+  if (!gradeRequiresSeries(grade)) {
+    return { grade: meta, series: [] };
+  }
 
   const rows = await query(
-    `SELECT c.subject,
-            MIN(c.id) AS course_id,
-            MIN(c.slug) AS course_slug,
+    `SELECT c.series,
             COUNT(DISTINCT c.id) AS course_count,
+            SUM(CASE WHEN c.content_ready = 1 THEN 1 ELSE 0 END) AS ready_count
+     FROM courses c
+     WHERE c.track = 'academie' AND c.grade = ? AND c.series IS NOT NULL
+     GROUP BY c.series`,
+    [grade],
+  );
+  const bySeries = new Map(rows.map((row) => [row.series, row]));
+  const allowed = grade === "2nde" ? SERIES_CATALOG.filter((series) => series.slug !== "d") : SERIES_CATALOG;
+
+  return {
+    grade: meta,
+    series: allowed
+      .filter((series) => bySeries.has(series.slug))
+      .map((series) => {
+        const stats = bySeries.get(series.slug);
+        return {
+          ...series,
+          subjectCount: Number(stats.course_count || 0),
+          readyCount: Number(stats.ready_count || 0),
+          contentReady: Number(stats.ready_count || 0) > 0,
+        };
+      }),
+  };
+}
+
+export async function listSubjectsForGrade(grade, series = null) {
+  const meta = findGradeMeta(grade);
+  if (!meta) return null;
+  if (gradeRequiresSeries(grade) && !series) {
+    const listed = await listSeriesForGrade(grade);
+    return { grade: meta, series: listed.series, subjects: [] };
+  }
+  if (series && !findSeriesMeta(series)) return null;
+  if (grade === "2nde" && series === "d") return null;
+
+  const rows = await query(
+    `SELECT c.id, c.slug, c.title, c.description, c.image_url, c.subject, c.series,
+            c.optional, c.content_ready, c.outline_json,
             COUNT(l.id) AS lesson_count,
             COUNT(DISTINCT q.id) AS quiz_count
      FROM courses c
      LEFT JOIN lessons l ON l.course_id = c.id
      LEFT JOIN quizzes q ON q.course_id = c.id
      WHERE c.track = 'academie' AND c.grade = ? AND c.subject IS NOT NULL
-     GROUP BY c.subject`,
-    [grade],
+       AND ((? IS NULL AND c.series IS NULL) OR c.series = ?)
+     GROUP BY c.id
+     ORDER BY c.optional ASC, c.title ASC`,
+    [grade, series, series],
   );
-
-  const bySubject = new Map(rows.map((row) => [row.subject, row]));
 
   return {
     grade: meta,
-    subjects: SUBJECT_CATALOG.map((subject) => {
-      const stats = bySubject.get(subject.apiSubject);
-      return {
-        slug: subject.slug,
-        apiSubject: subject.apiSubject,
-        title: subject.title,
-        description: subject.description,
-        imageUrl: subject.imageUrl,
-        courseId: stats ? Number(stats.course_id) : null,
-        courseSlug: stats?.course_slug ?? null,
-        courseCount: Number(stats?.course_count || 0),
-        lessonCount: Number(stats?.lesson_count || 0),
-        quizCount: Number(stats?.quiz_count || 0),
-      };
-    }).filter((subject) => subject.courseCount > 0),
+    series: series ? findSeriesMeta(series) : null,
+    subjects: rows.map(toSubjectCard),
   };
 }
 
@@ -83,9 +145,11 @@ export async function getStudentDashboard(user) {
          LEFT JOIN lesson_progress lp
            ON lp.lesson_id = l.id AND lp.user_id = ?
          WHERE c.track = 'academie' AND c.grade = ?
+           AND c.content_ready = 1
+           AND ((? IS NULL AND c.series IS NULL) OR c.series = ?)
          GROUP BY c.id
          ORDER BY c.subject ASC, c.title ASC`,
-        [user.id, user.grade],
+        [user.id, user.grade, user.series ?? null, user.series ?? null],
       )
     : [];
 
@@ -110,11 +174,10 @@ export async function getStudentDashboard(user) {
   const subjects = subjectRows.map((row) => {
     const totalLessons = Number(row.total_lessons);
     const completedLessons = Number(row.completed_lessons || 0);
-    const meta = findSubjectMeta(row.subject);
     return {
       subject: row.subject,
-      slug: meta?.slug || row.subject,
-      title: meta?.title || row.title,
+      slug: row.subject,
+      title: row.title,
       courseId: row.course_id,
       courseSlug: row.slug,
       courseTitle: row.title,
@@ -173,8 +236,10 @@ export async function getStudentDashboard(user) {
       email: user.email,
       role: user.role,
       grade: user.grade ?? null,
+    series: user.series ?? null,
     },
     grade: gradeMeta,
+    series: user.series ? findSeriesMeta(user.series) : null,
     overview: {
       completedLessons,
       totalLessons,

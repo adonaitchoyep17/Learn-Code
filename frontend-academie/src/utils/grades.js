@@ -9,3 +9,24 @@ export const GRADE_OPTIONS = [
 ];
 
 export const GRADE_VALUES = GRADE_OPTIONS.map((option) => option.value);
+
+export const SERIES_GRADES = ["2nde", "1ere", "terminale"];
+
+export const SERIES_OPTIONS = [
+  { value: "a", label: "A", name: "Lettres" },
+  { value: "abi", label: "ABI", name: "Lettres bilingues" },
+  { value: "ac", label: "AC", name: "Art et cinématographie" },
+  { value: "c", label: "C", name: "Mathématiques, physique-chimie" },
+  { value: "d", label: "D", name: "Mathématiques, SVTEEHB" },
+  { value: "e", label: "E", name: "Mathématiques et techniques" },
+  { value: "sh", label: "SH", name: "Sciences humaines" },
+  { value: "ti", label: "TI", name: "Technologie de l'information" },
+];
+
+export function gradeNeedsSeries(grade) {
+  return SERIES_GRADES.includes(grade);
+}
+
+export function seriesForGrade(grade) {
+  return SERIES_OPTIONS.filter((series) => !(grade === "2nde" && series.value === "d"));
+}

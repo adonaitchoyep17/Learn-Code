@@ -21,10 +21,10 @@ export async function verifyTwoFactor({ twoFactorToken, code }) {
   return data;
 }
 
-export async function register({ name, email, password, grade }) {
+export async function register({ name, email, password, grade, series }) {
   const data = await apiRequest("/auth/register", {
     method: "POST",
-    body: { name, email, password, grade },
+    body: { name, email, password, grade, series },
   });
   if (data?.token) setToken(data.token);
   return data;

@@ -244,8 +244,10 @@ describe("isolation Learn & Code / Académie", () => {
     assert.ok(learncodeSlugs.includes("python-premiers-pas"));
     assert.equal(learncodeSlugs.includes("3e-mathematiques"), false);
 
-    assert.ok(academieSlugs.includes("3e-mathematiques"));
-    assert.ok(academieSlugs.includes("6e-francais"));
+    const academieMaths = await api(ACADEMIE_URL, "/api/courses/3e-mathematiques");
+    const academieFrench = await api(ACADEMIE_URL, "/api/courses/6e-francais");
+    assert.equal(academieMaths.status, 200);
+    assert.equal(academieFrench.status, 200);
     assert.equal(academieSlugs.includes("html-css-debuter"), false);
 
     const missingOnAcademie = await api(ACADEMIE_URL, "/api/courses/html-css-debuter");

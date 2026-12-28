@@ -83,6 +83,28 @@ export default function AcademyLevelPage() {
               ))}
             </nav>
           </div>
+          {data.series?.length ? (
+            <div className="subject-grid">
+              {data.series.map((series) => (
+                <Link key={series.slug} className="subject-card" to={`/${levelSlug}/${series.slug}`}>
+                  <div className="subject-body">
+                    <div className="subject-meta">
+                      <span className="badge">Série {series.label}</span>
+                      {series.contentReady ? (
+                        <span className="badge">Leçons disponibles</span>
+                      ) : (
+                        <span className="badge">Bientôt disponible</span>
+                      )}
+                    </div>
+                    <h3>
+                      Série {series.label} · {series.name}
+                    </h3>
+                    <p>{series.subjectCount} matières au programme officiel.</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
           <div className="subject-grid">
             {data.subjects.map((subject) => (
               <Link
@@ -106,7 +128,7 @@ export default function AcademyLevelPage() {
                   <h3>{subject.title}</h3>
                   <p>{subject.description}</p>
                   <div className="subject-foot">
-                    <span>Voir les leçons</span>
+                    <span>{subject.contentReady ? "Voir les leçons" : "Bientôt disponible"}</span>
                     <span className="arrow" aria-hidden="true">
                       →
                     </span>
@@ -115,6 +137,7 @@ export default function AcademyLevelPage() {
               </Link>
             ))}
           </div>
+          )}
         </>
       ) : null}
     </>

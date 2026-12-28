@@ -97,7 +97,7 @@ try {
   const { renderHead } = await vite.ssrLoadModule("/src/seo/renderHead.js");
   const cache = await vite.ssrLoadModule("/src/ssr/cache.js");
   const catalogApi = await vite.ssrLoadModule("/src/seo/publicCatalog.js");
-  const { ACADEMY_LEVELS } = await vite.ssrLoadModule("/src/mocks/academy.js");
+  const ACADEMY_LEVELS = catalogApi.publicGrades();
 
   const template = await readFile(path.join(dist, "index.html"), "utf8");
   const csps = await readCsps();
@@ -112,6 +112,19 @@ try {
   for (const level of ACADEMY_LEVELS) {
     routes.push(`/${level.slug}`);
     sitemap.push(`/${level.slug}`);
+    const seriesPack = catalogApi.publicGradeSeries(level.slug);
+    if (seriesPack) {
+      for (const series of seriesPack.series) {
+        routes.push(`/${level.slug}/${series.slug}`);
+        sitemap.push(`/${level.slug}/${series.slug}`);
+        const subjects = catalogApi.publicGradeSubjects(level.slug, series.slug);
+        for (const subject of subjects.subjects) {
+          routes.push(`/${level.slug}/${series.slug}/${subject.slug}`);
+          sitemap.push(`/${level.slug}/${series.slug}/${subject.slug}`);
+        }
+      }
+      continue;
+    }
     const pack = catalogApi.publicGradeSubjects(level.slug);
     for (const subject of pack.subjects) {
       routes.push(`/${level.slug}/${subject.slug}`);
@@ -133,14 +146,45 @@ try {
 
     let match = route.match(/^\/([^/]+)$/);
     if (match && ACADEMY_LEVELS.some((level) => level.slug === match[1])) {
+      const seriesPack = catalogApi.publicGradeSeries(match[1]);
+      if (seriesPack) {
+        cache.setPrerenderData(`academy-level:${match[1]}`, {
+          level: seriesPack.grade,
+          series: seriesPack.series,
+          subjects: [],
+        });
+        return;
+      }
       const pack = catalogApi.publicGradeSubjects(match[1]);
-      cache.setPrerenderData(`academy-level:${match[1]}`, { level: pack.grade, subjects: pack.subjects });
+      cache.setPrerenderData(`academy-level:${match[1]}`, {
+        level: pack.grade,
+        series: [],
+        subjects: pack.subjects,
+      });
+      return;
+    }
+    match = route.match(/^\/([^/]+)\/([^/]+)\/([^/]+)$/);
+    if (match) {
+      cache.setPrerenderData(
+        `academy-subject:${match[1]}:${match[2]}:${match[3]}`,
+        catalogApi.publicSubject(match[1], match[3], match[2]),
+      );
       return;
     }
     match = route.match(/^\/([^/]+)\/([^/]+)$/);
     if (match) {
+      const seriesPack = catalogApi.publicGradeSeries(match[1]);
+      if (seriesPack) {
+        const subjects = catalogApi.publicGradeSubjects(match[1], match[2]);
+        cache.setPrerenderData(`academy-series:${match[1]}:${match[2]}`, {
+          level: subjects.grade,
+          series: subjects.series,
+          subjects: subjects.subjects,
+        });
+        return;
+      }
       cache.setPrerenderData(
-        `academy-subject:${match[1]}:${match[2]}`,
+        `academy-subject:${match[1]}::${match[2]}`,
         catalogApi.publicSubject(match[1], match[2]),
       );
     }

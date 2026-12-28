@@ -6,7 +6,7 @@ import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { SITE_SLOGAN } from "../seo/site.js";
 import { authErrorMessage } from "../utils/authErrors.js";
-import { GRADE_OPTIONS } from "../utils/grades.js";
+import { GRADE_OPTIONS, gradeNeedsSeries, seriesForGrade } from "../utils/grades.js";
 import { safeHref } from "../utils/safeUrl.js";
 import { safeNext } from "../utils/safeNext.js";
 
@@ -22,6 +22,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [grade, setGrade] = useState("");
+  const [series, setSeries] = useState("");
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
   const learnCodeHref = `${safeHref(LEARNCODE_URL) || "https://learn-code.example"}/inscription`;
@@ -42,9 +43,19 @@ export default function RegisterPage() {
       setError("Choisis ta classe pour t'inscrire à l'Académie.");
       return;
     }
+    if (gradeNeedsSeries(grade) && !series) {
+      setError("Choisis ta série pour t'inscrire en 2nde, 1re ou Terminale.");
+      return;
+    }
     setPending(true);
     try {
-      const created = await register({ name, email, password, grade });
+      const created = await register({
+        name,
+        email,
+        password,
+        grade,
+        series: gradeNeedsSeries(grade) ? series : undefined,
+      });
       navigate(destination(created?.grade || grade));
     } catch (err) {
       setError(authErrorMessage(err));
@@ -140,6 +151,30 @@ export default function RegisterPage() {
               ))}
             </div>
           </fieldset>
+          {gradeNeedsSeries(grade) ? (
+            <fieldset className="grade-picker">
+              <legend>
+                Série <span className="req">*</span>
+              </legend>
+              <div className="grade-row lycee">
+                {seriesForGrade(grade).map((option) => (
+                  <label key={option.value} className="grade-opt">
+                    <input
+                      type="radio"
+                      name="series"
+                      value={option.value}
+                      checked={series === option.value}
+                      onChange={() => setSeries(option.value)}
+                      required
+                    />
+                    <span>
+                      {option.label} · {option.name}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
           {error ? (
             <p className="alert alert-error" role="alert">
               {error}
