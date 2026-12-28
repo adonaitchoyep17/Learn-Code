@@ -1,9 +1,16 @@
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+
+function hasControlChars(value) {
+  return CONTROL_CHARS.test(value);
+}
+
 /**
- * N'accepte qu'un chemin local (`/covers/...`) ou une URL https.
- * Refuse javascript:, data:, protocol-relative et chemins ambigus.
+ * N'accepte qu'un chemin local ou une URL https.
+ * Refuse javascript:, data:, protocol-relative, chemins ambigus et caractères de contrôle.
  */
 export function safeHref(value) {
   if (typeof value !== "string") return null;
+  if (hasControlChars(value)) return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.includes("\\")) {
@@ -18,11 +25,13 @@ export function safeHref(value) {
   return null;
 }
 
-/** Images : uniquement un chemin local servi par l'app. */
+/** Images : uniquement un fichier servi depuis `/covers/`. */
 export function safeLocalImage(value) {
   if (typeof value !== "string") return null;
+  if (hasControlChars(value)) return null;
   const trimmed = value.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) return null;
-  if (trimmed.includes("://")) return null;
+  if (!trimmed.startsWith("/covers/")) return null;
+  if (trimmed.startsWith("//") || trimmed.includes("\\") || trimmed.includes("://")) return null;
+  if (trimmed.includes("..")) return null;
   return trimmed;
 }

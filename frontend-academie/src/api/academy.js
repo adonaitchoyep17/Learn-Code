@@ -68,6 +68,8 @@ export async function getAcademyLesson(levelSlug, subjectSlug, lessonId) {
       ...data.lesson,
       completed: listed?.completed,
       hasQuiz: listed?.hasQuiz ?? data.lesson.hasQuiz,
+      chapter: data.lesson.chapter ?? listed?.chapter ?? null,
+      durationMinutes: data.lesson.durationMinutes ?? listed?.durationMinutes ?? null,
     },
     prevLessonId: data.prevLessonId,
     nextLessonId: data.nextLessonId,

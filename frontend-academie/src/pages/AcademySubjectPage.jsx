@@ -4,6 +4,7 @@ import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { keepColon } from "../utils/frTypography.js";
+import { lessonMeta } from "../utils/lessonMeta.js";
 import { GRADE_VALUES } from "../utils/grades.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
@@ -52,11 +53,7 @@ export default function AcademySubjectPage() {
                   <div>
                     <Link className="lesson-title" to={`/${levelSlug}/${subjectSlug}/lecons/${lesson.id}`}>
                       {keepColon(lesson.title)}
-                      <small>
-                        {[lesson.chapter, lesson.durationMinutes != null ? `${lesson.durationMinutes} min` : null]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </small>
+                      {lessonMeta(lesson) ? <small>{lessonMeta(lesson)}</small> : null}
                     </Link>
                     {lesson.hasQuiz ? (
                       <p>

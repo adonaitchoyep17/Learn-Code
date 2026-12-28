@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
 import { keepColon } from "../utils/frTypography.js";
+import { lessonMeta } from "../utils/lessonMeta.js";
 import { GRADE_VALUES } from "../utils/grades.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
@@ -74,6 +75,7 @@ export default function AcademyLessonPage() {
             ]}
           />
           <h1>{keepColon(data.lesson.title)}</h1>
+          {lessonMeta(data.lesson) ? <p className="muted">{lessonMeta(data.lesson)}</p> : null}
           <p className={isDone ? "status-done" : "status-todo"}>{isDone ? "Terminée" : "À faire"}</p>
           <MarkdownContent source={data.lesson.content} />
           {data.lesson.hasQuiz ? (

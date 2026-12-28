@@ -7,14 +7,24 @@ import {
   verifyTwoFactor as apiVerifyTwoFactor,
 } from "../api/auth.js";
 import { getToken } from "../api/client.js";
-import { AUTH_EVENT, IDLE_MS } from "../api/config.js";
-import { clearAcademyStorage } from "../api/session.js";
+import { AUTH_EVENT, LAST_ACTIVITY_KEY, TOKEN_KEY } from "../api/config.js";
+import {
+  clearAcademyStorage,
+  isIdleExpired,
+  remainingIdleMs,
+  touchActivity,
+} from "../api/session.js";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
+
+  async function expireSession() {
+    await apiLogout();
+    setUser(null);
+  }
 
   useEffect(() => {
     function onUnauthorized() {
@@ -30,6 +40,14 @@ export function AuthProvider({ children }) {
     async function load() {
       if (!getToken()) {
         if (active) setReady(true);
+        return;
+      }
+      if (isIdleExpired()) {
+        await apiLogout();
+        if (active) {
+          setUser(null);
+          setReady(true);
+        }
         return;
       }
       try {
@@ -51,18 +69,54 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!user || typeof window === "undefined") return undefined;
     let timer = 0;
-    const bump = () => {
+
+    const schedule = () => {
       window.clearTimeout(timer);
+      const wait = remainingIdleMs();
+      if (wait <= 0) {
+        expireSession();
+        return;
+      }
       timer = window.setTimeout(() => {
-        apiLogout().finally(() => setUser(null));
-      }, IDLE_MS);
+        if (isIdleExpired()) expireSession();
+        else schedule();
+      }, wait);
     };
+
+    const bump = () => {
+      touchActivity();
+      schedule();
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && isIdleExpired()) expireSession();
+      else schedule();
+    };
+
+    const onStorage = (event) => {
+      if (event.key === TOKEN_KEY && !event.newValue) {
+        setUser(null);
+        return;
+      }
+      if (event.key === LAST_ACTIVITY_KEY || event.key === TOKEN_KEY) {
+        if (isIdleExpired()) expireSession();
+        else schedule();
+      }
+    };
+
     const events = ["pointerdown", "keydown", "mousemove", "scroll", "touchstart"];
     events.forEach((name) => window.addEventListener(name, bump, { passive: true }));
-    bump();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    window.addEventListener("storage", onStorage);
+    if (!readHasActivity()) touchActivity();
+    schedule();
     return () => {
       window.clearTimeout(timer);
       events.forEach((name) => window.removeEventListener(name, bump));
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+      window.removeEventListener("storage", onStorage);
     };
   }, [user]);
 
@@ -73,16 +127,19 @@ export function AuthProvider({ children }) {
       async login(credentials) {
         const data = await apiLogin(credentials);
         if (data?.requiresTwoFactor) return data;
+        touchActivity();
         setUser(data.user);
         return data;
       },
       async verifyTwoFactor(payload) {
         const data = await apiVerifyTwoFactor(payload);
+        touchActivity();
         setUser(data.user);
         return data.user;
       },
       async register(payload) {
         const data = await apiRegister(payload);
+        touchActivity();
         setUser(data.user);
         return data.user;
       },
@@ -95,6 +152,14 @@ export function AuthProvider({ children }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+function readHasActivity() {
+  try {
+    return Boolean(localStorage.getItem(LAST_ACTIVITY_KEY));
+  } catch {
+    return false;
+  }
 }
 
 export function useAuth() {

@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { resumeLessonHref } from "../utils/coursePaths.js";
 import { keepColon } from "../utils/frTypography.js";
+import { lessonMeta } from "../utils/lessonMeta.js";
 
 const SUBJECT_CLASS = {
   maths: "s-maths",
@@ -171,7 +172,9 @@ export default function DashboardPage() {
                 <div>
                   <small>Reprendre où tu t'es arrêté</small>
                   <h2>{keepColon(resume.lessonTitle)}</h2>
-                  <p>{resume.courseTitle}</p>
+                  <p>
+                    {[resume.courseTitle, lessonMeta(resume)].filter(Boolean).join(" · ")}
+                  </p>
                 </div>
                 <Link className="btn btn-primary" to={resumeLessonHref(resume.courseSlug, resume.lessonId)}>
                   Reprendre
