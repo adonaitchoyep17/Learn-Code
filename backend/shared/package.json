@@ -1,0 +1,29 @@
+{
+  "name": "@learn-code/api-core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Socle commun des API Learn & Code et Académie",
+  "exports": {
+    ".": "./src/start.js",
+    "./app": "./src/app.js",
+    "./env": "./src/config/env.js",
+    "./db": "./src/config/db.js"
+  },
+  "scripts": {
+    "lint": "node scripts/lint.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.12.0"
+  }
+}
