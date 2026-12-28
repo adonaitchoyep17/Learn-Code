@@ -44,7 +44,33 @@ const GLYPHS = {
   ),
 };
 
+const GLYPH_ALIAS = {
+  physique: "physique-chimie",
+  chimie: "physique-chimie",
+  pct: "physique-chimie",
+  sciences: "physique-chimie",
+  "construction-mecanique": "physique-chimie",
+  "mecanique-appliquee": "physique-chimie",
+  "technologie-et-fabrication-mecanique": "physique-chimie",
+  svteehb: "svt",
+  "travail-manuel-production-animale": "svt",
+  "travail-manuel-production-vegetale": "svt",
+  "informatique-fondamentale": "informatique",
+  "informatique-tic": "informatique",
+  programmation: "informatique",
+  "systeme-d-information": "informatique",
+  "reseaux-internet-et-securite-informatique": "informatique",
+  "automatismes-et-electrotechnique": "informatique",
+  philosophie: "francais",
+  histoire: "francais",
+  geographie: "francais",
+  ecm: "francais",
+  "orientation-conseil": "francais",
+  "travail-manuel-artisanat": "francais",
+};
+
 export default function SubjectGlyph({ slug, className = "subject-glyph" }) {
+  const glyph = GLYPHS[GLYPH_ALIAS[slug] || slug] || GLYPHS.anglais;
   return (
     <svg
       className={className}
@@ -56,7 +82,7 @@ export default function SubjectGlyph({ slug, className = "subject-glyph" }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {GLYPHS[slug] || GLYPHS.anglais}
+      {glyph}
     </svg>
   );
 }

@@ -67,6 +67,68 @@ describe("spécificités Académie", () => {
     assert.equal(quiz.body.quiz.questions[0].choices[0].correct, undefined);
   });
 
+  it("publie les leçons rédigées des Terminales D, E et TI", async () => {
+    const cases = [
+      { series: "d", subject: "svteehb", slug: "terminale-d-svteehb" },
+      { series: "e", subject: "construction-mecanique", slug: "terminale-e-construction-mecanique" },
+      { series: "ti", subject: "programmation", slug: "terminale-ti-programmation" },
+    ];
+
+    for (const item of cases) {
+      const subjects = await api(`/api/grades/terminale/series/${item.series}/subjects`);
+      assert.equal(subjects.status, 200);
+      const card = subjects.body.data.find((subject) => subject.slug === item.subject);
+      assert.equal(card.contentReady, true);
+      assert.ok(card.lessonCount > 0);
+
+      const course = await api(`/api/courses/${item.slug}`);
+      assert.equal(course.status, 200);
+      assert.equal(course.body.course.contentReady, true);
+      assert.equal(course.body.lessons.length, card.lessonCount);
+      assert.equal(course.body.lessons[0].chapter != null, true);
+      const lesson = await api(`/api/lessons/${course.body.lessons[0].id}`);
+      assert.ok(lesson.body.lesson.content.length > 40);
+      const quizLesson = course.body.lessons.find((entry) => entry.hasQuiz);
+      const quiz = await api(`/api/lessons/${quizLesson.id}/quiz`);
+      assert.equal(quiz.status, 200);
+      assert.equal(quiz.body.quiz.questions[0].choices.length, 4);
+      assert.equal(quiz.body.quiz.questions[0].choices[0].correct, undefined);
+    }
+
+    const serieE = await api("/api/grades/terminale/series/e/subjects");
+    const specialties = [
+      "construction-mecanique",
+      "mecanique-appliquee",
+      "technologie-et-fabrication-mecanique",
+      "automatismes-et-electrotechnique",
+    ];
+    for (const slug of specialties) {
+      const card = serieE.body.data.find((subject) => subject.slug === slug);
+      assert.ok(card, slug);
+      assert.equal(card.contentReady, true);
+      assert.equal(card.referenceStructure, true);
+      assert.match(card.description, /Structure de référence, non officielle/);
+      assert.doesNotMatch(card.description, /programme officiel/i);
+      assert.match(card.imageUrl, /^\/covers\/(physique-chimie|informatique)\.webp$/);
+      const detail = await api(`/api/courses/terminale-e-${slug}`);
+      assert.equal(detail.body.course.referenceStructure, true);
+    }
+
+    const mathsE = serieE.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(mathsE.referenceStructure, false);
+
+    const manual = serieE.body.data.find((subject) => subject.slug === "travail-manuel-artisanat");
+    assert.equal(manual.contentReady, false);
+    assert.equal(manual.optional, true);
+    assert.equal(manual.referenceStructure, false);
+
+    const seconde = await api("/api/grades/2nde/series/c/subjects");
+    assert.equal(
+      seconde.body.data.some((subject) => specialties.includes(subject.slug)),
+      false,
+    );
+  });
+
   it("refuse une série pour la 3e et la série D en 2nde", async () => {
     const college = await api("/api/grades/3e/series");
     assert.equal(college.status, 404);

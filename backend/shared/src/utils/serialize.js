@@ -1,3 +1,5 @@
+import { isReferenceStructure } from "./constants.js";
+
 export function toIso(value) {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -41,6 +43,7 @@ export function toCourseSummary(row) {
     subject: row.subject ?? null,
     optional: Boolean(row.optional),
     contentReady: row.content_ready === undefined ? true : Boolean(row.content_ready),
+    referenceStructure: isReferenceStructure(row.grade, row.series, row.subject),
     language: row.language ?? null,
     durationMinutes: Number(row.duration_minutes ?? 0),
   };
@@ -68,6 +71,7 @@ export function toCourseDetail(row) {
     subject: row.subject ?? null,
     optional: Boolean(row.optional),
     contentReady: row.content_ready === undefined ? true : Boolean(row.content_ready),
+    referenceStructure: isReferenceStructure(row.grade, row.series, row.subject),
     outline,
     language: row.language ?? null,
     durationMinutes: Number(row.duration_minutes ?? 0),

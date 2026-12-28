@@ -61,14 +61,17 @@ export function publicGradeSubjects(gradeSlug, seriesSlug = null) {
       slug: subject.slug,
       apiSubject: subject.slug,
       title: subject.title,
-      description: subject.contentReady
-        ? `${subject.title} — programme officiel, leçons rédigées.`
-        : `${subject.title} — programme officiel. Bientôt disponible.`,
+      description: subject.referenceStructure
+        ? `${subject.title} — structure de référence, non officielle. Le découpage suit les épreuves du Baccalauréat E publiées par l'Office du Bac ; les chapitres suivent les annales.`
+        : subject.contentReady
+          ? `${subject.title} — programme officiel, leçons rédigées.`
+          : `${subject.title} — programme officiel. Bientôt disponible.`,
       imageUrl: null,
       courseSlug: seriesSlug ? `${gradeSlug}-${seriesSlug}-${subject.slug}` : `${gradeSlug}-${subject.slug}`,
       lessonCount: subject.lessonCount,
       quizCount: subject.contentReady ? 1 : 0,
       optional: subject.optional,
+      referenceStructure: Boolean(subject.referenceStructure),
       contentReady: subject.contentReady,
     })),
     data: undefined,
@@ -110,6 +113,7 @@ export function publicSubject(gradeSlug, subjectSlug, seriesSlug = null) {
       description: subject.description,
       imageUrl: null,
       contentReady: source.contentReady,
+      referenceStructure: Boolean(source.referenceStructure),
       outline: source.chapters,
       lessons,
       lessonCount: source.lessonCount,

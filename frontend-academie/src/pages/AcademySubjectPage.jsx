@@ -10,6 +10,13 @@ import { GRADE_VALUES, gradeNeedsSeries } from "../utils/grades.js";
 import { subjectPath } from "../utils/coursePaths.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
+function subjectSeoDescription(data) {
+  const description = data.course.description || "";
+  const unofficial = data.course.referenceStructure || data.subject.referenceStructure;
+  if (!unofficial || /structure de référence, non officielle/i.test(description)) return description;
+  return `${data.subject.title} — structure de référence, non officielle. ${description}`;
+}
+
 export default function AcademySubjectPage() {
   const params = useParams();
   const levelSlug = params.levelSlug;
@@ -77,6 +84,9 @@ export default function AcademySubjectPage() {
                     <div className="subject-meta">
                       <span className="badge">{subject.lessonCount} leçons</span>
                       {subject.optional ? <span className="badge">Option</span> : null}
+                      {subject.referenceStructure ? (
+                        <span className="badge">Structure de référence, non officielle</span>
+                      ) : null}
                       <span className="badge">{subject.contentReady ? "Disponible" : "Bientôt disponible"}</span>
                     </div>
                     <h3>{subject.title}</h3>
@@ -100,7 +110,7 @@ export default function AcademySubjectPage() {
         <>
           <Seo
             title={`${data.course.title} ${data.level.label}`}
-            description={data.course.description}
+            description={subjectSeoDescription(data)}
             path={base}
             type="article"
           />
@@ -124,6 +134,9 @@ export default function AcademySubjectPage() {
                 {data.series ? ` · ${data.series.label}` : ""}
               </span>
               <h1>{data.subject.title}</h1>
+              {data.course.referenceStructure || data.subject.referenceStructure ? (
+                <p className="badge">Structure de référence, non officielle</p>
+              ) : null}
               <p>{data.course.description}</p>
               {data.course.contentReady ? null : <p className="badge">Bientôt disponible</p>}
             </aside>

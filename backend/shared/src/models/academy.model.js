@@ -5,6 +5,7 @@ import {
   findGradeMeta,
   findSeriesMeta,
   gradeRequiresSeries,
+  isReferenceStructure,
 } from "../utils/constants.js";
 
 export async function listGradeStats() {
@@ -61,6 +62,7 @@ function toSubjectCard(row) {
     quizCount: Number(row.quiz_count || 0),
     optional: Boolean(row.optional),
     contentReady: Boolean(row.content_ready),
+    referenceStructure: isReferenceStructure(row.grade, row.series, row.subject),
     series: row.series ?? null,
   };
 }
@@ -111,7 +113,7 @@ export async function listSubjectsForGrade(grade, series = null) {
   if (grade === "2nde" && series === "d") return null;
 
   const rows = await query(
-    `SELECT c.id, c.slug, c.title, c.description, c.image_url, c.subject, c.series,
+    `SELECT c.id, c.slug, c.title, c.description, c.image_url, c.subject, c.grade, c.series,
             c.optional, c.content_ready, c.outline_json,
             COUNT(l.id) AS lesson_count,
             COUNT(DISTINCT q.id) AS quiz_count
