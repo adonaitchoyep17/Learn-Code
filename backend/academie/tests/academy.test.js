@@ -81,7 +81,7 @@ describe("spécificités Académie", () => {
     const session = await loginAs("eleve@academie.learncode.cm", "Academie1!");
     const course = await api("/api/courses/3e-mathematiques", { token: session.token });
     const lessonId = course.body.lessons[0].id;
-    await api(`/api/lessons/${lessonId}`, { token: session.token });
+    const lessonDetail = await api(`/api/lessons/${lessonId}`, { token: session.token });
     await api(`/api/lessons/${lessonId}/complete`, {
       method: "POST",
       token: session.token,
@@ -109,8 +109,35 @@ describe("spécificités Académie", () => {
     assert.equal(dashboard.body.subjects.length, 6);
     assert.equal(dashboard.body.resume.lessonId, lessonId);
     assert.equal(dashboard.body.resume.courseSlug, "3e-mathematiques");
+    assert.equal(dashboard.body.resume.durationMinutes, lessonDetail.body.lesson.durationMinutes);
+    assert.equal(typeof dashboard.body.resume.durationMinutes, "number");
     assert.ok(dashboard.body.recentQuizzes.length >= 1);
     assert.equal(dashboard.body.recentQuizzes[0].courseSlug, "3e-mathematiques");
+  });
+
+  it("expose le chapitre et la durée de chaque leçon du parcours", async () => {
+    const course = await api("/api/courses/3e-mathematiques");
+    assert.equal(course.status, 200);
+    assert.ok(course.body.lessons.length >= 2);
+
+    for (const lesson of course.body.lessons) {
+      assert.equal(typeof lesson.chapter, "string");
+      assert.ok(lesson.chapter.length > 0);
+      assert.equal(typeof lesson.durationMinutes, "number");
+      assert.ok(lesson.durationMinutes > 0);
+
+      const detail = await api(`/api/lessons/${lesson.id}`);
+      assert.equal(detail.status, 200);
+      assert.equal(detail.body.lesson.chapter, lesson.chapter);
+      assert.equal(detail.body.lesson.durationMinutes, lesson.durationMinutes);
+    }
+
+    assert.equal(course.body.lessons[0].chapter, "Racines carrées et équations");
+    assert.equal(course.body.lessons[0].durationMinutes, 20);
+    assert.equal(course.body.lessons[1].durationMinutes, 25);
+
+    const sixieme = await api("/api/courses/6e-francais");
+    assert.equal(sixieme.body.lessons[0].chapter, "Lire et comprendre un récit");
   });
 
   it("refuse le tableau de bord sans authentification", async () => {

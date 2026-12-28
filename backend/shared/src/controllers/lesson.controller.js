@@ -7,6 +7,7 @@ import {
 } from "../models/lesson.model.js";
 import { findQuizByLessonId, listQuizQuestionsPublic } from "../models/quiz.model.js";
 import { errors } from "../utils/errors.js";
+import { toLessonChapter } from "../utils/serialize.js";
 import { parseId } from "../utils/validate.js";
 
 export async function getLesson(req, res) {
@@ -28,6 +29,7 @@ export async function getLesson(req, res) {
       courseId: lesson.course_id,
       courseSlug: lesson.course_slug,
       title: lesson.title,
+      chapter: toLessonChapter(lesson.chapter),
       order: lesson.order,
       content: lesson.content,
       hasQuiz: Boolean(lesson.has_quiz),

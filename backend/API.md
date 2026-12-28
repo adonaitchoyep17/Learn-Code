@@ -88,6 +88,8 @@ npm run migrate:academie && npm run seed:academie
 
 Le seed recrée le catalogue du service. Hors production, il crée les comptes de démonstration s'ils n'existent pas encore. En production, le seed est refusé sauf `ALLOW_DEMO_SEED=true`.
 
+La migration `003_lesson_chapter.sql` ajoute la colonne nullable `lessons.chapter` sans modifier les lignes déjà présentes. Le seed Académie renseigne ensuite un chapitre par leçon, selon la classe et la matière.
+
 ### Comptes Learn & Code
 
 | Rôle | E-mail | Mot de passe |
@@ -213,9 +215,45 @@ Learn & Code ne sert que des cours `programmation`. L'Académie ne sert que des 
 
 `GET /api/courses/:slug` (auth optionnelle) → `{ course, lessons }`
 
+Chaque élément de `lessons` :
+
+```json
+{
+  "id": 10,
+  "title": "Racines carrées et équations : découvrir",
+  "order": 1,
+  "completed": false,
+  "hasQuiz": false,
+  "chapter": "Racines carrées et équations",
+  "durationMinutes": 20
+}
+```
+
+`chapter` est le titre du chapitre (`string`) ou `null` s'il n'y en a pas. `durationMinutes` est la même durée que celle de `GET /api/lessons/:id`.
+
 ### Leçons
 
 `GET /api/lessons/:id` (auth optionnelle)
+
+```json
+{
+  "lesson": {
+    "id": 10,
+    "courseId": 1,
+    "courseSlug": "3e-mathematiques",
+    "title": "Racines carrées et équations : découvrir",
+    "chapter": "Racines carrées et équations",
+    "order": 1,
+    "content": "# …",
+    "hasQuiz": false,
+    "durationMinutes": 20
+  },
+  "prevLessonId": null,
+  "nextLessonId": 11
+}
+```
+
+`chapter` suit la même règle que dans la liste du cours : titre du chapitre, ou `null`.
 
 `POST /api/lessons/:id/complete` (auth) → `{ completed: true, courseProgress }`
 
@@ -353,6 +391,7 @@ Une classe inconnue répond `404`.
   "resume": {
     "lessonId": 10,
     "lessonTitle": "…",
+    "durationMinutes": 20,
     "courseSlug": "3e-mathematiques",
     "courseTitle": "Mathématiques Troisième",
     "subject": "maths",
@@ -377,7 +416,7 @@ Une classe inconnue répond `404`.
 }
 ```
 
-`overview` et `subjects` portent sur la classe de l'élève. `resume` est la dernière leçon consultée. `GET /api/me/progress` reste disponible.
+`overview` et `subjects` portent sur la classe de l'élève. `resume` est la dernière leçon consultée ; `resume.durationMinutes` reprend la durée de cette leçon. `GET /api/me/progress` reste disponible.
 
 ## Différences utiles pour le front
 

@@ -70,9 +70,16 @@ async function seedCourse(connection, course) {
 
   for (const [index, lesson] of course.lessons.entries()) {
     const [lessonResult] = await connection.query(
-      `INSERT INTO lessons (course_id, title, \`order\`, content, duration_minutes)
-       VALUES (?, ?, ?, ?, ?)`,
-      [courseId, lesson.title, index + 1, lesson.content, lesson.durationMinutes],
+      `INSERT INTO lessons (course_id, title, chapter, \`order\`, content, duration_minutes)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        courseId,
+        lesson.title,
+        lesson.chapter ?? null,
+        index + 1,
+        lesson.content,
+        lesson.durationMinutes,
+      ],
     );
     const lessonId = lessonResult.insertId;
 

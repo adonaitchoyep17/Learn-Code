@@ -131,8 +131,9 @@ export async function getStudentDashboard(user) {
   const totalLessons = subjects.reduce((sum, item) => sum + item.totalLessons, 0);
 
   const resumeRows = await query(
-    `SELECT l.id AS lesson_id, l.title AS lesson_title, c.slug AS course_slug,
-            c.title AS course_title, c.subject, c.grade, lp.last_viewed_at
+    `SELECT l.id AS lesson_id, l.title AS lesson_title, l.duration_minutes,
+            c.slug AS course_slug, c.title AS course_title, c.subject, c.grade,
+            lp.last_viewed_at
      FROM lesson_progress lp
      INNER JOIN lessons l ON l.id = lp.lesson_id
      INNER JOIN courses c ON c.id = l.course_id
@@ -159,6 +160,7 @@ export async function getStudentDashboard(user) {
     ? {
         lessonId: resumeRows[0].lesson_id,
         lessonTitle: resumeRows[0].lesson_title,
+        durationMinutes: Number(resumeRows[0].duration_minutes),
         courseSlug: resumeRows[0].course_slug,
         courseTitle: resumeRows[0].course_title,
         subject: resumeRows[0].subject,

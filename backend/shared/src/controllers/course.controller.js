@@ -4,7 +4,7 @@ import {
   listLessonsForCourse,
 } from "../models/course.model.js";
 import { errors } from "../utils/errors.js";
-import { toCourseDetail, toCourseSummary } from "../utils/serialize.js";
+import { toCourseDetail, toCourseSummary, toLessonListItem } from "../utils/serialize.js";
 import { parseCourseFilters } from "../utils/validate.js";
 
 export async function getCourses(req, res) {
@@ -38,12 +38,6 @@ export async function getCourseBySlug(req, res) {
 
   res.json({
     course: toCourseDetail(courseRow),
-    lessons: lessonRows.map((lesson) => ({
-      id: lesson.id,
-      title: lesson.title,
-      order: lesson.order,
-      completed: Boolean(lesson.completed),
-      hasQuiz: Boolean(lesson.has_quiz),
-    })),
+    lessons: lessonRows.map(toLessonListItem),
   });
 }

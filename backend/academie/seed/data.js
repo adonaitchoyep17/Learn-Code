@@ -161,14 +161,78 @@ function courseLevel(grade) {
   return "intermediaire";
 }
 
+// Chapitres du programme camerounais, un titre par classe et par matière.
+const GRADE_CHAPTERS = {
+  maths: {
+    "6e": "Nombres entiers et décimaux",
+    "5e": "Nombres relatifs et fractions",
+    "4e": "Calcul littéral et équations",
+    "3e": "Racines carrées et équations",
+    "2nde": "Généralités sur les fonctions",
+    "1ere": "Dérivation et études de fonctions",
+    terminale: "Limites, primitives et probabilités",
+  },
+  "physique-chimie": {
+    "6e": "États de la matière",
+    "5e": "Circuits électriques simples",
+    "4e": "Mélanges et transformations",
+    "3e": "Électricité et lois des circuits",
+    "2nde": "Mouvement et vitesse",
+    "1ere": "Énergie et travail",
+    terminale: "Réactions chimiques et cinétique",
+  },
+  svt: {
+    "6e": "La cellule, unité du vivant",
+    "5e": "Alimentation et digestion",
+    "4e": "Reproduction et hérédité",
+    "3e": "Immunité et santé",
+    "2nde": "Information génétique",
+    "1ere": "Immunité et vaccination",
+    terminale: "Climat, ressources et environnement",
+  },
+  informatique: {
+    "6e": "Découvrir l'ordinateur et les fichiers",
+    "5e": "Premiers algorithmes",
+    "4e": "Données, fichiers et sauvegarde",
+    "3e": "Citoyenneté numérique",
+    "2nde": "Programmer en Python",
+    "1ere": "Le Web et les pages",
+    terminale: "Réseaux et circulation de l'information",
+  },
+  francais: {
+    "6e": "Lire et comprendre un récit",
+    "5e": "Grammaire : classes de mots",
+    "4e": "La phrase complexe",
+    "3e": "Argumenter à l'écrit et à l'oral",
+    "2nde": "Genres littéraires",
+    "1ere": "Commentaire et dissertation",
+    terminale: "Oral et œuvres au programme",
+  },
+  anglais: {
+    "6e": "Greetings and introducing oneself",
+    "5e": "Daily life and school",
+    "4e": "Short stories and comprehension",
+    "3e": "Talking about past events",
+    "2nde": "Giving opinions",
+    "1ere": "Media and current events",
+    terminale: "Writing a structured paragraph",
+  },
+};
+
+function chapterFor(grade, subject) {
+  return GRADE_CHAPTERS[subject.apiSubject]?.[grade.slug]
+    || (grade.cycle === "lycee" ? subject.lycee.chapter : subject.college.chapter);
+}
+
 function buildCourse(grade, subject) {
   const pack = grade.cycle === "lycee" ? subject.lycee : subject.college;
+  const chapter = chapterFor(grade, subject);
   const examHint = grade.exam ? ` Préparation ${grade.exam}.` : "";
 
   return {
     slug: `${grade.slug}-${subject.uiSlug}`,
     title: `${subject.title} ${grade.name}`,
-    description: `${pack.chapter} en ${grade.name}, programme camerounais.${examHint}`,
+    description: `${chapter} en ${grade.name}, programme camerounais.${examHint}`,
     level: courseLevel(grade),
     imageUrl: subject.imageUrl,
     track: "academie",
@@ -178,9 +242,10 @@ function buildCourse(grade, subject) {
     durationMinutes: 45,
     lessons: [
       {
-        title: `${pack.chapter} : découvrir`,
+        title: `${chapter} : découvrir`,
+        chapter,
         durationMinutes: 20,
-        content: `# ${pack.chapter}
+        content: `# ${chapter}
 
 Classe : **${grade.name}** · Matière : **${subject.title}** · Programme camerounais
 
@@ -196,7 +261,8 @@ Relis, reformule avec tes mots, puis passe à l'entraînement.
 `,
       },
       {
-        title: `${pack.chapter} : s'entraîner`,
+        title: `${chapter} : s'entraîner`,
+        chapter,
         durationMinutes: 25,
         quiz: {
           title: `Quiz ${subject.title} ${grade.slug}`,
@@ -210,7 +276,7 @@ Relis, reformule avec tes mots, puis passe à l'entraînement.
             ],
           })),
         },
-        content: `# ${pack.chapter} : s'entraîner
+        content: `# ${chapter} : s'entraîner
 
 On applique ${pack.focus} à une situation de ${grade.cycle === "lycee" ? "lycée" : "collège"}.
 

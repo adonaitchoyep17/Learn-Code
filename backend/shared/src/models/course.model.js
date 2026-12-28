@@ -76,7 +76,7 @@ export async function findCourseBySlug(slug) {
 export async function listLessonsForCourse(courseId, userId) {
   if (userId) {
     return query(
-      `SELECT l.id, l.title, l.\`order\`,
+      `SELECT l.id, l.title, l.chapter, l.\`order\`, l.duration_minutes,
               CASE WHEN q.id IS NULL THEN 0 ELSE 1 END AS has_quiz,
               CASE WHEN lp.completed_at IS NULL THEN 0 ELSE 1 END AS completed
        FROM lessons l
@@ -90,7 +90,7 @@ export async function listLessonsForCourse(courseId, userId) {
   }
 
   return query(
-    `SELECT l.id, l.title, l.\`order\`,
+    `SELECT l.id, l.title, l.chapter, l.\`order\`, l.duration_minutes,
             CASE WHEN q.id IS NULL THEN 0 ELSE 1 END AS has_quiz,
             0 AS completed
      FROM lessons l

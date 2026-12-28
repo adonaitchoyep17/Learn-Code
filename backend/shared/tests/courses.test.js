@@ -75,6 +75,15 @@ describe("cours et leçons", () => {
     assert.ok(result.body.lessons.length >= 1);
     assert.equal(result.body.lessons[0].completed, false);
     assert.equal(typeof result.body.lessons[0].hasQuiz, "boolean");
+    assert.equal(typeof result.body.lessons[0].durationMinutes, "number");
+    assert.ok(result.body.lessons[0].durationMinutes > 0);
+    assert.ok("chapter" in result.body.lessons[0]);
+    if (fixtures.serviceId === "academie") {
+      assert.equal(typeof result.body.lessons[0].chapter, "string");
+      assert.ok(result.body.lessons[0].chapter.length > 0);
+    } else {
+      assert.equal(result.body.lessons[0].chapter, null);
+    }
   });
 
   it("renvoie 404 pour un cours inconnu ou appartenant à l'autre service", async () => {
@@ -99,6 +108,15 @@ describe("cours et leçons", () => {
     assert.equal(lesson.body.prevLessonId, null);
     assert.equal(typeof lesson.body.nextLessonId, "number");
     assert.equal(typeof lesson.body.lesson.durationMinutes, "number");
+    assert.ok("chapter" in lesson.body.lesson);
+    const listed = course.body.lessons[0];
+    assert.equal(lesson.body.lesson.durationMinutes, listed.durationMinutes);
+    assert.equal(lesson.body.lesson.chapter, listed.chapter);
+    if (fixtures.serviceId === "academie") {
+      assert.equal(typeof lesson.body.lesson.chapter, "string");
+    } else {
+      assert.equal(lesson.body.lesson.chapter, null);
+    }
   });
 
   it("n'expose les routes classes que sur l'Académie", async () => {
