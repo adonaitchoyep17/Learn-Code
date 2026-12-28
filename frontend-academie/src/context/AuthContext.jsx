@@ -11,6 +11,7 @@ import { AUTH_EVENT, LAST_ACTIVITY_KEY, TOKEN_KEY } from "../api/config.js";
 import {
   clearAcademyStorage,
   isIdleExpired,
+  recordActivityIfActive,
   remainingIdleMs,
   touchActivity,
 } from "../api/session.js";
@@ -84,7 +85,10 @@ export function AuthProvider({ children }) {
     };
 
     const bump = () => {
-      touchActivity();
+      if (!recordActivityIfActive()) {
+        expireSession();
+        return;
+      }
       schedule();
     };
 

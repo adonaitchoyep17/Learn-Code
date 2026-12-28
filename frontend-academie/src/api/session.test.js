@@ -5,6 +5,7 @@ import {
   clearAcademyStorage,
   isIdleExpired,
   readLastActivity,
+  recordActivityIfActive,
   remainingIdleMs,
   touchActivity,
 } from "./session.js";
@@ -60,5 +61,16 @@ describe("session Académie", () => {
     touchActivity(now - IDLE_MS + 1_000);
     assert.equal(isIdleExpired(now), false);
     assert.equal(remainingIdleMs(now), 1_000);
+  });
+
+  it("ne prolonge pas une session déjà expirée", () => {
+    const now = 1_700_000_000_000;
+    const expiredAt = now - IDLE_MS - 5_000;
+    touchActivity(expiredAt);
+    assert.equal(recordActivityIfActive(now), false);
+    assert.equal(localStorage.getItem(LAST_ACTIVITY_KEY), String(expiredAt));
+    touchActivity(now - 1_000);
+    assert.equal(recordActivityIfActive(now), true);
+    assert.equal(localStorage.getItem(LAST_ACTIVITY_KEY), String(now));
   });
 });

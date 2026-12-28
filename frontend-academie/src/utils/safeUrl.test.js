@@ -35,4 +35,12 @@ describe("safeLocalImage", () => {
     assert.equal(safeLocalImage("/covers/mathematiques.webp\u0000"), null);
     assert.equal(safeLocalImage("/covers/\nanglais.webp"), null);
   });
+
+  it("refuse les remontées de dossier encodées", () => {
+    assert.equal(safeLocalImage("/covers/%2e%2e/logo.svg"), null);
+    assert.equal(safeLocalImage("/covers/%2e%2e%2flogo.svg"), null);
+    assert.equal(safeLocalImage("/covers/mathematiques.webp/%2e%2e/%2e%2e/logo.svg"), null);
+    assert.equal(safeLocalImage("/covers/%2e%2e/%2e%2e/etc/passwd"), null);
+    assert.equal(safeLocalImage("/covers/%252e%252e/logo.svg"), null);
+  });
 });

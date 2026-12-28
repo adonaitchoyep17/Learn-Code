@@ -55,3 +55,13 @@ export function remainingIdleMs(now = Date.now()) {
   if (isIdleExpired(now)) return 0;
   return IDLE_MS - (now - readLastActivity());
 }
+
+/**
+ * Prolonge la session seulement si elle n'a pas déjà expiré.
+ * Une activité après veille ou onglet en arrière-plan ne doit pas ranimer une session morte.
+ */
+export function recordActivityIfActive(now = Date.now()) {
+  if (isIdleExpired(now)) return false;
+  touchActivity(now);
+  return true;
+}

@@ -25,13 +25,41 @@ export function safeHref(value) {
   return null;
 }
 
-/** Images : uniquement un fichier servi depuis `/covers/`. */
+const LOCAL_ORIGIN = "https://academie.local";
+
+function decodePath(pathname) {
+  let current = pathname;
+  for (let i = 0; i < 3; i += 1) {
+    let next;
+    try {
+      next = decodeURIComponent(current);
+    } catch {
+      return null;
+    }
+    if (next === current) return current;
+    current = next;
+  }
+  return current;
+}
+
+/** Images : uniquement un fichier servi depuis `/covers/` sur la même origine. */
 export function safeLocalImage(value) {
   if (typeof value !== "string") return null;
   if (hasControlChars(value)) return null;
   const trimmed = value.trim();
-  if (!trimmed.startsWith("/covers/")) return null;
-  if (trimmed.startsWith("//") || trimmed.includes("\\") || trimmed.includes("://")) return null;
-  if (trimmed.includes("..")) return null;
-  return trimmed;
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) return null;
+  if (trimmed.includes("://")) return null;
+  try {
+    const url = new URL(trimmed, LOCAL_ORIGIN);
+    if (url.origin !== LOCAL_ORIGIN) return null;
+    if (url.username || url.password) return null;
+    const decoded = decodePath(url.pathname);
+    if (!decoded || decoded.includes("\\") || decoded.includes("..")) return null;
+    const normalized = new URL(decoded, LOCAL_ORIGIN);
+    if (normalized.origin !== LOCAL_ORIGIN) return null;
+    if (!normalized.pathname.startsWith("/covers/")) return null;
+    return normalized.pathname;
+  } catch {
+    return null;
+  }
 }
