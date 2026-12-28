@@ -18,7 +18,13 @@ describe("compte et 2FA", () => {
     email = `compte-${Date.now()}@${fixtures.emailDomain}`;
     const register = await api("/api/auth/register", {
       method: "POST",
-      body: { name: "Compte Test", email, password: fixtures.password, grade: "2nde" },
+      body: {
+        name: "Compte Test",
+        email,
+        password: fixtures.password,
+        grade: "2nde",
+        ...(fixtures.serviceId === "academie" ? { series: "c" } : {}),
+      },
     });
     token = register.body.token;
   });
@@ -44,7 +50,11 @@ describe("compte et 2FA", () => {
     const result = await api("/api/me/account", {
       method: "PATCH",
       token,
-      body: { name: "Compte Modifié", grade: "1ere" },
+      body: {
+        name: "Compte Modifié",
+        grade: "1ere",
+        ...(fixtures.serviceId === "academie" ? { series: "c" } : {}),
+      },
     });
     assert.equal(result.status, 200);
     assert.equal(result.body.user.name, "Compte Modifié");

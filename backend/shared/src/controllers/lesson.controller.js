@@ -30,6 +30,7 @@ export async function getLesson(req, res) {
       courseSlug: lesson.course_slug,
       title: lesson.title,
       chapter: toLessonChapter(lesson.chapter),
+      term: lesson.term == null ? null : Number(lesson.term),
       order: lesson.order,
       content: lesson.content,
       hasQuiz: Boolean(lesson.has_quiz),

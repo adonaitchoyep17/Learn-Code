@@ -54,10 +54,11 @@ describe("cours et leçons", () => {
 
   it("filtre le catalogue du service", async () => {
     if (fixtures.serviceId === "academie") {
-      const academy = await api("/api/courses?track=academie&grade=3e&subject=maths");
+      const academy = await api("/api/courses?track=academie&grade=3e&subject=mathematiques");
       assert.equal(academy.status, 200);
       assert.equal(academy.body.data.length, 1);
       assert.equal(academy.body.data[0].slug, "3e-mathematiques");
+      assert.equal(academy.body.data[0].contentReady, false);
       assert.equal(academy.body.data[0].language, null);
       return;
     }

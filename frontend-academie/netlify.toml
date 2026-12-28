@@ -1,0 +1,76 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Proxy signé vers l'API Académie. Doit précéder les réécritures SPA.
+# NETLIFY_PROXY_SECRET est le nom de la variable d'environnement Netlify, pas sa valeur.
+[[redirects]]
+  from = "/api/*"
+  to = "https://academie-api.vercel.app/api/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+[[redirects]]
+  from = "/tableau-de-bord"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/tableau-de-bord/"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:subject/lecons/:lessonId/quiz"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:subject/lecons/:lessonId/quiz/"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:subject/lecons/:lessonId"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:subject/lecons/:lessonId/"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId/quiz"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId/quiz/"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/:level/:series/:subject/lecons/:lessonId/"
+  to = "/spa.html"
+  status = 200
+
+# Pas de fallback /* : les URL inconnues restent en 404 avec 404.html.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-91ZUgOtde4pk7S3tQ2d4rI+LscEAiJ1wMGRg7jj5FsU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

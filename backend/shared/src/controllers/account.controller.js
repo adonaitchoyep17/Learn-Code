@@ -42,6 +42,7 @@ import {
   parseOptionalGrade,
   parsePassword,
   parseRequiredGrade,
+  parseSeriesForGrade,
   parseTotpCode,
   requireString,
 } from "../utils/validate.js";
@@ -99,8 +100,17 @@ export async function updateAccount(req, res) {
       grade = parseOptionalGrade(req.body.grade);
     }
   }
+  let series = current.series ?? null;
+  if (env.serviceId === "academie") {
+    const seriesProvided = req.body?.series !== undefined;
+    series = parseSeriesForGrade(grade, seriesProvided ? req.body.series : series, {
+      required: current.role === "student" && (req.body?.grade !== undefined || seriesProvided),
+    });
+  } else {
+    series = null;
+  }
 
-  const updated = await updateUserProfile(req.user.id, { name, grade });
+  const updated = await updateUserProfile(req.user.id, { name, grade, series });
   res.json({ user: toAccountUser(updated) });
 }
 

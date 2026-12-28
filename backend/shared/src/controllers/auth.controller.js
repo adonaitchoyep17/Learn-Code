@@ -26,6 +26,7 @@ import {
   parseOptionalGrade,
   parsePassword,
   parseRequiredGrade,
+  parseSeriesForGrade,
   parseTotpCode,
   requireString,
 } from "../utils/validate.js";
@@ -62,6 +63,10 @@ export async function register(req, res) {
     env.serviceId === "academie"
       ? parseRequiredGrade(req.body?.grade)
       : parseOptionalGrade(req.body?.grade);
+  const series =
+    env.serviceId === "academie"
+      ? parseSeriesForGrade(grade, req.body?.series, { required: true })
+      : null;
 
   const existing = await findUserByEmail(email);
   if (existing) {
@@ -75,6 +80,7 @@ export async function register(req, res) {
     passwordHash,
     role: "student",
     grade,
+    series,
   });
   const meta = getRequestMeta(req);
   await recordSuccessfulLogin(userRow.id);

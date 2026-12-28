@@ -38,28 +38,21 @@ async function seedUsersRows(connection, seedUsers) {
   for (const user of seedUsers) {
     const passwordHash = await bcrypt.hash(user.password, 10);
     await connection.query(
-      `INSERT INTO users (name, email, password_hash, role, grade)
-       VALUES (?, ?, ?, ?, ?)
+      `INSERT INTO users (name, email, password_hash, role, grade, series)
+       VALUES (?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE
-         name = name`,
-      [user.name, user.email, passwordHash, user.role, user.grade],
+         grade = VALUES(grade),
+         series = VALUES(series)`,
+      [user.name, user.email, passwordHash, user.role, user.grade, user.series ?? null],
     );
   }
-}
-
-async function courseSlugExists(connection, slug) {
-  const [rows] = await connection.query(
-    "SELECT id FROM courses WHERE slug = ? LIMIT 1",
-    [slug],
-  );
-  return rows.length > 0;
 }
 
 async function seedCourse(connection, course) {
   const [courseResult] = await connection.query(
     `INSERT INTO courses
-      (slug, title, description, level, image_url, track, grade, subject, language, duration_minutes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (slug, title, description, level, image_url, track, grade, series, optional, content_ready, outline_json, subject, language, duration_minutes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       course.slug,
       course.title,
@@ -68,6 +61,10 @@ async function seedCourse(connection, course) {
       course.imageUrl,
       course.track,
       course.grade,
+      course.series ?? null,
+      course.optional ? 1 : 0,
+      course.contentReady === false ? 0 : 1,
+      course.outline ? JSON.stringify(course.outline) : null,
       course.subject,
       course.language,
       course.durationMinutes,
@@ -78,12 +75,13 @@ async function seedCourse(connection, course) {
 
   for (const [index, lesson] of course.lessons.entries()) {
     const [lessonResult] = await connection.query(
-      `INSERT INTO lessons (course_id, title, chapter, \`order\`, content, duration_minutes)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO lessons (course_id, title, chapter, term, \`order\`, content, duration_minutes)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         courseId,
         lesson.title,
         lesson.chapter ?? null,
+        lesson.term ?? null,
         index + 1,
         lesson.content,
         lesson.durationMinutes,
@@ -116,38 +114,6 @@ async function seedCourse(connection, course) {
   }
 }
 
-export async function seedCatalog() {
-  const { seedCourses } = await loadSeedData();
-
-  await migrate();
-  const pool = getPool();
-  const connection = await pool.getConnection();
-  let inserted = 0;
-  let skipped = 0;
-
-  try {
-    await connection.beginTransaction();
-    for (const course of seedCourses) {
-      if (await courseSlugExists(connection, course.slug)) {
-        skipped += 1;
-        continue;
-      }
-      await seedCourse(connection, course);
-      inserted += 1;
-    }
-    await connection.commit();
-    console.log(
-      `Catalogue ${env.serviceId} : ${inserted} cours ajouté(s), ${skipped} déjà présent(s). Aucun compte créé.`,
-    );
-    return { inserted, skipped, total: seedCourses.length };
-  } catch (error) {
-    await connection.rollback();
-    throw error;
-  } finally {
-    connection.release();
-  }
-}
-
 export async function seed() {
   if (!isDemoSeedAllowed()) {
     throw new Error(
@@ -172,6 +138,42 @@ export async function seed() {
     console.log(
       `Seed ${env.serviceId} terminé : ${seedUsers.length} comptes (créés seulement s'ils n'existaient pas), ${seedCourses.length} cours.`,
     );
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+export async function seedCatalog() {
+  let { seedCourses } = await loadSeedData();
+  await migrate();
+  const pool = getPool();
+  const connection = await pool.getConnection();
+
+  try {
+    await connection.beginTransaction();
+    // Le catalogue Académie est remplacé : les anciens cours d'exemple ne correspondent plus au programme.
+    // Les comptes sont conservés. La progression liée aux leçons supprimées disparaît avec elles.
+    if (env.serviceId === "academie") {
+      await connection.query("DELETE FROM courses WHERE track = 'academie'");
+    } else {
+      const [existing] = await connection.query("SELECT slug FROM courses");
+      const present = new Set(existing.map((row) => row.slug));
+      seedCourses = seedCourses.filter((course) => !present.has(course.slug));
+    }
+
+    let inserted = 0;
+    for (const course of seedCourses) {
+      await seedCourse(connection, course);
+      inserted += 1;
+    }
+    await connection.commit();
+    console.log(
+      `Catalogue ${env.serviceId} : ${inserted} cours ajoutés, ${seedCourses.length} cours attendus. Les comptes existants sont conservés.`,
+    );
+    return { inserted, skipped: 0, total: seedCourses.length };
   } catch (error) {
     await connection.rollback();
     throw error;

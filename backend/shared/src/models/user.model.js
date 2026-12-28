@@ -1,13 +1,13 @@
 import { query } from "../config/db.js";
 
 const USER_AUTH_COLUMNS = `
-  id, name, email, password_hash, role, grade, created_at, updated_at,
+  id, name, email, password_hash, role, grade, series, created_at, updated_at,
   totp_enabled, totp_secret_enc, totp_pending_secret_enc, token_version,
   failed_login_count, locked_until, password_changed_at, last_login_at
 `;
 
 const USER_PUBLIC_COLUMNS = `
-  id, name, email, role, grade, created_at, updated_at,
+  id, name, email, role, grade, series, created_at, updated_at,
   totp_enabled, password_changed_at, last_login_at, token_version
 `;
 
@@ -35,19 +35,19 @@ export async function findAuthUserById(id) {
   return rows[0] || null;
 }
 
-export async function createUser({ name, email, passwordHash, role = "student", grade = null }) {
+export async function createUser({ name, email, passwordHash, role = "student", grade = null, series = null }) {
   const result = await query(
-    `INSERT INTO users (name, email, password_hash, role, grade, password_changed_at)
-     VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
-    [name, email, passwordHash, role, grade],
+    `INSERT INTO users (name, email, password_hash, role, grade, series, password_changed_at)
+     VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+    [name, email, passwordHash, role, grade, series],
   );
   return findUserById(result.insertId);
 }
 
-export async function updateUserProfile(id, { name, grade }) {
+export async function updateUserProfile(id, { name, grade, series }) {
   await query(
-    `UPDATE users SET name = ?, grade = ? WHERE id = ?`,
-    [name, grade, id],
+    `UPDATE users SET name = ?, grade = ?, series = ? WHERE id = ?`,
+    [name, grade, series ?? null, id],
   );
   return findUserById(id);
 }

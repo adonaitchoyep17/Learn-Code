@@ -88,7 +88,7 @@ describe("auth", () => {
     const me = await api("/api/auth/me", { token: session.token });
     assert.equal(me.status, 200);
     assert.equal(me.body.user.email, fixtures.studentEmail);
-    assert.equal(me.body.user.grade, "3e");
+    assert.equal(me.body.user.grade, fixtures.studentGrade);
   });
 
   it("refuse un mot de passe incorrect", async () => {
