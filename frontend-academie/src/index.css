@@ -244,7 +244,7 @@ button { font: inherit; }
 .subject-cover .deco { position: absolute; border-radius: 50%; border: 2px solid currentColor; opacity: 0.22; }
 .subject-cover .lvl { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
 .subject-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.subject-meta { display: flex; gap: 8px; }
+.subject-meta { display: flex; flex-wrap: wrap; gap: 8px; }
 .subject-meta .badge { background: var(--s-bg); color: var(--s-ink); }
 .subject-body h3 { font-size: 1.55rem; }
 .subject-body p { color: var(--muted); font-size: var(--text-sm); flex: 1; }
