@@ -16,6 +16,19 @@ export const SUBJECTS = [
 
 export const SERIES = ["a", "abi", "ac", "c", "d", "e", "sh", "ti"];
 
+export const REFERENCE_STRUCTURE_LABEL = "Structure de référence, non officielle";
+
+const REFERENCE_STRUCTURE_SUBJECTS = new Set([
+  "construction-mecanique",
+  "mecanique-appliquee",
+  "technologie-et-fabrication-mecanique",
+  "automatismes-et-electrotechnique",
+]);
+
+export function isReferenceStructure(grade, series, subject) {
+  return grade === "terminale" && series === "e" && REFERENCE_STRUCTURE_SUBJECTS.has(subject);
+}
+
 export const SERIES_CATALOG = [
   { slug: "a", label: "A", name: "Lettres" },
   { slug: "abi", label: "ABI", name: "Lettres bilingues" },

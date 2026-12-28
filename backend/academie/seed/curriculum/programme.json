@@ -33347,7 +33347,8 @@
                     "Conception assistée par ordinateur (CAO/DAO) et lecture d'un dessin d'ensemble type Bac E"
                   ]
                 }
-              ]
+              ],
+              "referenceStructure": true
             },
             {
               "slug": "mecanique-appliquee",
@@ -33389,7 +33390,8 @@
                     "Flexion plane simple : effort tranchant T(x), moment fléchissant Mf(x) et dimensionnement de poutre"
                   ]
                 }
-              ]
+              ],
+              "referenceStructure": true
             },
             {
               "slug": "technologie-et-fabrication-mecanique",
@@ -33431,7 +33433,8 @@
                     "Contrôle qualité en production, sécurité à l'atelier et maintenance préventive des machines-outils"
                   ]
                 }
-              ]
+              ],
+              "referenceStructure": true
             },
             {
               "slug": "automatismes-et-electrotechnique",
@@ -33473,7 +33476,8 @@
                     "Démarrage, inversion de sens, protection des moteurs (sectionneur, contacteur, relais thermique) et sécurité électrique"
                   ]
                 }
-              ]
+              ],
+              "referenceStructure": true
             },
             {
               "slug": "travail-manuel-artisanat",

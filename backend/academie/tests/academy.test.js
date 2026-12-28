@@ -106,12 +106,21 @@ describe("spécificités Académie", () => {
       const card = serieE.body.data.find((subject) => subject.slug === slug);
       assert.ok(card, slug);
       assert.equal(card.contentReady, true);
+      assert.equal(card.referenceStructure, true);
+      assert.match(card.description, /Structure de référence, non officielle/);
+      assert.doesNotMatch(card.description, /programme officiel/i);
       assert.match(card.imageUrl, /^\/covers\/(physique-chimie|informatique)\.webp$/);
+      const detail = await api(`/api/courses/terminale-e-${slug}`);
+      assert.equal(detail.body.course.referenceStructure, true);
     }
+
+    const mathsE = serieE.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(mathsE.referenceStructure, false);
 
     const manual = serieE.body.data.find((subject) => subject.slug === "travail-manuel-artisanat");
     assert.equal(manual.contentReady, false);
     assert.equal(manual.optional, true);
+    assert.equal(manual.referenceStructure, false);
 
     const seconde = await api("/api/grades/2nde/series/c/subjects");
     assert.equal(

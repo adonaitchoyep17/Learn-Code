@@ -26,6 +26,7 @@ function subjectsOf(list, grade, series) {
     slug: subject.slug,
     title: subject.title,
     optional: Boolean(subject.optional),
+    referenceStructure: Boolean(subject.referenceStructure),
     contentReady: ready.has(`${grade}:${series || ""}:${subject.slug}`),
     lessonCount: (subject.chapters || []).reduce((sum, chapter) => sum + (chapter.lessons || []).length, 0),
     chapters: (subject.chapters || []).map((chapter) => ({

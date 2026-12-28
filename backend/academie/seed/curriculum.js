@@ -59,6 +59,28 @@ function coverFor(subjectSlug, packImage) {
 
 const SERIES_GRADES = new Set(["2nde", "1ere", "terminale"]);
 
+const REFERENCE_STRUCTURE_SUBJECTS = new Set([
+  "construction-mecanique",
+  "mecanique-appliquee",
+  "technologie-et-fabrication-mecanique",
+  "automatismes-et-electrotechnique",
+]);
+
+const REFERENCE_STRUCTURE_NOTE =
+  "Structure de référence, non officielle : le découpage suit les épreuves du Baccalauréat E publiées par l'Office du Bac, et les chapitres suivent les annales. Aucun référentiel officiel MINESEC n'est disponible.";
+
+function isReferenceStructure(grade, series, subjectSlug) {
+  return grade === "terminale" && series === "e" && REFERENCE_STRUCTURE_SUBJECTS.has(subjectSlug);
+}
+
+function referenceDescription(description) {
+  const cleaned = String(description || "")
+    .replace(/\s*\(programme officiel[^)]*\)\.?\s*$/i, "")
+    .trim();
+  const sentence = /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
+  return `${sentence} ${REFERENCE_STRUCTURE_NOTE}`.trim();
+}
+
 export function seriesRequired(grade) {
   return SERIES_GRADES.has(grade);
 }
@@ -111,7 +133,9 @@ function buildCourse(grade, series, subject) {
     return {
       slug: ready.slug || slug,
       title: ready.title || title,
-      description: ready.description,
+      description: isReferenceStructure(grade.slug, series.slug, subject.slug)
+        ? referenceDescription(ready.description)
+        : ready.description,
       level: ready.level || "avance",
       imageUrl: coverFor(subject.slug, ready.imageUrl),
       track: "academie",
@@ -122,6 +146,7 @@ function buildCourse(grade, series, subject) {
       durationMinutes: ready.durationMinutes,
       optional: Boolean(subject.optional),
       contentReady: true,
+      referenceStructure: isReferenceStructure(grade.slug, series.slug, subject.slug),
       outline,
       lessons: ready.lessons.map((lesson, index, all) => ({
         title: lesson.title,
@@ -158,6 +183,7 @@ function buildCourse(grade, series, subject) {
     durationMinutes: 0,
     optional: Boolean(subject.optional),
     contentReady: false,
+    referenceStructure: isReferenceStructure(grade.slug, series?.slug || null, subject.slug),
     outline,
     lessons: [],
     lessonCount: lessonCount(outline),
