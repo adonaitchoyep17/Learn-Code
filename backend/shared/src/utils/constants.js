@@ -3,12 +3,37 @@ export const TRACKS = ["programmation", "academie"];
 export const GRADES = ["6e", "5e", "4e", "3e", "2nde", "1ere", "terminale"];
 export const SUBJECTS = [
   "maths",
+  "mathematiques",
   "physique-chimie",
+  "physique",
+  "chimie",
   "svt",
+  "svteehb",
   "informatique",
   "francais",
   "anglais",
 ];
+
+export const SERIES = ["a", "abi", "ac", "c", "d", "e", "sh", "ti"];
+
+export const SERIES_CATALOG = [
+  { slug: "a", label: "A", name: "Lettres" },
+  { slug: "abi", label: "ABI", name: "Lettres bilingues" },
+  { slug: "ac", label: "AC", name: "Art et cinématographie" },
+  { slug: "c", label: "C", name: "Mathématiques, physique-chimie" },
+  { slug: "d", label: "D", name: "Mathématiques, SVTEEHB" },
+  { slug: "e", label: "E", name: "Mathématiques et techniques" },
+  { slug: "sh", label: "SH", name: "Sciences humaines" },
+  { slug: "ti", label: "TI", name: "Technologie de l'information" },
+];
+
+export function findSeriesMeta(slug) {
+  return SERIES_CATALOG.find((series) => series.slug === slug) || null;
+}
+
+export function gradeRequiresSeries(grade) {
+  return grade === "2nde" || grade === "1ere" || grade === "terminale";
+}
 export const ROLES = ["student", "admin"];
 
 export const GRADE_CATALOG = [
@@ -17,56 +42,63 @@ export const GRADE_CATALOG = [
     label: "6e",
     name: "Sixième",
     cycle: "college",
-    cycleLabel: "Collège",
+    cycleLabel: "Premier cycle",
     description: "Entrée au collège : consolider les bases et prendre de bonnes méthodes.",
+    exam: null,
   },
   {
     slug: "5e",
     label: "5e",
     name: "Cinquième",
     cycle: "college",
-    cycleLabel: "Collège",
+    cycleLabel: "Premier cycle",
     description: "Approfondir le raisonnement et gagner en autonomie dans chaque matière.",
+    exam: null,
   },
   {
     slug: "4e",
     label: "4e",
     name: "Quatrième",
     cycle: "college",
-    cycleLabel: "Collège",
+    cycleLabel: "Premier cycle",
     description: "Préparer le cycle d'orientation avec des chapitres plus exigeants.",
+    exam: null,
   },
   {
     slug: "3e",
     label: "3e",
     name: "Troisième",
     cycle: "college",
-    cycleLabel: "Collège",
+    cycleLabel: "Premier cycle",
     description: "Année du BEPC : révisions structurées et entraînement.",
+    exam: "BEPC",
   },
   {
     slug: "2nde",
     label: "2nde",
     name: "Seconde",
     cycle: "lycee",
-    cycleLabel: "Lycée",
-    description: "Année de détermination : méthodes du lycée et choix d'orientation.",
+    cycleLabel: "Second cycle",
+    description: "Entrée au second cycle : choix de la série et programme officiel de la classe.",
+    exam: null,
   },
   {
     slug: "1ere",
     label: "1ère",
     name: "Première",
     cycle: "lycee",
-    cycleLabel: "Lycée",
-    description: "Spécialités et épreuves anticipées : consolider l'écrit et le raisonnement.",
+    cycleLabel: "Second cycle",
+    description: "Année du Probatoire : programme officiel de la série.",
+    exam: "Probatoire",
   },
   {
     slug: "terminale",
     label: "Terminale",
     name: "Terminale",
     cycle: "lycee",
-    cycleLabel: "Lycée",
-    description: "Année du baccalauréat : chapitres clés, synthèses et quiz d'entraînement.",
+    cycleLabel: "Second cycle",
+    description: "Année du Baccalauréat : programme officiel de la série.",
+    exam: "Baccalauréat",
   },
 ];
 

@@ -2,7 +2,7 @@ import { query } from "../config/db.js";
 
 export async function findLessonById(id) {
   const rows = await query(
-    `SELECT l.id, l.course_id, l.title, l.\`order\`, l.content, l.duration_minutes,
+    `SELECT l.id, l.course_id, l.title, l.chapter, l.term, l.\`order\`, l.content, l.duration_minutes,
             c.slug AS course_slug,
             CASE WHEN q.id IS NULL THEN 0 ELSE 1 END AS has_quiz
      FROM lessons l

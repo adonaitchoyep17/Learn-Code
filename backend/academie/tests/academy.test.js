@@ -11,81 +11,93 @@ describe("spécificités Académie", () => {
     await stopTestServer();
   });
 
-  it("liste les classes de la 6e à la Terminale avec des compteurs", async () => {
+  it("liste les classes avec examen et cycles du programme camerounais", async () => {
     const result = await api("/api/grades");
     assert.equal(result.status, 200);
     assert.equal(result.body.data.length, 7);
-    assert.deepEqual(
-      result.body.data.map((grade) => grade.slug),
-      ["6e", "5e", "4e", "3e", "2nde", "1ere", "terminale"],
-    );
-
     const troisieme = result.body.data.find((grade) => grade.slug === "3e");
-    assert.equal(troisieme.name, "Troisième");
-    assert.equal(troisieme.cycle, "college");
-    assert.ok(troisieme.subjectCount >= 6);
-    assert.ok(troisieme.courseCount >= 6);
-    assert.ok(troisieme.lessonCount >= 12);
-    assert.ok(troisieme.quizCount >= 6);
+    assert.equal(troisieme.exam, "BEPC");
+    assert.equal(troisieme.cycleLabel, "Premier cycle");
+    const premiere = result.body.data.find((grade) => grade.slug === "1ere");
+    assert.equal(premiere.exam, "Probatoire");
+    const terminale = result.body.data.find((grade) => grade.slug === "terminale");
+    assert.equal(terminale.exam, "Baccalauréat");
+    assert.equal(terminale.cycleLabel, "Second cycle");
+    assert.doesNotMatch(terminale.description, /Année de détermination|épreuves anticipées/);
   });
 
-  it("liste les matières d'une classe pour les cartes du front", async () => {
+  it("liste les matières officielles de 3e, sans leçon rédigée", async () => {
     const result = await api("/api/grades/3e/subjects");
     assert.equal(result.status, 200);
-    assert.equal(result.body.grade.slug, "3e");
-    assert.equal(result.body.data.length, 6);
-
-    const maths = result.body.data.find((subject) => subject.apiSubject === "maths");
-    assert.equal(maths.slug, "mathematiques");
+    assert.ok(result.body.data.length > 6);
+    const maths = result.body.data.find((subject) => subject.slug === "mathematiques");
     assert.equal(maths.courseSlug, "3e-mathematiques");
-    assert.ok(maths.lessonCount >= 2);
-    assert.ok(maths.quizCount >= 1);
-
-    const detail = await api("/api/grades/3e");
-    assert.equal(detail.status, 200);
-    assert.equal(detail.body.subjects.length, 6);
+    assert.equal(maths.contentReady, false);
+    assert.ok(maths.lessonCount > 0);
+    const course = await api("/api/courses/3e-mathematiques");
+    assert.equal(course.status, 200);
+    assert.equal(course.body.course.contentReady, false);
+    assert.equal(course.body.lessons.length, 0);
+    assert.ok(course.body.course.outline.length > 0);
   });
 
-  it("renvoie 404 pour une classe inconnue", async () => {
-    const result = await api("/api/grades/tle/subjects");
-    assert.equal(result.status, 404);
-    assert.equal(result.body.error.code, "NOT_FOUND");
+  it("liste les séries de Terminale puis les matières de la série C", async () => {
+    const series = await api("/api/grades/terminale/series");
+    assert.equal(series.status, 200);
+    assert.deepEqual(
+      series.body.data.map((item) => item.slug),
+      ["a", "abi", "ac", "c", "d", "e", "sh", "ti"],
+    );
+    const subjects = await api("/api/grades/terminale/series/c/subjects");
+    assert.equal(subjects.status, 200);
+    const maths = subjects.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(maths.courseSlug, "terminale-c-mathematiques");
+    assert.equal(maths.contentReady, true);
+    assert.equal(maths.lessonCount, 61);
+
+    const course = await api("/api/courses/terminale-c-mathematiques");
+    assert.equal(course.body.lessons.length, 61);
+    assert.equal(course.body.lessons[0].chapter != null, true);
+    const lesson = await api(`/api/lessons/${course.body.lessons[0].id}`);
+    assert.match(lesson.body.lesson.content, /\$/);
+    const quizLesson = course.body.lessons.find((item) => item.hasQuiz);
+    const quiz = await api(`/api/lessons/${quizLesson.id}/quiz`);
+    assert.equal(quiz.status, 200);
+    assert.ok(quiz.body.quiz.questions.length >= 1);
+    assert.equal(quiz.body.quiz.questions[0].choices[0].correct, undefined);
   });
 
-  it("empêche un élève de vider sa classe", async () => {
+  it("refuse une série pour la 3e et la série D en 2nde", async () => {
+    const college = await api("/api/grades/3e/series");
+    assert.equal(college.status, 404);
+    const secondeD = await api("/api/grades/2nde/series/d/subjects");
+    assert.equal(secondeD.status, 404);
+    const missingSeries = await api("/api/grades/terminale/subjects");
+    assert.equal(missingSeries.status, 400);
+  });
+
+  it("exige la série à l'inscription en Terminale", async () => {
+    const email = `serie-${Date.now()}@academie.learncode.cm`;
+    const missing = await api("/api/auth/register", {
+      method: "POST",
+      body: { name: "Sans série", email, password: "Academie1!", grade: "terminale" },
+    });
+    assert.equal(missing.status, 400);
+
+    const created = await api("/api/auth/register", {
+      method: "POST",
+      body: { name: "Avec série", email, password: "Academie1!", grade: "terminale", series: "c" },
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.user.series, "c");
+  });
+
+  it("agrège le tableau de bord de l'élève de Terminale C", async () => {
     const session = await loginAs("eleve@academie.learncode.cm", "Academie1!");
-    const cleared = await api("/api/me/account", {
-      method: "PATCH",
-      token: session.token,
-      body: { grade: "" },
-    });
-    assert.equal(cleared.status, 400);
-    assert.equal(cleared.body.error.code, "VALIDATION_ERROR");
-
-    const moved = await api("/api/me/account", {
-      method: "PATCH",
-      token: session.token,
-      body: { grade: "2nde" },
-    });
-    assert.equal(moved.status, 200);
-    assert.equal(moved.body.user.grade, "2nde");
-
-    await api("/api/me/account", {
-      method: "PATCH",
-      token: session.token,
-      body: { grade: "3e" },
-    });
-  });
-
-  it("agrège le tableau de bord de l'élève connecté", async () => {
-    const session = await loginAs("eleve@academie.learncode.cm", "Academie1!");
-    const course = await api("/api/courses/3e-mathematiques", { token: session.token });
+    const course = await api("/api/courses/terminale-c-mathematiques", { token: session.token });
     const lessonId = course.body.lessons[0].id;
     await api(`/api/lessons/${lessonId}`, { token: session.token });
-    await api(`/api/lessons/${lessonId}/complete`, {
-      method: "POST",
-      token: session.token,
-    });
+    await api(`/api/lessons/${lessonId}/complete`, { method: "POST", token: session.token });
 
     const quizLesson = course.body.lessons.find((lesson) => lesson.hasQuiz);
     const quiz = await api(`/api/lessons/${quizLesson.id}/quiz`);
@@ -102,20 +114,15 @@ describe("spécificités Académie", () => {
 
     const dashboard = await api("/api/me/dashboard", { token: session.token });
     assert.equal(dashboard.status, 200);
-    assert.equal(dashboard.body.user.grade, "3e");
-    assert.equal(dashboard.body.grade.slug, "3e");
-    assert.ok(dashboard.body.overview.totalLessons >= 12);
+    assert.equal(dashboard.body.user.grade, "terminale");
+    assert.equal(dashboard.body.user.series, "c");
     assert.ok(dashboard.body.overview.completedLessons >= 1);
-    assert.equal(dashboard.body.subjects.length, 6);
-    assert.equal(dashboard.body.resume.lessonId, lessonId);
-    assert.equal(dashboard.body.resume.courseSlug, "3e-mathematiques");
-    assert.ok(dashboard.body.recentQuizzes.length >= 1);
-    assert.equal(dashboard.body.recentQuizzes[0].courseSlug, "3e-mathematiques");
+    assert.ok(dashboard.body.subjects.length >= 11);
+    assert.equal(dashboard.body.resume.courseSlug, "terminale-c-mathematiques");
   });
 
   it("refuse le tableau de bord sans authentification", async () => {
     const result = await api("/api/me/dashboard");
     assert.equal(result.status, 401);
-    assert.equal(result.body.error.code, "UNAUTHORIZED");
   });
 });

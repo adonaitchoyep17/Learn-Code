@@ -1,0 +1,23 @@
+{
+  "name": "learn-code-academie",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build-public-catalog.mjs && vite build && node scripts/prerender.mjs",
+    "preview": "vite preview",
+    "test": "node --test src/utils/safeNext.test.js src/utils/safeUrl.test.js src/utils/lessonMeta.test.js src/utils/markdown.test.js src/api/session.test.js src/api/account.test.js src/seo/site.test.js src/seo/escapeJson.test.js src/api/errors.test.js src/ssr/boot.test.js scripts/inlineScripts.test.js scripts/netlifyConfig.test.js"
+  },
+  "dependencies": {
+    "katex": "^0.19.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router": "^7.18.8",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^6.4.6"
+  }
+}

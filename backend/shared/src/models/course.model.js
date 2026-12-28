@@ -3,7 +3,8 @@ import { escapeLike } from "../utils/validate.js";
 
 const COURSE_COLUMNS = `
   c.id, c.slug, c.title, c.description, c.level, c.image_url,
-  c.track, c.grade, c.subject, c.language, c.duration_minutes
+  c.track, c.grade, c.series, c.optional, c.content_ready, c.outline_json,
+  c.subject, c.language, c.duration_minutes
 `;
 
 function buildFilters({ level, track, grade, subject, search }) {
@@ -76,7 +77,7 @@ export async function findCourseBySlug(slug) {
 export async function listLessonsForCourse(courseId, userId) {
   if (userId) {
     return query(
-      `SELECT l.id, l.title, l.\`order\`,
+      `SELECT l.id, l.title, l.chapter, l.term, l.duration_minutes, l.\`order\`,
               CASE WHEN q.id IS NULL THEN 0 ELSE 1 END AS has_quiz,
               CASE WHEN lp.completed_at IS NULL THEN 0 ELSE 1 END AS completed
        FROM lessons l
@@ -90,7 +91,7 @@ export async function listLessonsForCourse(courseId, userId) {
   }
 
   return query(
-    `SELECT l.id, l.title, l.\`order\`,
+    `SELECT l.id, l.title, l.chapter, l.term, l.duration_minutes, l.\`order\`,
             CASE WHEN q.id IS NULL THEN 0 ELSE 1 END AS has_quiz,
             0 AS completed
      FROM lessons l

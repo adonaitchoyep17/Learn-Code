@@ -11,6 +11,7 @@ export function toPublicUser(row) {
     email: row.email,
     role: row.role,
     grade: row.grade ?? null,
+    series: row.series ?? null,
     twoFactorEnabled: Boolean(row.totp_enabled),
     createdAt: toIso(row.created_at),
   };
@@ -36,13 +37,24 @@ export function toCourseSummary(row) {
     lessonCount: Number(row.lesson_count ?? row.lessonCount ?? 0),
     track: row.track,
     grade: row.grade ?? null,
+    series: row.series ?? null,
     subject: row.subject ?? null,
+    optional: Boolean(row.optional),
+    contentReady: row.content_ready === undefined ? true : Boolean(row.content_ready),
     language: row.language ?? null,
     durationMinutes: Number(row.duration_minutes ?? 0),
   };
 }
 
 export function toCourseDetail(row) {
+  let outline = null;
+  if (row.outline_json) {
+    try {
+      outline = JSON.parse(row.outline_json);
+    } catch {
+      outline = null;
+    }
+  }
   return {
     id: row.id,
     slug: row.slug,
@@ -52,7 +64,11 @@ export function toCourseDetail(row) {
     imageUrl: row.image_url,
     track: row.track,
     grade: row.grade ?? null,
+    series: row.series ?? null,
     subject: row.subject ?? null,
+    optional: Boolean(row.optional),
+    contentReady: row.content_ready === undefined ? true : Boolean(row.content_ready),
+    outline,
     language: row.language ?? null,
     durationMinutes: Number(row.duration_minutes ?? 0),
   };

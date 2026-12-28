@@ -287,7 +287,17 @@ Ces routes n'existent que sur l'API Académie (`:4001`). Learn & Code répond `4
 
 Les 7 classes sont toujours renvoyées, de la 6e à la Terminale.
 
-`GET /api/grades/:grade` → `{ grade, subjects }`
+`GET /api/grades/:grade` → `{ grade, subjects }` au premier cycle, `{ grade, series }` en 2nde, 1re et Terminale.
+
+`GET /api/grades/:grade/series` → séries de la classe (`a`, `abi`, `ac`, `c`, `d`, `e`, `sh`, `ti`). La 2nde n'a pas de série D.
+
+`GET /api/grades/:grade/series/:series/subjects` → matières de la série.
+
+Chaque classe expose `exam` : `BEPC` en 3e, `Probatoire` en 1re, `Baccalauréat` en Terminale, sinon `null`.
+
+Un cours dont le contenu rédigé n'est pas encore disponible a `contentReady: false`, `lessons: []` et `outline` (chapitres et titres officiels). L'interface l'affiche comme « Bientôt disponible ». La Terminale C a le contenu rédigé.
+
+`POST /api/auth/register` et `PATCH /api/me/account` acceptent `series` (`a` … `ti`). La série est obligatoire pour un élève de 2nde, 1re ou Terminale, et interdite avant la 2nde.
 
 `GET /api/grades/:grade/subjects`
 

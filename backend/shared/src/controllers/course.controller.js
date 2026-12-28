@@ -44,6 +44,9 @@ export async function getCourseBySlug(req, res) {
       order: lesson.order,
       completed: Boolean(lesson.completed),
       hasQuiz: Boolean(lesson.has_quiz),
+      chapter: lesson.chapter ?? null,
+      term: lesson.term == null ? null : Number(lesson.term),
+      durationMinutes: Number(lesson.duration_minutes ?? 0),
     })),
   });
 }
