@@ -13,6 +13,7 @@ import {
   recordSuccessfulLogin,
 } from "../models/user.model.js";
 import { issueAuthSession } from "../services/auth-session.service.js";
+import { maybePurgeExpiredLoginEvents } from "../services/login-events.service.js";
 import { decryptSecret, sha256 } from "../utils/crypto.js";
 import { errors } from "../utils/errors.js";
 import { signTwoFactorToken, verifyToken } from "../utils/jwt.js";
@@ -50,6 +51,7 @@ async function failLogin(user, email, meta) {
     ip: meta.ip,
     userAgent: meta.userAgent,
   });
+  await maybePurgeExpiredLoginEvents();
 }
 
 export async function register(req, res) {
@@ -85,6 +87,7 @@ export async function register(req, res) {
     ip: meta.ip,
     userAgent: meta.userAgent,
   });
+  await maybePurgeExpiredLoginEvents();
 
   res.status(201).json({ token: session.token, user: session.user });
 }
@@ -109,6 +112,7 @@ export async function login(req, res) {
       ip: meta.ip,
       userAgent: meta.userAgent,
     });
+    await maybePurgeExpiredLoginEvents();
     throw errors.unauthorized("Compte temporairement verrouillé. Réessaie plus tard.");
   }
 
@@ -129,6 +133,7 @@ export async function login(req, res) {
     ip: meta.ip,
     userAgent: meta.userAgent,
   });
+  await maybePurgeExpiredLoginEvents();
 
   res.json({ token: session.token, user: session.user });
 }
@@ -180,6 +185,7 @@ export async function verifyTwoFactor(req, res) {
     ip: meta.ip,
     userAgent: meta.userAgent,
   });
+  await maybePurgeExpiredLoginEvents();
 
   res.json({ token: session.token, user: session.user });
 }

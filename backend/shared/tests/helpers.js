@@ -31,8 +31,8 @@ export async function stopTestServer() {
   await closePool();
 }
 
-export async function api(path, { method = "GET", token, body } = {}) {
-  const headers = { Accept: "application/json" };
+export async function api(path, { method = "GET", token, body, headers: extraHeaders } = {}) {
+  const headers = { Accept: "application/json", ...(extraHeaders || {}) };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 

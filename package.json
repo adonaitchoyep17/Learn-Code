@@ -30,6 +30,8 @@
     "seed": "npm run seed:learncode && npm run seed:academie",
     "seed:learncode": "npm run seed -w learncode-api",
     "seed:academie": "npm run seed -w academie-api",
+    "seed:catalog:academie": "npm run seed:catalog -w academie-api",
+    "purge-login-events:academie": "npm run purge-login-events -w academie-api",
     "prepare-test-db": "npm run prepare-test-db -w learncode-api",
     "start": "npm run start -w learncode-api",
     "start:learncode": "npm run start -w learncode-api",

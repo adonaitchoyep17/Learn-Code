@@ -66,7 +66,7 @@ Variables principales, **propres à chaque service** :
 | `ENCRYPTION_KEY` | clé 2FA Learn & Code | clé 2FA Académie, distincte |
 | `DB_USER` / `DB_NAME` | `learncode` / `learncode` | `academie` / `learncode_academie` |
 
-Autres variables communes : `JWT_EXPIRES_IN`, `TWO_FACTOR_EXPIRES_IN`, `TRUST_PROXY`, `ALLOW_DEMO_SEED`, `DB_HOST`, `DB_PORT`, `DB_PASSWORD`, `DB_SSL`, `DB_SSL_REJECT_UNAUTHORIZED`, `DB_SSL_CA`, limites de débit, `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES`.
+Autres variables communes : `JWT_EXPIRES_IN`, `TWO_FACTOR_EXPIRES_IN`, `TRUST_PROXY`, `ALLOW_DEMO_SEED`, `DB_HOST`, `DB_PORT`, `DB_PASSWORD`, `DB_SSL`, `DB_SSL_REJECT_UNAUTHORIZED`, `DB_SSL_CA`, `DB_CONNECTION_LIMIT`, limites de débit, `LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES`, `LOGIN_EVENT_RETENTION_DAYS`, `NETLIFY_PROXY_SECRET`, `NETLIFY_SITE_URL`, `CRON_SECRET`.
 
 Un JWT Learn & Code est rejeté par l'API Académie, et inversement : secrets distincts + vérification de `iss`, `aud` et `svc`.
 
@@ -86,7 +86,16 @@ npm run migrate:learncode && npm run seed:learncode
 npm run migrate:academie && npm run seed:academie
 ```
 
-Le seed recrée le catalogue du service. Hors production, il crée les comptes de démonstration s'ils n'existent pas encore. En production, le seed est refusé sauf `ALLOW_DEMO_SEED=true`.
+Le seed recrée le catalogue du service. Hors production, il crée les comptes de démonstration s'ils n'existent pas encore. En production, le seed de démonstration est refusé sauf `ALLOW_DEMO_SEED=true`. Ne pas contourner cette protection.
+
+Pour charger uniquement le catalogue en production, sans créer de compte ni mot de passe connu :
+
+```bash
+npm run migrate:academie
+npm run seed:catalog:academie
+```
+
+`seed:catalog` insère les cours dont le slug n'existe pas encore. Il ne crée aucun utilisateur et n'efface pas les comptes, sessions ou progressions.
 
 La migration `003_lesson_chapter.sql` ajoute la colonne nullable `lessons.chapter` sans modifier les lignes déjà présentes. Le seed Académie renseigne ensuite un chapitre par leçon, selon la classe et la matière.
 
@@ -150,6 +159,33 @@ Mesures de sécurité, **dans chaque base** :
 - secrets TOTP chiffrés au repos (AES-256-GCM) + codes de secours
 - limitation de débit globale et renforcée sur les routes sensibles
 - helmet, CORS limité au `FRONTEND_URL` du service, SQL paramétré
+- journaux de connexion (e-mail + IP) conservés **30 jours** par défaut (`LOGIN_EVENT_RETENTION_DAYS`, entre 1 et 365)
+- suppression de compte authentifiée, avec confirmation par mot de passe
+
+La purge des journaux ne repose pas sur un `setInterval` (inadapté au serverless). Elle s'exécute :
+
+- de façon opportuniste après l'écriture d'un journal (au plus une fois par minute et par instance)
+- via `GET /api/internal/cron/purge-login-events` (Cron Vercel, en-tête `Authorization: Bearer $CRON_SECRET`)
+- via `npm run purge-login-events -w academie-api`
+
+### Adresse IP
+
+L'IP journalisée et utilisée pour la limitation de débit n'est **jamais** lue depuis un `X-Forwarded-For` ou un `x-nf-client-connection-ip` envoyé directement par un client.
+
+En production, le front Académie (Netlify) réécrit `/api/*` vers l'API Vercel. Vercel écrase `X-Forwarded-For` et ne transmet pas l'IP d'origine d'un proxy amont. Sans vérification supplémentaire, l'API retombe donc sur l'IP fiable fournie par Vercel (`x-real-ip` / `x-vercel-forwarded-for`) : c'est alors l'IP de sortie Netlify, pas celle de l'élève, mais elle ne peut pas être falsifiée par le navigateur.
+
+Pour journaliser l'IP réelle de l'élève, activer une **réécriture proxy Netlify signée** (uniquement vers une URL externe, donc Vercel) :
+
+```toml
+[[redirects]]
+  from = "/api/*"
+  to = "https://<projet-api-academie>.vercel.app/api/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+```
+
+Netlify envoie alors un JWS HMAC HS256 dans `x-nf-sign`. L'API vérifie la signature avec le même secret (`NETLIFY_PROXY_SECRET`, 32 caractères minimum), l'émetteur `netlify`, l'expiration, et éventuellement `NETLIFY_SITE_URL`. Seulement ensuite elle accepte `x-nf-client-connection-ip`. Une signature absente ou invalide fait retomber sur l'IP plateforme.
 
 Si la 2FA est activée, `POST /api/auth/login` renvoie `{ requiresTwoFactor, twoFactorToken }` : il faut ensuite `POST /api/auth/2fa/verify`.
 
@@ -282,6 +318,7 @@ Toutes ces routes exigent l'authentification du **même** service.
 | `GET` | `/api/me/account` | — | profil, sécurité, sessions, connexions, progression |
 | `PATCH` | `/api/me/account` | `{ name?, grade? }` | `{ user }` |
 | `POST` | `/api/me/password` | `{ currentPassword, newPassword }` | `{ ok, message }` |
+| `DELETE` | `/api/me/account` | `{ password }` | `{ ok, message }` |
 | `GET` | `/api/me/sessions` | — | `{ sessions }` |
 | `DELETE` | `/api/me/sessions/:id` | — | `{ ok: true }` |
 | `POST` | `/api/me/sessions/revoke-others` | — | `{ ok: true }` |
@@ -291,6 +328,31 @@ Toutes ces routes exigent l'authentification du **même** service.
 | `POST` | `/api/me/2fa/recovery-codes` | `{ password, code }` | `{ recoveryCodes }` |
 
 L'`otpauthUrl` utilise l'émetteur `Learn & Code` ou `Académie Learn & Code`.
+
+#### Suppression de compte
+
+`DELETE /api/me/account` (auth)
+
+Corps JSON :
+
+```json
+{ "password": "MotDePasseActuel1" }
+```
+
+Réponse `200` :
+
+```json
+{ "ok": true, "message": "Compte et données associées supprimés." }
+```
+
+Effets : suppression du compte, des sessions, de la progression, des tentatives de quiz, des codes de récupération 2FA et des journaux de connexion liés (`user_id` ou e-mail).
+
+| Cas | HTTP | Code |
+|-----|------|------|
+| Jeton absent ou invalide | 401 | `UNAUTHORIZED` |
+| Mot de passe absent | 400 | `VALIDATION_ERROR` |
+| Mot de passe incorrect | 401 | `UNAUTHORIZED` |
+| Trop de tentatives | 429 | `VALIDATION_ERROR` |
 
 ### Admin
 
@@ -417,6 +479,50 @@ Une classe inconnue répond `404`.
 ```
 
 `overview` et `subjects` portent sur la classe de l'élève. `resume` est la dernière leçon consultée ; `resume.durationMinutes` reprend la durée de cette leçon. `GET /api/me/progress` reste disponible.
+
+## Déploiement Vercel de l'API Académie
+
+Projet Vercel **dédié**, distinct du front `frontend/` et du prototype `client/` + `server/`.
+
+| Réglage | Valeur |
+|---------|--------|
+| Root Directory | `backend/academie` |
+| Include files outside Root Directory | activé (le socle `backend/shared` est requis) |
+| Framework Preset | Other |
+| Install Command | `cd ../.. && npm ci` (déjà dans `backend/academie/vercel.json`) |
+| Build Command | vide |
+| Output Directory | vide |
+| Fichier de config | `backend/academie/vercel.json` |
+
+Le déploiement se fait depuis la racine du dépôt. L'entrée serverless est `backend/academie/api/index.js`. Les routes restent sous `/api/*`, notamment `GET /api/health`.
+
+Variables d'environnement Vercel (Production) :
+
+- `NODE_ENV=production`
+- `SERVICE_ID=academie`
+- `FRONTEND_URL` : origine Netlify de l'Académie
+- `JWT_SECRET`, `ENCRYPTION_KEY` : 32 caractères aléatoires minimum, distincts de Learn & Code
+- `JWT_ISSUER=academie`, `JWT_AUDIENCE=academie-api`
+- `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` : MySQL 8.0.46 Seemi Cloud
+- `DB_NAME=mysqldb` : seule base autorisée pour ce compte ; ne pas utiliser `learncode_academie` en production
+- `DB_SSL=true`, `DB_SSL_REJECT_UNAUTHORIZED=true`, `DB_SSL_CA` vide (certificat public vérifiable sans CA particulière)
+- `DB_CONNECTION_LIMIT=2`
+- `LOGIN_EVENT_RETENTION_DAYS=30`
+- `CRON_SECRET` : 16 caractères minimum
+- `NETLIFY_PROXY_SECRET` : recommandé, identique au secret Netlify `signed`
+- `NETLIFY_SITE_URL` : optionnel
+- `ALLOW_DEMO_SEED=false`
+
+Les migrations ne s'exécutent pas à chaque requête. Depuis une machine qui joint MySQL Seemi Cloud, avec les mêmes variables TLS et `DB_NAME` que l'API :
+
+```bash
+NODE_ENV=production npm run migrate:academie
+NODE_ENV=production npm run seed:catalog:academie
+```
+
+Sur `dev`, `backend/shared/scripts/migrate.js` se connectait sans `ssl`. Les scripts de migration, de catalogue et de purge utilisent désormais `mysqlConnectionOptions()`, donc le même TLS que le pool de l'API. En production, aucun script ne crée de base : le compte Seemi Cloud n'a de droits que sur `mysqldb`. Le nom de base vient uniquement de `DB_NAME`.
+
+Le pool MySQL est limité (2 connexions par instance), le TLS est activé en production, bcrypt reste le hachage des mots de passe, et les migrations utilisent la même configuration TLS que l'API.
 
 ## Différences utiles pour le front
 

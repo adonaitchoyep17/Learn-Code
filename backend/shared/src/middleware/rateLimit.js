@@ -1,5 +1,6 @@
-import { rateLimit } from "express-rate-limit";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { env } from "../config/env.js";
+import { getTrustedClientIp } from "../utils/requestMeta.js";
 
 function jsonLimitHandler(_req, res) {
   res.status(429).json({
@@ -10,12 +11,18 @@ function jsonLimitHandler(_req, res) {
   });
 }
 
+function trustedIpKey(req) {
+  return ipKeyGenerator(getTrustedClientIp(req) || "unknown");
+}
+
 export const authRateLimit = rateLimit({
   windowMs: env.authRateLimitWindowMs,
   max: env.nodeEnv === "test" ? 1000 : env.authRateLimitMax,
   standardHeaders: true,
   legacyHeaders: false,
   handler: jsonLimitHandler,
+  keyGenerator: trustedIpKey,
+  validate: { xForwardedForHeader: false, forwardedHeader: false },
 });
 
 export const sensitiveRateLimit = rateLimit({
@@ -24,6 +31,8 @@ export const sensitiveRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: jsonLimitHandler,
+  keyGenerator: trustedIpKey,
+  validate: { xForwardedForHeader: false, forwardedHeader: false },
 });
 
 export const apiRateLimit = rateLimit({
@@ -32,4 +41,6 @@ export const apiRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: jsonLimitHandler,
+  keyGenerator: trustedIpKey,
+  validate: { xForwardedForHeader: false, forwardedHeader: false },
 });

@@ -72,6 +72,27 @@ export async function insertLoginEvent({ userId, email, success, ip, userAgent }
   );
 }
 
+export async function deleteExpiredLoginEvents(retentionDays) {
+  const days = Number(retentionDays);
+  if (!Number.isInteger(days) || days < 1) {
+    throw new Error("Durée de rétention des journaux invalide.");
+  }
+  const result = await query(
+    `DELETE FROM login_events
+     WHERE created_at < DATE_SUB(CURRENT_TIMESTAMP, INTERVAL ${days} DAY)`,
+  );
+  return Number(result.affectedRows || 0);
+}
+
+export async function deleteLoginEventsForAccount({ userId, email }) {
+  const result = await query(
+    `DELETE FROM login_events
+     WHERE user_id = ? OR email = ?`,
+    [userId, email],
+  );
+  return Number(result.affectedRows || 0);
+}
+
 export async function listLoginEvents(userId, limit = 20) {
   return query(
     `SELECT id, success, ip, user_agent, created_at

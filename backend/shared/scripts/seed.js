@@ -47,6 +47,14 @@ async function seedUsersRows(connection, seedUsers) {
   }
 }
 
+async function courseSlugExists(connection, slug) {
+  const [rows] = await connection.query(
+    "SELECT id FROM courses WHERE slug = ? LIMIT 1",
+    [slug],
+  );
+  return rows.length > 0;
+}
+
 async function seedCourse(connection, course) {
   const [courseResult] = await connection.query(
     `INSERT INTO courses
@@ -105,6 +113,38 @@ async function seedCourse(connection, course) {
         );
       }
     }
+  }
+}
+
+export async function seedCatalog() {
+  const { seedCourses } = await loadSeedData();
+
+  await migrate();
+  const pool = getPool();
+  const connection = await pool.getConnection();
+  let inserted = 0;
+  let skipped = 0;
+
+  try {
+    await connection.beginTransaction();
+    for (const course of seedCourses) {
+      if (await courseSlugExists(connection, course.slug)) {
+        skipped += 1;
+        continue;
+      }
+      await seedCourse(connection, course);
+      inserted += 1;
+    }
+    await connection.commit();
+    console.log(
+      `Catalogue ${env.serviceId} : ${inserted} cours ajouté(s), ${skipped} déjà présent(s). Aucun compte créé.`,
+    );
+    return { inserted, skipped, total: seedCourses.length };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
   }
 }
 
