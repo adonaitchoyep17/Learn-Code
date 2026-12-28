@@ -6,12 +6,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const programme = JSON.parse(
   await readFile(path.resolve(root, "../backend/academie/seed/curriculum/programme.json"), "utf8"),
 );
-const pack = JSON.parse(
-  await readFile(path.resolve(root, "../backend/academie/seed/curriculum/terminale-c-pack.json"), "utf8"),
+const packs = await Promise.all(
+  ["c", "d", "e", "ti"].map(async (series) =>
+    JSON.parse(
+      await readFile(
+        path.resolve(root, `../backend/academie/seed/curriculum/terminale-${series}-pack.json`),
+        "utf8",
+      ),
+    ),
+  ),
 );
 
 const ready = new Set(
-  pack.courses.map((course) => `terminale:c:${course.subjectSlug}`),
+  packs.flatMap((pack) => pack.courses.map((course) => `terminale:${pack.series}:${course.subjectSlug}`)),
 );
 
 function subjectsOf(list, grade, series) {

@@ -33308,6 +33308,174 @@
               ]
             },
             {
+              "slug": "construction-mecanique",
+              "title": "Construction Mécanique et Dessin Industriel",
+              "chapters": [
+                {
+                  "title": "Représentation normalisée, coupes et sections",
+                  "term": 1,
+                  "lessons": [
+                    "Projections orthogonales européennes (ISO-E) et mise en page normalisée",
+                    "Coupes simples, demi-coupes, coupes brisées et sections sorties ou rabattues",
+                    "Représentation conventionnelle des filetages, taraudages et éléments standardisés"
+                  ]
+                },
+                {
+                  "title": "Cotation fonctionnelle, tolérances ISO et ajustements",
+                  "term": 1,
+                  "lessons": [
+                    "Tolérances dimensionnelles ISO, écarts et choix d'un ajustement (alésage normal)",
+                    "Cotation fonctionnelle : condition fonctionnelle, chaîne de cotes et calcul de jeu",
+                    "Tolérances géométriques (ISO 1101) et états de surface (Ra, rugosité)"
+                  ]
+                },
+                {
+                  "title": "Liaisons mécaniques, guidages et étanchéité",
+                  "term": 2,
+                  "lessons": [
+                    "Modélisation cinématique des liaisons normalisées et schéma cinématique minimal",
+                    "Guidage en rotation : paliers lisses et roulements à billes ou à rouleaux (montages en X et en O)",
+                    "Guidage en translation, lubrification et solutions d'étanchéité statique et dynamique"
+                  ]
+                },
+                {
+                  "title": "Transmission de puissance, engrenages et CAO/DAO",
+                  "term": 3,
+                  "lessons": [
+                    "Accouplements, embrayages, freins et transmissions par poulies-courroies et chaînes",
+                    "Engrenages cylindriques à denture droite et hélicoïdale : géométrie et trains d'engrenages",
+                    "Conception assistée par ordinateur (CAO/DAO) et lecture d'un dessin d'ensemble type Bac E"
+                  ]
+                }
+              ]
+            },
+            {
+              "slug": "mecanique-appliquee",
+              "title": "Mécanique Appliquée",
+              "chapters": [
+                {
+                  "title": "Statique du solide et torseurs d'actions mécaniques",
+                  "term": 1,
+                  "lessons": [
+                    "Modélisation des actions mécaniques et torseur statique en un point",
+                    "Principe fondamental de la statique (PFS) et résolution analytique des systèmes isostatiques",
+                    "Statique graphique (solide soumis à 2 ou 3 forces) et lois de Coulomb (adhérence et frottement)"
+                  ]
+                },
+                {
+                  "title": "Cinématique du solide indéformable",
+                  "term": 1,
+                  "lessons": [
+                    "Mouvements de translation et de rotation autour d'un axe fixe : vecteurs vitesse et accélération",
+                    "Mouvement plan général : champ des vitesses, équiprojectivité et Centre Instantané de Rotation (CIR)",
+                    "Composition des mouvements et rapports de transmission cinématique"
+                  ]
+                },
+                {
+                  "title": "Dynamique, énergétique et puissance mécanique",
+                  "term": 2,
+                  "lessons": [
+                    "Principe fondamental de la dynamique (PFD) en translation et en rotation (moment d'inertie)",
+                    "Travail, puissance, rendement d'une chaîne cinématique et théorème de l'énergie cinétique",
+                    "Équilibrage des rotors et dynamique appliquée aux mécanismes industriels"
+                  ]
+                },
+                {
+                  "title": "Résistance des Matériaux (RDM)",
+                  "term": 3,
+                  "lessons": [
+                    "Hypothèses de la RDM, traction et compression simples (loi de Hooke, condition de résistance)",
+                    "Cisaillement simple et torsion d'une poutre circulaire (contrainte tangentielle et rigidité)",
+                    "Flexion plane simple : effort tranchant T(x), moment fléchissant Mf(x) et dimensionnement de poutre"
+                  ]
+                }
+              ]
+            },
+            {
+              "slug": "technologie-et-fabrication-mecanique",
+              "title": "Technologie et Analyse de Fabrication Mécanique",
+              "chapters": [
+                {
+                  "title": "Matériaux industriels et traitements thermiques",
+                  "term": 1,
+                  "lessons": [
+                    "Désignation normalisée des métaux ferreux : aciers non alliés, alliés et fontes (EN 10027)",
+                    "Métaux non ferreux (alliages d'aluminium, cuivre), polymères et critères de choix des matériaux",
+                    "Traitements thermiques des aciers (trempe, revenu, recuit) et traitements de surface"
+                  ]
+                },
+                {
+                  "title": "Procédés d'obtention des bruts et d'usinage par enlèvement de matière",
+                  "term": 1,
+                  "lessons": [
+                    "Obtention des pièces brutes : moulage, forgeage, estampage, pliage et soudage",
+                    "Tournage conventionnel et CNC : opérations, outils coupants et paramètres de coupe (Vc, N, f, Vf)",
+                    "Fraisage, perçage, alésage et rectification : cinématique et choix des conditions de coupe"
+                  ]
+                },
+                {
+                  "title": "Isostatisme, mise en position et cotation de fabrication",
+                  "term": 2,
+                  "lessons": [
+                    "Mise en position isostatique (règle des 6 degrés de liberté, norme NF E 04-013) et maintien en position",
+                    "Transfert de cotes et détermination des cotes fabriquées (Cf) par chaîne de cotes d'usinage",
+                    "Dispersion d'usinage, cotes-machines (Cm), cotes-outils (Co) et simulation d'usinage"
+                  ]
+                },
+                {
+                  "title": "Gamme d'usinage, métrologie et qualité",
+                  "term": 3,
+                  "lessons": [
+                    "Avant-Projet d'Étude de Fabrication (APEF) : groupement de surfaces, ordre chronologique et contrat de phase",
+                    "Métrologie dimensionnelle et géométrique : pied à coulisse, micromètre, comparateur et calibres à limites",
+                    "Contrôle qualité en production, sécurité à l'atelier et maintenance préventive des machines-outils"
+                  ]
+                }
+              ]
+            },
+            {
+              "slug": "automatismes-et-electrotechnique",
+              "title": "Automatismes et Électrotechnique",
+              "chapters": [
+                {
+                  "title": "Algèbre de Boole et logique combinatoire",
+                  "term": 1,
+                  "lessons": [
+                    "Systèmes de numération (binaire, hexadécimal, BCD) et fonctions logiques fondamentales",
+                    "Algèbre de Boole, lois de De Morgan et simplification algébrique d'équations logiques",
+                    "Tableaux de Karnaugh (3 et 4 variables) et synthèse de circuits combinatoires industriels"
+                  ]
+                },
+                {
+                  "title": "Logique séquentielle et langage GRAFCET",
+                  "term": 1,
+                  "lessons": [
+                    "Bascules RS, JK et D, compteurs binaires et logique séquentielle asynchrone/synchrone",
+                    "GRAFCET (norme CEI 60848) : étapes, transitions, réceptivités, règles d'évolution et points de vue",
+                    "Structures avancées du GRAFCET : séquences simultanées (ET), sélection de séquences (OU), sauts et GEMMA"
+                  ]
+                },
+                {
+                  "title": "Architecture des systèmes automatisés, capteurs et pneumatique",
+                  "term": 2,
+                  "lessons": [
+                    "Chaîne d'information et chaîne d'énergie : capteurs tout-ou-rien (TOR), analogiques et codeurs",
+                    "Distributeurs, vérins pneumatiques et schémas de commande électropneumatique",
+                    "Automate Programmable Industriel (API) : architecture, entrées/sorties et programmation Ladder"
+                  ]
+                },
+                {
+                  "title": "Électrotechnique industrielle : triphasé et moteur asynchrone",
+                  "term": 3,
+                  "lessons": [
+                    "Réseaux électriques triphasés équilibrés : couplages étoile (Y) et triangle (Δ), puissances et facteur de puissance",
+                    "Moteur asynchrone triphasé (MAS) : principe, glissement, bilan des puissances et couplage sur le réseau",
+                    "Démarrage, inversion de sens, protection des moteurs (sectionneur, contacteur, relais thermique) et sécurité électrique"
+                  ]
+                }
+              ]
+            },
+            {
               "slug": "travail-manuel-artisanat",
               "title": "Travail manuel (Artisanat)",
               "optional": true,

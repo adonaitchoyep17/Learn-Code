@@ -5,7 +5,21 @@ import { fileURLToPath } from "node:url";
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
 const programme = JSON.parse(readFileSync(path.join(dir, "curriculum/programme.json"), "utf8"));
-const pack = JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-c-pack.json"), "utf8"));
+const PACKS = {
+  c: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-c-pack.json"), "utf8")),
+  d: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-d-pack.json"), "utf8")),
+  e: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-e-pack.json"), "utf8")),
+  ti: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-ti-pack.json"), "utf8")),
+};
+
+const EXISTING_COVERS = new Set([
+  "/covers/anglais.webp",
+  "/covers/francais.webp",
+  "/covers/informatique.webp",
+  "/covers/mathematiques.webp",
+  "/covers/physique-chimie.webp",
+  "/covers/svt.webp",
+]);
 
 const COVER_BY_SUBJECT = {
   mathematiques: "/covers/mathematiques.webp",
@@ -14,15 +28,34 @@ const COVER_BY_SUBJECT = {
   pct: "/covers/physique-chimie.webp",
   sciences: "/covers/physique-chimie.webp",
   "physique-chimie": "/covers/physique-chimie.webp",
+  "construction-mecanique": "/covers/physique-chimie.webp",
+  "mecanique-appliquee": "/covers/physique-chimie.webp",
+  "technologie-et-fabrication-mecanique": "/covers/physique-chimie.webp",
   svt: "/covers/svt.webp",
   svteehb: "/covers/svt.webp",
+  "travail-manuel-production-animale": "/covers/svt.webp",
+  "travail-manuel-production-vegetale": "/covers/svt.webp",
   informatique: "/covers/informatique.webp",
   "informatique-tic": "/covers/informatique.webp",
   "informatique-fondamentale": "/covers/informatique.webp",
+  programmation: "/covers/informatique.webp",
+  "systeme-d-information": "/covers/informatique.webp",
+  "reseaux-internet-et-securite-informatique": "/covers/informatique.webp",
+  "automatismes-et-electrotechnique": "/covers/informatique.webp",
   francais: "/covers/francais.webp",
   philosophie: "/covers/francais.webp",
+  histoire: "/covers/francais.webp",
+  geographie: "/covers/francais.webp",
+  ecm: "/covers/francais.webp",
+  "orientation-conseil": "/covers/francais.webp",
+  "travail-manuel-artisanat": "/covers/francais.webp",
   anglais: "/covers/anglais.webp",
 };
+
+function coverFor(subjectSlug, packImage) {
+  if (packImage && EXISTING_COVERS.has(packImage)) return packImage;
+  return COVER_BY_SUBJECT[subjectSlug] || "/covers/francais.webp";
+}
 
 const SERIES_GRADES = new Set(["2nde", "1ere", "terminale"]);
 
@@ -58,8 +91,8 @@ function lessonCount(outline) {
 }
 
 function packCourse(grade, series, subjectSlug) {
-  if (grade !== "terminale" || series !== "c") return null;
-  return pack.courses.find((course) => course.subjectSlug === subjectSlug) || null;
+  if (grade !== "terminale" || !PACKS[series]) return null;
+  return PACKS[series].courses.find((course) => course.subjectSlug === subjectSlug) || null;
 }
 
 function courseSlug(grade, series, subjectSlug) {
@@ -80,7 +113,7 @@ function buildCourse(grade, series, subject) {
       title: ready.title || title,
       description: ready.description,
       level: ready.level || "avance",
-      imageUrl: ready.imageUrl || COVER_BY_SUBJECT[subject.slug] || null,
+      imageUrl: coverFor(subject.slug, ready.imageUrl),
       track: "academie",
       grade: grade.slug,
       series: series.slug,
@@ -116,7 +149,7 @@ function buildCourse(grade, series, subject) {
     title,
     description: `${subject.title} — programme officiel MINESEC ${programme.session}. Les leçons rédigées seront bientôt disponibles.`,
     level: grade.cycle === "second-cycle" ? "avance" : "intermediaire",
-    imageUrl: COVER_BY_SUBJECT[subject.slug] || null,
+    imageUrl: coverFor(subject.slug),
     track: "academie",
     grade: grade.slug,
     series: series?.slug || null,

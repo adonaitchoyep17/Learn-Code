@@ -47,6 +47,24 @@ describe("catalogue de production Académie", () => {
     assert.equal(result.total >= 42, true);
     assert.equal(result.inserted + result.skipped, result.total);
 
+    const ready = await query(
+      "SELECT COUNT(*) AS total FROM courses WHERE track = 'academie' AND content_ready = 1",
+    );
+    const specialties = await query(
+      `SELECT subject, content_ready FROM courses
+       WHERE track = 'academie' AND grade = 'terminale' AND series = 'e'
+         AND subject IN (?, ?, ?, ?)`,
+      [
+        "construction-mecanique",
+        "mecanique-appliquee",
+        "technologie-et-fabrication-mecanique",
+        "automatismes-et-electrotechnique",
+      ],
+    );
+    assert.equal(Number(ready[0].total), 47);
+    assert.equal(specialties.length, 4);
+    assert.equal(specialties.every((row) => Number(row.content_ready) === 1), true);
+
     const afterUsers = await query("SELECT COUNT(*) AS total FROM users");
     const afterCourses = await query("SELECT COUNT(*) AS total FROM courses");
     const demo = await query(
