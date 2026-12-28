@@ -8,6 +8,7 @@ import StatusMessage from "../components/StatusMessage.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
+import { keepColon } from "../utils/frTypography.js";
 import { GRADE_VALUES } from "../utils/grades.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
@@ -72,7 +73,7 @@ export default function AcademyLessonPage() {
               { label: data.lesson.title },
             ]}
           />
-          <h1>{data.lesson.title}</h1>
+          <h1>{keepColon(data.lesson.title)}</h1>
           <p className={isDone ? "status-done" : "status-todo"}>{isDone ? "Terminée" : "À faire"}</p>
           <MarkdownContent source={data.lesson.content} />
           {data.lesson.hasQuiz ? (

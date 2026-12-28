@@ -4,6 +4,7 @@ import QuizForm from "../components/QuizForm.jsx";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
+import { keepColon } from "../utils/frTypography.js";
 import { GRADE_VALUES } from "../utils/grades.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
@@ -27,7 +28,7 @@ export default function AcademyQuizPage() {
             <Link to={`/${levelSlug}/${subjectSlug}`}>{data.course.title}</Link>
             {" · "}
             <Link to={`/${levelSlug}/${subjectSlug}/lecons/${lessonId}`}>
-              {data.lesson.title}
+              {keepColon(data.lesson.title)}
             </Link>
           </p>
           <Seo

@@ -1,11 +1,13 @@
 import { Link } from "react-router";
 import { LEARNCODE_URL } from "../api/config.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import { SITE_SLOGAN } from "../seo/site.js";
 import { safeHref } from "../utils/safeUrl.js";
 import Logo from "./Logo.jsx";
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { user } = useAuth();
   const learnCodeHref = safeHref(LEARNCODE_URL) || "https://learn-code.example";
 
   return (
@@ -34,8 +36,12 @@ export default function Footer() {
           <nav aria-label="Compte">
             <h2>Compte</h2>
             <ul>
-              <li><Link to="/connexion">Connexion</Link></li>
-              <li><Link to="/inscription">Inscription</Link></li>
+              {user ? null : (
+                <>
+                  <li><Link to="/connexion">Connexion</Link></li>
+                  <li><Link to="/inscription">Inscription</Link></li>
+                </>
+              )}
               <li><Link to="/tableau-de-bord">Tableau de bord</Link></li>
             </ul>
           </nav>

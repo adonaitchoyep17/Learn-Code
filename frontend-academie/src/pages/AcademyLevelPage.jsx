@@ -5,6 +5,7 @@ import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
 import { GRADE_OPTIONS, GRADE_VALUES } from "../utils/grades.js";
+import SubjectGlyph from "../components/SubjectGlyph.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
 
 const SUBJECT_CLASS = {
@@ -117,50 +118,5 @@ export default function AcademyLevelPage() {
         </>
       ) : null}
     </>
-  );
-}
-
-function SubjectGlyph({ slug }) {
-  const common = { className: "subject-glyph", viewBox: "0 0 64 64", "aria-hidden": true };
-  if (slug === "mathematiques") {
-    return (
-      <svg {...common}>
-        <path d="M18 46V18h10c8 0 12 5 12 11s-4 11-12 11H18" fill="none" stroke="currentColor" strokeWidth="3" />
-      </svg>
-    );
-  }
-  if (slug === "physique-chimie") {
-    return (
-      <svg {...common}>
-        <path d="M26 12h12M30 12v16L18 50h28L34 28V12" fill="none" stroke="currentColor" strokeWidth="3" />
-      </svg>
-    );
-  }
-  if (slug === "svt") {
-    return (
-      <svg {...common}>
-        <path d="M32 50V28M32 28c-10-2-16-10-16-18 10 2 16 10 16 18Zm0 0c10-2 16-10 16-18-10 2-16 10-16 18Z" fill="none" stroke="currentColor" strokeWidth="3" />
-      </svg>
-    );
-  }
-  if (slug === "informatique") {
-    return (
-      <svg {...common}>
-        <rect x="12" y="16" width="40" height="28" rx="4" fill="none" stroke="currentColor" strokeWidth="3" />
-        <path d="M24 52h16" fill="none" stroke="currentColor" strokeWidth="3" />
-      </svg>
-    );
-  }
-  if (slug === "francais") {
-    return (
-      <svg {...common}>
-        <path d="M16 16h14v32H16zM34 16h14v32H34z" fill="none" stroke="currentColor" strokeWidth="3" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path d="M14 22h28v18H28l-8 8v-8h-6z" fill="none" stroke="currentColor" strokeWidth="3" />
-    </svg>
   );
 }

@@ -105,7 +105,7 @@ export default function RegisterPage() {
           <p id="academy-password-help" className="field-help">Au moins 8 caractères, avec une lettre et un chiffre.</p>
           <fieldset className="grade-picker">
             <legend>
-              Classe <span className="req">*</span> obligatoire
+              Classe <span className="req">*</span>
             </legend>
             <div className="grade-row college">
               <small>Collège</small>

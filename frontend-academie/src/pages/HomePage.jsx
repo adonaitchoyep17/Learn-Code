@@ -9,10 +9,10 @@ import { safeHref } from "../utils/safeUrl.js";
 
 const SUBJECT_PILLS = [
   { slug: "maths", label: "Maths", className: "s-maths" },
-  { slug: "pc", label: "Physique", className: "s-pc" },
   { slug: "svt", label: "SVT", className: "s-svt" },
-  { slug: "info", label: "Informatique", className: "s-info" },
   { slug: "fr", label: "Français", className: "s-fr" },
+  { slug: "pc", label: "Physique", className: "s-pc" },
+  { slug: "info", label: "Informatique", className: "s-info" },
   { slug: "ang", label: "Anglais", className: "s-ang" },
 ];
 
@@ -60,9 +60,9 @@ export default function HomePage() {
                 </span>
               </h1>
               <p className="hero-slogan">{SITE_SLOGAN}</p>
-              <p className="lede">{data.intro}</p>
+              <p className="lede">{data.intro.replace(" :", "\u00a0:")}</p>
               <p className="rhythm">
-                Choisis ta classe, puis une matière. Chaque parcours reprend le même rythme : leçons
+                Choisis ta classe, puis une matière. Chaque parcours reprend le même rythme&nbsp;: leçons
                 ordonnées, statut fait / à faire, quiz corrigé.
               </p>
               <div className="hero-actions">
@@ -139,11 +139,11 @@ export default function HomePage() {
             </div>
             <div className="stat">
               <b>2</b>
-              <span>cycles : collège et lycée</span>
+              <span>cycles&nbsp;: collège et lycée</span>
             </div>
             <div className="stat">
               <b>1</b>
-              <span>rythme : leçon, statut, quiz</span>
+              <span>rythme&nbsp;: leçon, statut, quiz</span>
             </div>
           </section>
 
@@ -159,8 +159,8 @@ export default function HomePage() {
             </div>
 
             <div className="cycle-head">
-              <span className="badge badge-college">Collège</span>
-              <h3>6e · 5e · 4e · 3e</h3>
+              <h3>Collège</h3>
+              <span className="badge badge-college">6e → 3e · BEPC</span>
               <span className="rule" />
             </div>
             <div className="class-grid college">
@@ -170,8 +170,8 @@ export default function HomePage() {
             </div>
 
             <div className="cycle-head">
-              <span className="badge badge-lycee">Lycée</span>
-              <h3>2nde · 1ère · Terminale</h3>
+              <h3>Lycée</h3>
+              <span className="badge badge-lycee">2nde → Terminale · Bac</span>
               <span className="rule" />
             </div>
             <div className="class-grid lycee">

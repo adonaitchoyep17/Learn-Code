@@ -22,7 +22,7 @@ npm run build
 
 Le build compile l'application puis pré-rend les pages publiques : accueil, classes et matières. Les leçons et quiz restent dynamiques, car leurs identifiants viennent de l'API. Les données de pré-rendu sont dans `<script type="application/json" id="academie-data">`. `sitemap.xml` et `robots.txt` sont générés dans `dist/`.
 
-`/tableau-de-bord` reçoit `spa.html`. Les leçons et quiz (`/:classe/:matiere/lecons/:id`) sont aussi servis par `spa.html`, car leurs identifiants viennent de l'API. Les URL inconnues reçoivent `404.html` en HTTP 404.
+`/tableau-de-bord` reçoit `spa.html`. Les leçons et quiz (`/:classe/:matiere/lecons/:id`) sont aussi servis par `spa.html` via les réécritures de `vercel.json`, y compris en accès direct et au rechargement. Les URL inconnues reçoivent `404.html` en HTTP 404.
 
 En production, le front appelle `/api` sur la même origine. Configure une réécriture Vercel de `/api/*` vers l'API Académie, pour que `connect-src 'self'` reste valide. Aucune politique de confidentialité n'est présente dans ce dépôt : n'en invente pas le texte ici.
 
