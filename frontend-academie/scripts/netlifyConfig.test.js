@@ -42,5 +42,16 @@ describe("configuration Netlify Académie", () => {
       assert.match(toml, new RegExp(`from = "${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
     }
     assert.match(toml, /to = "\/spa\.html"/);
+
+    const redirects = await readFile(path.join(root, "public/_redirects"), "utf8");
+    assert.equal(
+      redirects.trim(),
+      [
+        "/:level/:series/:subject/lecons/:lessonId/quiz  /spa.html  200",
+        "/:level/:series/:subject/lecons/:lessonId/quiz/  /spa.html  200",
+        "/:level/:series/:subject/lecons/:lessonId  /spa.html  200",
+        "/:level/:series/:subject/lecons/:lessonId/  /spa.html  200",
+      ].join("\n"),
+    );
   });
 });
