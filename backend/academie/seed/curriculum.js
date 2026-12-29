@@ -6,10 +6,15 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 
 const programme = JSON.parse(readFileSync(path.join(dir, "curriculum/programme.json"), "utf8"));
 const PACKS = {
-  c: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-c-pack.json"), "utf8")),
-  d: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-d-pack.json"), "utf8")),
-  e: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-e-pack.json"), "utf8")),
-  ti: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-ti-pack.json"), "utf8")),
+  terminale: {
+    c: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-c-pack.json"), "utf8")),
+    d: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-d-pack.json"), "utf8")),
+    e: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-e-pack.json"), "utf8")),
+    ti: JSON.parse(readFileSync(path.join(dir, "curriculum/terminale-ti-pack.json"), "utf8")),
+  },
+  "1ere": {
+    c: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-c-pack.json"), "utf8")),
+  },
 };
 
 const EXISTING_COVERS = new Set([
@@ -113,8 +118,9 @@ function lessonCount(outline) {
 }
 
 function packCourse(grade, series, subjectSlug) {
-  if (grade !== "terminale" || !PACKS[series]) return null;
-  return PACKS[series].courses.find((course) => course.subjectSlug === subjectSlug) || null;
+  const pack = PACKS[grade]?.[series];
+  if (!pack) return null;
+  return pack.courses.find((course) => course.subjectSlug === subjectSlug) || null;
 }
 
 function courseSlug(grade, series, subjectSlug) {
@@ -131,7 +137,7 @@ function buildCourse(grade, series, subject) {
 
   if (ready) {
     return {
-      slug: ready.slug || slug,
+      slug,
       title: ready.title || title,
       description: isReferenceStructure(grade.slug, series.slug, subject.slug)
         ? referenceDescription(ready.description)

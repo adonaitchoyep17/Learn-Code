@@ -1,0 +1,4 @@
+/:level/:series/:subject/lecons/:lessonId/quiz  /spa.html  200
+/:level/:series/:subject/lecons/:lessonId/quiz/  /spa.html  200
+/:level/:series/:subject/lecons/:lessonId  /spa.html  200
+/:level/:series/:subject/lecons/:lessonId/  /spa.html  200
