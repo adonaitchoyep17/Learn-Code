@@ -14,6 +14,7 @@ const PACKS = {
   },
   "1ere": {
     c: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-c-pack.json"), "utf8")),
+    d: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-d-pack.json"), "utf8")),
   },
 };
 

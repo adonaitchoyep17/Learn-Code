@@ -51,5 +51,23 @@ describe("markdown et formules", () => {
     const mathsHtml = markdownToHtml(maths);
     assert.match(mathsHtml, /katex/);
     assert.doesNotMatch(mathsHtml, /katex-error/);
+
+    const matrices = await lessonContent(
+      "premiere-c-pack.json",
+      "mathematiques",
+      "30 Matrices et applications linéaires",
+    );
+    const matricesHtml = markdownToHtml(matrices);
+    assert.match(matricesHtml, /katex/);
+    assert.doesNotMatch(matricesHtml, /katex-error/);
+
+    const mathsD = await lessonContent(
+      "premiere-d-pack.json",
+      "mathematiques",
+      "Équations et inéquations de degré deux dans ℝ",
+    );
+    const mathsDHtml = markdownToHtml(mathsD);
+    assert.match(mathsDHtml, /katex/);
+    assert.doesNotMatch(mathsDHtml, /katex-error/);
   });
 });

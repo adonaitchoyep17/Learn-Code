@@ -97,6 +97,29 @@ describe("spécificités Académie", () => {
     assert.equal(manual.optional, true);
   });
 
+  it("publie les leçons rédigées de la Première D", async () => {
+    const subjects = await api("/api/grades/1ere/series/d/subjects");
+    assert.equal(subjects.status, 200);
+    const ready = subjects.body.data.filter((subject) => subject.contentReady);
+    assert.equal(ready.length, 11);
+    const maths = subjects.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(maths.courseSlug, "1ere-d-mathematiques");
+    assert.equal(maths.contentReady, true);
+    assert.equal(maths.lessonCount, 46);
+
+    const course = await api("/api/courses/1ere-d-mathematiques");
+    assert.equal(course.status, 200);
+    assert.equal(course.body.lessons.length, 46);
+    const quizLesson = course.body.lessons.find((item) => item.hasQuiz);
+    const quiz = await api(`/api/lessons/${quizLesson.id}/quiz`);
+    assert.equal(quiz.status, 200);
+    assert.equal(quiz.body.quiz.questions[0].choices.length, 4);
+
+    const manual = subjects.body.data.find((subject) => subject.slug === "travail-manuel-artisanat");
+    assert.equal(manual.contentReady, false);
+    assert.equal(manual.optional, true);
+  });
+
   it("publie les leçons rédigées des Terminales D, E et TI", async () => {
     const cases = [
       { series: "d", subject: "svteehb", slug: "terminale-d-svteehb" },
