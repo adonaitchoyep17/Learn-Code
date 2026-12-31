@@ -8,6 +8,7 @@ import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { absoluteUrl, SITE_DESCRIPTION, SITE_SLOGAN, siteUrl } from "../seo/site.js";
+import { ACADEMIE_LEVELS, academieHref } from "../utils/academieLinks.js";
 
 const FAQ = [
   {
@@ -84,7 +85,7 @@ export default function HomePage() {
             <Link className="btn btn-primary" to="/cours">
               Voir le catalogue
             </Link>
-            <a className="btn btn-accent" href={ACADEMIE_URL} rel="noopener noreferrer">
+            <a className="btn btn-accent" href={academieHref(ACADEMIE_URL)} rel="noopener noreferrer">
               Aller sur L'Académie
             </a>
           </div>
@@ -157,16 +158,31 @@ export default function HomePage() {
       <section className="section academy-band reveal">
         <div className="section-head">
           <h2>L'Académie, de la 6e à la Terminale</h2>
-          <a href={ACADEMIE_URL} rel="noopener noreferrer">
+          <a href={academieHref(ACADEMIE_URL)} rel="noopener noreferrer">
             Ouvrir L'Académie
           </a>
         </div>
         <p className="lede">
           Les révisions scolaires (mathématiques, physique-chimie, SVT, informatique, français,
-          anglais) ont leur propre site, leurs propres comptes et leur propre suivi.
+          anglais) ont leur propre site, leurs propres comptes et leur propre suivi. Choisis ta
+          classe pour ouvrir la page correspondante.
         </p>
+        <div className="level-track">
+          {ACADEMIE_LEVELS.map((level) => (
+            <a
+              key={level.slug}
+              className="level-tile"
+              href={academieHref(ACADEMIE_URL, `/${level.slug}`)}
+              rel="noopener noreferrer"
+            >
+              <span className="pill">{level.cycleLabel}</span>
+              <strong>{level.label}</strong>
+              <span>{level.name}</span>
+            </a>
+          ))}
+        </div>
         <p>
-          <a className="btn btn-accent" href={ACADEMIE_URL} rel="noopener noreferrer">
+          <a className="btn btn-accent" href={academieHref(ACADEMIE_URL)} rel="noopener noreferrer">
             Entrer dans L'Académie
           </a>
         </p>
@@ -191,7 +207,7 @@ export default function HomePage() {
           <Link className="btn btn-primary" to="/cours">
             Parcourir les cours
           </Link>
-          <a className="btn btn-accent" href={ACADEMIE_URL} rel="noopener noreferrer">
+          <a className="btn btn-accent" href={academieHref(ACADEMIE_URL)} rel="noopener noreferrer">
             Aller sur L'Académie
           </a>
         </div>

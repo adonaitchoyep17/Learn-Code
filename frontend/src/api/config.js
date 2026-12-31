@@ -10,11 +10,11 @@ export const USE_MOCK =
 const apiUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const API_BASE = apiUrl || "/api";
 
-const academieUrl = (import.meta.env.VITE_ACADEMIE_URL || "https://academie.learn-code.example").replace(
+const academieUrl = (import.meta.env.VITE_ACADEMIE_URL || "https://learn-code-academie.netlify.app").replace(
   /\/$/,
   "",
 );
-/** URL publique du site L'Académie (sous-domaine distinct). */
+/** URL publique du site L'Académie (Netlify par défaut, configurable via VITE_ACADEMIE_URL). */
 export const ACADEMIE_URL = academieUrl;
 
 export const TOKEN_KEY = "lc_token";

@@ -4,6 +4,7 @@ import { ACADEMIE_URL } from "../api/config.js";
 import PasswordField from "../components/PasswordField.jsx";
 import Seo from "../components/Seo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { academieHref } from "../utils/academieLinks.js";
 import { authErrorMessage } from "../utils/authErrors.js";
 import { safeNext } from "../utils/safeNext.js";
 
@@ -104,7 +105,7 @@ export default function RegisterPage() {
         </p>
         <p>
           Tu es élève au collège ou au lycée ?{" "}
-          <a href={`${ACADEMIE_URL}/inscription`} rel="noopener noreferrer">
+          <a href={academieHref(ACADEMIE_URL, "/inscription")} rel="noopener noreferrer">
             Inscris-toi à L'Académie
           </a>
         </p>

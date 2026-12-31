@@ -1,7 +1,72 @@
 {
+  "redirects": [
+    {
+      "source": "/academie",
+      "destination": "https://learn-code-academie.netlify.app/",
+      "permanent": true
+    },
+    {
+      "source": "/academie/",
+      "destination": "https://learn-code-academie.netlify.app/",
+      "permanent": true
+    },
+    {
+      "source": "/academie/inscription",
+      "destination": "https://learn-code-academie.netlify.app/inscription",
+      "permanent": true
+    },
+    {
+      "source": "/academie/inscription/",
+      "destination": "https://learn-code-academie.netlify.app/inscription",
+      "permanent": true
+    },
+    {
+      "source": "/academie/connexion",
+      "destination": "https://learn-code-academie.netlify.app/connexion",
+      "permanent": true
+    },
+    {
+      "source": "/academie/connexion/",
+      "destination": "https://learn-code-academie.netlify.app/connexion",
+      "permanent": true
+    },
+    {
+      "source": "/academie/tableau-de-bord",
+      "destination": "https://learn-code-academie.netlify.app/tableau-de-bord",
+      "permanent": true
+    },
+    {
+      "source": "/academie/tableau-de-bord/",
+      "destination": "https://learn-code-academie.netlify.app/tableau-de-bord",
+      "permanent": true
+    },
+    {
+      "source": "/academie/:level(6e|5e|4e|3e|2nde|1ere|terminale)",
+      "destination": "https://learn-code-academie.netlify.app/:level",
+      "permanent": true
+    },
+    {
+      "source": "/academie/:level(6e|5e|4e|3e|2nde|1ere|terminale)/",
+      "destination": "https://learn-code-academie.netlify.app/:level",
+      "permanent": true
+    },
+    {
+      "source": "/academie/:level(6e|5e|4e|3e|2nde|1ere|terminale)/:path*",
+      "destination": "https://learn-code-academie.netlify.app/:level/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/academie/:path*",
+      "destination": "https://learn-code-academie.netlify.app/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/tableau-de-bord", "destination": "/spa.html" },
-    { "source": "/tableau-de-bord/", "destination": "/spa.html" }
+    { "source": "/tableau-de-bord/", "destination": "/spa.html" },
+    { "source": "/academie", "destination": "/spa.html" },
+    { "source": "/academie/", "destination": "/spa.html" },
+    { "source": "/academie/:path*", "destination": "/spa.html" }
   ],
   "headers": [
     {

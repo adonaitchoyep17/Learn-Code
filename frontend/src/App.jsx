@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import AcademieRedirectPage from "./pages/AcademieRedirectPage.jsx";
 import CatalogPage from "./pages/CatalogPage.jsx";
 import CoursePage from "./pages/CoursePage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
@@ -20,6 +21,8 @@ export default function App() {
         <Route path="cours/:slug" element={<CoursePage />} />
         <Route path="cours/:slug/lecons/:lessonId" element={<LessonPage />} />
         <Route path="cours/:slug/lecons/:lessonId/quiz" element={<QuizPage />} />
+        <Route path="academie" element={<AcademieRedirectPage />} />
+        <Route path="academie/*" element={<AcademieRedirectPage />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="inscription" element={<RegisterPage />} />
         <Route

@@ -12,6 +12,13 @@ function siteUrl() {
   return (process.env.VITE_SITE_URL || "https://learn-code.example").replace(/\/$/, "");
 }
 
+function academieUrl() {
+  return (process.env.VITE_ACADEMIE_URL || "https://learn-code-academie.netlify.app").replace(
+    /\/$/,
+    "",
+  );
+}
+
 function outFile(route) {
   if (route === "/") return path.join(dist, "index.html");
   return path.join(dist, route.replace(/^\//, ""), "index.html");
@@ -194,8 +201,17 @@ ${sitemap.map((route) => `  <url><loc>${base}${route === "/" ? "/" : route}</loc
   await writeFile(path.join(dist, "sitemap.xml"), sitemapXml);
   await writeFile(
     path.join(dist, "robots.txt"),
-    `User-agent: *\nAllow: /\nDisallow: /tableau-de-bord\nDisallow: /connexion\nDisallow: /inscription\nSitemap: ${base}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /tableau-de-bord\nDisallow: /connexion\nDisallow: /inscription\nDisallow: /academie\nSitemap: ${base}/sitemap.xml\n`,
   );
+
+  const vercelConfig = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
+  const defaultAcademie = "https://learn-code-academie.netlify.app";
+  const resolvedAcademie = academieUrl();
+  const distVercel = JSON.stringify(vercelConfig, null, 2).replaceAll(
+    defaultAcademie,
+    resolvedAcademie,
+  );
+  await writeFile(path.join(dist, "vercel.json"), `${distVercel}\n`);
 
   console.log(`Prérendu de ${routes.length} pages, spa.html, 404.html, sitemap et robots.txt générés.`);
   console.log(`Hash CSP du script de thème : ${themeHash}`);
