@@ -61,7 +61,7 @@ describe("catalogue de production Académie", () => {
         "automatismes-et-electrotechnique",
       ],
     );
-    assert.equal(Number(ready[0].total), 69);
+    assert.equal(Number(ready[0].total), 81);
     assert.equal(specialties.length, 4);
     assert.equal(specialties.every((row) => Number(row.content_ready) === 1), true);
 

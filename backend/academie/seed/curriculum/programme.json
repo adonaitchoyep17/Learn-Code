@@ -22919,6 +22919,178 @@
               ]
             },
             {
+              "slug": "construction-mecanique",
+              "title": "Construction Mécanique et Dessin Industriel",
+              "referenceStructure": true,
+              "chapters": [
+                {
+                  "title": "Le dessin technique : matériel, normes et constructions géométriques",
+                  "term": 1,
+                  "lessons": [
+                    "Le dessin technique : rôle, matériel et conventions de base",
+                    "Formats normalisés, cartouche, traits et écriture normalisée",
+                    "Échelles et constructions géométriques de base"
+                  ]
+                },
+                {
+                  "title": "Projection orthogonale et représentation des pièces",
+                  "term": 1,
+                  "lessons": [
+                    "Projection orthogonale : principe et obtention des vues",
+                    "Disposition normalisée des vues (ISO-E) et correspondance des vues",
+                    "Perspectives : perspective cavalière et lecture en volume"
+                  ]
+                },
+                {
+                  "title": "Cotation dimensionnelle des pièces",
+                  "term": 2,
+                  "lessons": [
+                    "Principes généraux de la cotation dimensionnelle",
+                    "Cotation des diamètres, rayons, chanfreins et éléments particuliers",
+                    "Méthodes de cotation : cotation en série, en parallèle et à cotes superposées"
+                  ]
+                },
+                {
+                  "title": "Lecture de dessin, dessin d'ensemble et liaisons élémentaires",
+                  "term": 3,
+                  "lessons": [
+                    "Lecture d'un dessin de définition",
+                    "Dessin d'ensemble, repérage et nomenclature",
+                    "Les liaisons mécaniques élémentaires : approche descriptive"
+                  ]
+                }
+              ]
+            },
+            {
+              "slug": "mecanique-appliquee",
+              "title": "Mécanique Appliquée",
+              "referenceStructure": true,
+              "chapters": [
+                {
+                  "title": "Actions mécaniques : forces, moments et centre de gravité",
+                  "term": 1,
+                  "lessons": [
+                    "Notion de force : caractéristiques, représentation et principe des actions réciproques",
+                    "Moment d'une force par rapport à un point et notion de couple",
+                    "Poids d'un corps et centre de gravité"
+                  ]
+                },
+                {
+                  "title": "Statique des solides dans le plan",
+                  "term": 1,
+                  "lessons": [
+                    "Équilibre d'un solide soumis à deux ou trois forces",
+                    "Principe fondamental de la statique dans le plan : résolution analytique",
+                    "Applications de la statique : leviers et poutres sur deux appuis",
+                    "Adhérence et frottement de glissement : lois de Coulomb"
+                  ]
+                },
+                {
+                  "title": "Cinématique du point",
+                  "term": 2,
+                  "lessons": [
+                    "Mouvement d'un point : trajectoire, repère et vitesse",
+                    "Mouvements rectilignes uniforme et uniformément varié",
+                    "Mouvement circulaire uniforme"
+                  ]
+                },
+                {
+                  "title": "Transmission du mouvement, travail, puissance et rendement",
+                  "term": 3,
+                  "lessons": [
+                    "Transmission du mouvement : poulies-courroies et engrenages",
+                    "Travail, puissance mécanique et rendement d'un mécanisme simple"
+                  ]
+                }
+              ]
+            },
+            {
+              "slug": "technologie-et-fabrication-mecanique",
+              "title": "Technologie et Fabrication Mécanique",
+              "referenceStructure": true,
+              "chapters": [
+                {
+                  "title": "Les matériaux : classification, propriétés et essais",
+                  "term": 1,
+                  "lessons": [
+                    "Classification des matériaux : métaux, polymères, céramiques et composites",
+                    "Propriétés des matériaux et critères de choix",
+                    "Essais mécaniques : traction et dureté"
+                  ]
+                },
+                {
+                  "title": "Métaux ferreux, obtention des bruts et sécurité à l'atelier",
+                  "term": 1,
+                  "lessons": [
+                    "Les métaux ferreux usuels : aciers et fontes",
+                    "Obtention des pièces brutes : moulage, forgeage et procédés associés",
+                    "Sécurité à l'atelier de fabrication mécanique"
+                  ]
+                },
+                {
+                  "title": "L'usinage par enlèvement de matière",
+                  "term": 2,
+                  "lessons": [
+                    "Usinage par enlèvement de matière : outil, pièce et mouvements",
+                    "Le tournage : principe et opérations simples",
+                    "Le perçage et le fraisage : principes et opérations simples"
+                  ]
+                },
+                {
+                  "title": "Mesure, gamme de fabrication et contrôle",
+                  "term": 3,
+                  "lessons": [
+                    "Instruments de mesure : réglet, pied à coulisse et micromètre",
+                    "Notion de gamme de fabrication",
+                    "Contrôle d'une cote et notion de tolérance"
+                  ]
+                }
+              ]
+            },
+            {
+              "slug": "automatismes-et-electrotechnique",
+              "title": "Automatismes et Électrotechnique",
+              "referenceStructure": true,
+              "chapters": [
+                {
+                  "title": "Circuits électriques de base",
+                  "term": 1,
+                  "lessons": [
+                    "Grandeurs électriques et loi d'Ohm",
+                    "Circuits en série et en parallèle",
+                    "Puissance, énergie électrique et sécurité"
+                  ]
+                },
+                {
+                  "title": "Numération et logique combinatoire",
+                  "term": 1,
+                  "lessons": [
+                    "Systèmes de numération : décimal, binaire et hexadécimal",
+                    "Fonctions logiques de base : OUI, NON, ET, OU",
+                    "Tables de vérité, logigrammes et fonctions composées"
+                  ]
+                },
+                {
+                  "title": "Systèmes automatisés, capteurs et commande",
+                  "term": 2,
+                  "lessons": [
+                    "Structure d'un système automatisé : partie commande et partie opérative",
+                    "Capteurs et actionneurs tout ou rien",
+                    "Commande marche-arrêt d'un moteur : contacteur et auto-maintien"
+                  ]
+                },
+                {
+                  "title": "Initiation à la pneumatique",
+                  "term": 3,
+                  "lessons": [
+                    "L'air comprimé : production et distribution",
+                    "Les vérins pneumatiques : simple effet et double effet",
+                    "Distributeurs et commande d'un vérin"
+                  ]
+                }
+              ]
+            },
+            {
               "slug": "travail-manuel-artisanat",
               "title": "Travail manuel (Artisanat)",
               "optional": true,

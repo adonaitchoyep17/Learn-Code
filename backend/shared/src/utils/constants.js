@@ -26,7 +26,7 @@ const REFERENCE_STRUCTURE_SUBJECTS = new Set([
 ]);
 
 export function isReferenceStructure(grade, series, subject) {
-  return grade === "terminale" && series === "e" && REFERENCE_STRUCTURE_SUBJECTS.has(subject);
+  return (grade === "terminale" || grade === "1ere") && series === "e" && REFERENCE_STRUCTURE_SUBJECTS.has(subject);
 }
 
 export const SERIES_CATALOG = [

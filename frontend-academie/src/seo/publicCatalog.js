@@ -62,7 +62,7 @@ export function publicGradeSubjects(gradeSlug, seriesSlug = null) {
       apiSubject: subject.slug,
       title: subject.title,
       description: subject.referenceStructure
-        ? `${subject.title} — structure de référence, non officielle. Le découpage suit les épreuves du Baccalauréat E publiées par l'Office du Bac ; les chapitres suivent les annales.`
+        ? `${subject.title} — structure de référence, non officielle. Le découpage suit les épreuves de la série E publiées par l'Office du Bac ; les chapitres suivent les annales.`
         : subject.contentReady
           ? `${subject.title} — programme officiel, leçons rédigées.`
           : `${subject.title} — programme officiel. Bientôt disponible.`,

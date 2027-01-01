@@ -15,6 +15,7 @@ const PACKS = {
   "1ere": {
     c: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-c-pack.json"), "utf8")),
     d: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-d-pack.json"), "utf8")),
+    e: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-e-pack.json"), "utf8")),
   },
 };
 
@@ -72,19 +73,18 @@ const REFERENCE_STRUCTURE_SUBJECTS = new Set([
   "automatismes-et-electrotechnique",
 ]);
 
-const REFERENCE_STRUCTURE_NOTE =
-  "Structure de référence, non officielle : le découpage suit les épreuves du Baccalauréat E publiées par l'Office du Bac, et les chapitres suivent les annales. Aucun référentiel officiel MINESEC n'est disponible.";
-
 function isReferenceStructure(grade, series, subjectSlug) {
-  return grade === "terminale" && series === "e" && REFERENCE_STRUCTURE_SUBJECTS.has(subjectSlug);
+  return (grade === "terminale" || grade === "1ere") && series === "e" && REFERENCE_STRUCTURE_SUBJECTS.has(subjectSlug);
 }
 
-function referenceDescription(description) {
+function referenceDescription(description, grade) {
+  const exam = grade === "1ere" ? "Probatoire" : "Baccalauréat";
+  const note = `Structure de référence, non officielle : le découpage suit les épreuves du ${exam} E publiées par l'Office du Bac, et les chapitres suivent les annales. Aucun référentiel officiel MINESEC n'est disponible.`;
   const cleaned = String(description || "")
     .replace(/\s*\(programme officiel[^)]*\)\.?\s*$/i, "")
     .trim();
   const sentence = /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
-  return `${sentence} ${REFERENCE_STRUCTURE_NOTE}`.trim();
+  return `${sentence} ${note}`.trim();
 }
 
 export function seriesRequired(grade) {
@@ -141,7 +141,7 @@ function buildCourse(grade, series, subject) {
       slug,
       title: ready.title || title,
       description: isReferenceStructure(grade.slug, series.slug, subject.slug)
-        ? referenceDescription(ready.description)
+        ? referenceDescription(ready.description, grade.slug)
         : ready.description,
       level: ready.level || "avance",
       imageUrl: coverFor(subject.slug, ready.imageUrl),
