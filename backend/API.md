@@ -395,7 +395,7 @@ Les 7 classes sont toujours renvoyées, de la 6e à la Terminale.
 
 Chaque classe expose `exam` : `BEPC` en 3e, `Probatoire` en 1re, `Baccalauréat` en Terminale, sinon `null`.
 
-Un cours dont le contenu rédigé n'est pas encore disponible a `contentReady: false`, `lessons: []` et `outline` (chapitres et titres officiels). L'interface l'affiche comme « Bientôt disponible ». Les Premières C et D et les Terminales C, D, E et TI ont le contenu rédigé. La série E de Terminale inclut les spécialités Construction mécanique, Mécanique appliquée, Technologie et fabrication mécanique, et Automatismes et électrotechnique. Ces quatre matières ont `referenceStructure: true` : structure de référence, non officielle. Il n'existe pas de référentiel officiel MINESEC ; le découpage suit les épreuves du Baccalauréat E publiées par l'Office du Bac, et les chapitres suivent les annales.
+Un cours dont le contenu rédigé n'est pas encore disponible a `contentReady: false`, `lessons: []` et `outline` (chapitres et titres officiels). L'interface l'affiche comme « Bientôt disponible ». Les Premières C, D et E et les Terminales C, D, E et TI ont le contenu rédigé. La série E de Terminale inclut les spécialités Construction mécanique, Mécanique appliquée, Technologie et fabrication mécanique, et Automatismes et électrotechnique. Ces quatre matières ont `referenceStructure: true` : structure de référence, non officielle. Il n'existe pas de référentiel officiel MINESEC ; le découpage suit les épreuves du Baccalauréat E publiées par l'Office du Bac, et les chapitres suivent les annales.
 
 `POST /api/auth/register` et `PATCH /api/me/account` acceptent `series` (`a` … `ti`). La série est obligatoire pour un élève de 2nde, 1re ou Terminale, et interdite avant la 2nde.
 

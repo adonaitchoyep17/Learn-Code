@@ -120,6 +120,30 @@ describe("spécificités Académie", () => {
     assert.equal(manual.optional, true);
   });
 
+  it("publie les leçons rédigées de la Première E", async () => {
+    const subjects = await api("/api/grades/1ere/series/e/subjects");
+    assert.equal(subjects.status, 200);
+    assert.equal(subjects.body.data.filter((subject) => subject.contentReady).length, 12);
+    const maths = subjects.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(maths.courseSlug, "1ere-e-mathematiques");
+    assert.equal(maths.lessonCount, 79);
+
+    for (const slug of [
+      "construction-mecanique",
+      "mecanique-appliquee",
+      "technologie-et-fabrication-mecanique",
+      "automatismes-et-electrotechnique",
+    ]) {
+      const card = subjects.body.data.find((subject) => subject.slug === slug);
+      assert.equal(card.contentReady, true);
+      assert.equal(card.referenceStructure, true);
+      assert.match(card.description, /Structure de référence, non officielle/);
+    }
+
+    const manual = subjects.body.data.find((subject) => subject.slug === "travail-manuel-artisanat");
+    assert.equal(manual.contentReady, false);
+  });
+
   it("publie les leçons rédigées des Terminales D, E et TI", async () => {
     const cases = [
       { series: "d", subject: "svteehb", slug: "terminale-d-svteehb" },
