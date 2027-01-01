@@ -58,7 +58,7 @@ describe("cours et leçons", () => {
       assert.equal(academy.status, 200);
       assert.equal(academy.body.data.length, 1);
       assert.equal(academy.body.data[0].slug, "3e-mathematiques");
-      assert.equal(academy.body.data[0].contentReady, false);
+      assert.equal(academy.body.data[0].contentReady, true);
       assert.equal(academy.body.data[0].language, null);
       return;
     }
