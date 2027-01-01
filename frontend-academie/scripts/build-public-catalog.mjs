@@ -15,8 +15,12 @@ const packFiles = [
   "premiere-d-pack.json",
   "premiere-e-pack.json",
   "premiere-ti-pack.json",
+  "seconde-c-pack.json",
+  "seconde-e-pack.json",
+  "seconde-ti-pack.json",
   "5e-pack.json",
   "6e-pack.json",
+  "4e-pack.json",
   "3e-pack.json",
 ];
 const packs = await Promise.all(
