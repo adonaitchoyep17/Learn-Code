@@ -26,6 +26,34 @@ describe("spécificités Académie", () => {
     assert.doesNotMatch(terminale.description, /Année de détermination|épreuves anticipées/);
   });
 
+  it("publie les leçons de 6e sans série", async () => {
+    const grades = await api("/api/grades");
+    const sixieme = grades.body.data.find((grade) => grade.slug === "6e");
+    assert.equal(sixieme.cycle, "college");
+    assert.equal(sixieme.cycleLabel, "Premier cycle");
+    assert.equal(sixieme.exam, null);
+
+    const series = await api("/api/grades/6e/series");
+    assert.equal(series.status, 404);
+
+    const subjects = await api("/api/grades/6e/subjects");
+    assert.equal(subjects.status, 200);
+    assert.equal(subjects.body.data.length, 22);
+    assert.equal(subjects.body.data.filter((subject) => subject.contentReady).length, 22);
+
+    const maths = subjects.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(maths.courseSlug, "6e-mathematiques");
+    assert.equal(maths.contentReady, true);
+    assert.equal(maths.lessonCount, 75);
+    assert.match(maths.imageUrl, /^\/covers\/[a-z0-9-]+\.webp$/);
+
+    const course = await api("/api/courses/6e-mathematiques");
+    assert.equal(course.body.course.series, null);
+    assert.equal(course.body.lessons.length, 75);
+    const lesson = await api(`/api/lessons/${course.body.lessons[0].id}`);
+    assert.equal(lesson.body.lesson.courseSlug, "6e-mathematiques");
+  });
+
   it("publie les leçons de 5e sans série", async () => {
     const series = await api("/api/grades/5e/series");
     assert.equal(series.status, 404);
