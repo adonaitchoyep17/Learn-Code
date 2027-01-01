@@ -120,6 +120,27 @@ describe("spécificités Académie", () => {
     assert.equal(manual.optional, true);
   });
 
+  it("publie les leçons rédigées de la Première TI", async () => {
+    const subjects = await api("/api/grades/1ere/series/ti/subjects");
+    assert.equal(subjects.status, 200);
+    assert.equal(subjects.body.data.filter((subject) => subject.contentReady).length, 14);
+    const maths = subjects.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(maths.courseSlug, "1ere-ti-mathematiques");
+    assert.equal(maths.contentReady, true);
+    assert.equal(maths.lessonCount, 33);
+
+    const histoire = subjects.body.data.find((subject) => subject.slug === "histoire");
+    assert.equal(histoire.contentReady, true);
+    assert.equal(histoire.imageUrl, "/covers/francais.webp");
+
+    const course = await api("/api/courses/1ere-ti-histoire");
+    assert.equal(course.body.course.imageUrl, "/covers/francais.webp");
+    assert.equal(course.body.lessons.length > 0, true);
+
+    const manual = subjects.body.data.find((subject) => subject.slug === "travail-manuel-artisanat");
+    assert.equal(manual.contentReady, false);
+  });
+
   it("publie les leçons rédigées de la Première E", async () => {
     const subjects = await api("/api/grades/1ere/series/e/subjects");
     assert.equal(subjects.status, 200);

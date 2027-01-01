@@ -14,6 +14,7 @@ const packFiles = [
   "premiere-c-pack.json",
   "premiere-d-pack.json",
   "premiere-e-pack.json",
+  "premiere-ti-pack.json",
 ];
 const packs = await Promise.all(
   packFiles.map(async (file) =>

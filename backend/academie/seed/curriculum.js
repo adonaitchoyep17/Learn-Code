@@ -16,6 +16,7 @@ const PACKS = {
     c: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-c-pack.json"), "utf8")),
     d: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-d-pack.json"), "utf8")),
     e: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-e-pack.json"), "utf8")),
+    ti: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-ti-pack.json"), "utf8")),
   },
 };
 
@@ -47,6 +48,9 @@ const COVER_BY_SUBJECT = {
   "informatique-fondamentale": "/covers/informatique.webp",
   programmation: "/covers/informatique.webp",
   "systeme-d-information": "/covers/informatique.webp",
+  "algorithmique-et-programmation": "/covers/informatique.webp",
+  "maintenance-et-multimedia": "/covers/informatique.webp",
+  "cultures-nationales": "/covers/francais.webp",
   "reseaux-internet-et-securite-informatique": "/covers/informatique.webp",
   "automatismes-et-electrotechnique": "/covers/informatique.webp",
   francais: "/covers/francais.webp",
