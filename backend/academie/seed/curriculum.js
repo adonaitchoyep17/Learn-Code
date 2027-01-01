@@ -18,6 +18,8 @@ const PACKS = {
     e: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-e-pack.json"), "utf8")),
     ti: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-ti-pack.json"), "utf8")),
   },
+  "5e": JSON.parse(readFileSync(path.join(dir, "curriculum/5e-pack.json"), "utf8")),
+  "6e": JSON.parse(readFileSync(path.join(dir, "curriculum/6e-pack.json"), "utf8")),
 };
 
 const EXISTING_COVERS = new Set([
@@ -123,8 +125,10 @@ function lessonCount(outline) {
 }
 
 function packCourse(grade, series, subjectSlug) {
-  const pack = PACKS[grade]?.[series];
-  if (!pack) return null;
+  const gradePacks = PACKS[grade];
+  if (!gradePacks) return null;
+  const pack = series ? gradePacks[series] : gradePacks;
+  if (!pack?.courses) return null;
   return pack.courses.find((course) => course.subjectSlug === subjectSlug) || null;
 }
 
@@ -144,20 +148,20 @@ function buildCourse(grade, series, subject) {
     return {
       slug,
       title: ready.title || title,
-      description: isReferenceStructure(grade.slug, series.slug, subject.slug)
+      description: isReferenceStructure(grade.slug, series?.slug || null, subject.slug)
         ? referenceDescription(ready.description, grade.slug)
         : ready.description,
       level: ready.level || "avance",
       imageUrl: coverFor(subject.slug, ready.imageUrl),
       track: "academie",
       grade: grade.slug,
-      series: series.slug,
+      series: series?.slug || null,
       subject: subject.slug,
       language: null,
       durationMinutes: ready.durationMinutes,
       optional: Boolean(subject.optional),
       contentReady: true,
-      referenceStructure: isReferenceStructure(grade.slug, series.slug, subject.slug),
+      referenceStructure: isReferenceStructure(grade.slug, series?.slug || null, subject.slug),
       outline,
       lessons: ready.lessons.map((lesson, index, all) => ({
         title: lesson.title,

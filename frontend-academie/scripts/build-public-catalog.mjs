@@ -15,6 +15,8 @@ const packFiles = [
   "premiere-d-pack.json",
   "premiere-e-pack.json",
   "premiere-ti-pack.json",
+  "5e-pack.json",
+  "6e-pack.json",
 ];
 const packs = await Promise.all(
   packFiles.map(async (file) =>
@@ -26,7 +28,7 @@ const packs = await Promise.all(
 
 const ready = new Set(
   packs.flatMap((pack) =>
-    pack.courses.map((course) => `${pack.grade}:${pack.series}:${course.subjectSlug}`),
+    pack.courses.map((course) => `${pack.grade}:${pack.series || ""}:${course.subjectSlug}`),
   ),
 );
 

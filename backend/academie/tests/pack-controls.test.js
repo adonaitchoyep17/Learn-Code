@@ -46,7 +46,7 @@ function visitQuiz(quiz, where, issues) {
 describe("contenus des packs", () => {
   it("refuse les caractères de contrôle dans les leçons et les quiz", async () => {
     const files = (await readdir(curriculumDir)).filter((file) => file.endsWith("-pack.json"));
-    for (const required of ["premiere-c-pack.json", "premiere-d-pack.json", "premiere-e-pack.json", "premiere-ti-pack.json"]) {
+    for (const required of ["premiere-c-pack.json", "premiere-d-pack.json", "premiere-e-pack.json", "premiere-ti-pack.json", "5e-pack.json", "6e-pack.json"]) {
       assert.ok(files.includes(required), required);
     }
     assert.ok(files.length >= 6);
