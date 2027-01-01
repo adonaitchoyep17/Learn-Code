@@ -86,19 +86,41 @@ describe("spécificités Académie", () => {
     assert.equal(optional.contentReady, true);
   });
 
-  it("liste les matières officielles de 3e, sans leçon rédigée", async () => {
+  it("publie les leçons de 3e et laisse les options sans contenu", async () => {
+    const grades = await api("/api/grades");
+    const troisieme = grades.body.data.find((grade) => grade.slug === "3e");
+    assert.equal(troisieme.exam, "BEPC");
+    assert.equal(troisieme.cycle, "college");
+
+    const series = await api("/api/grades/3e/series");
+    assert.equal(series.status, 404);
+
     const result = await api("/api/grades/3e/subjects");
     assert.equal(result.status, 200);
-    assert.ok(result.body.data.length > 6);
+    assert.equal(result.body.data.length, 28);
+    assert.equal(result.body.data.filter((subject) => subject.contentReady).length, 12);
+
     const maths = result.body.data.find((subject) => subject.slug === "mathematiques");
     assert.equal(maths.courseSlug, "3e-mathematiques");
-    assert.equal(maths.contentReady, false);
-    assert.ok(maths.lessonCount > 0);
+    assert.equal(maths.contentReady, true);
+    assert.equal(maths.lessonCount, 49);
+    assert.match(maths.imageUrl, /^\/covers\/[a-z0-9-]+\.webp$/);
+
     const course = await api("/api/courses/3e-mathematiques");
     assert.equal(course.status, 200);
-    assert.equal(course.body.course.contentReady, false);
-    assert.equal(course.body.lessons.length, 0);
-    assert.ok(course.body.course.outline.length > 0);
+    assert.equal(course.body.course.series, null);
+    assert.equal(course.body.course.contentReady, true);
+    assert.equal(course.body.lessons.length, 49);
+    const lesson = await api(`/api/lessons/${course.body.lessons[0].id}`);
+    assert.equal(lesson.body.lesson.courseSlug, "3e-mathematiques");
+
+    const option = result.body.data.find((subject) => subject.slug === "latin");
+    assert.equal(option.optional, true);
+    assert.equal(option.contentReady, false);
+    const optionCourse = await api("/api/courses/3e-latin");
+    assert.equal(optionCourse.body.course.contentReady, false);
+    assert.equal(optionCourse.body.lessons.length, 0);
+    assert.ok(optionCourse.body.course.outline.length > 0);
   });
 
   it("liste les séries de Terminale puis les matières de la série C", async () => {
