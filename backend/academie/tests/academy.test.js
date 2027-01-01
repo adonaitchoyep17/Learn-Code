@@ -86,6 +86,49 @@ describe("spécificités Académie", () => {
     assert.equal(optional.contentReady, true);
   });
 
+  it("publie les leçons de 4e et laisse les options sans contenu", async () => {
+    const grades = await api("/api/grades");
+    const quatrieme = grades.body.data.find((grade) => grade.slug === "4e");
+    assert.equal(quatrieme.exam, null);
+    assert.equal(quatrieme.cycle, "college");
+
+    const series = await api("/api/grades/4e/series");
+    assert.equal(series.status, 404);
+
+    const result = await api("/api/grades/4e/subjects");
+    assert.equal(result.status, 200);
+    assert.equal(result.body.data.length, 29);
+    assert.equal(result.body.data.filter((subject) => subject.contentReady).length, 12);
+
+    const maths = result.body.data.find((subject) => subject.slug === "mathematiques");
+    assert.equal(maths.courseSlug, "4e-mathematiques");
+    assert.equal(maths.contentReady, true);
+    assert.equal(maths.lessonCount, 48);
+    assert.match(maths.imageUrl, /^\/covers\/[a-z0-9-]+\.webp$/);
+
+    const course = await api("/api/courses/4e-mathematiques");
+    assert.equal(course.status, 200);
+    assert.equal(course.body.course.series, null);
+    assert.equal(course.body.course.contentReady, true);
+    assert.equal(course.body.lessons.length, 48);
+    const lesson = await api(`/api/lessons/${course.body.lessons[0].id}`);
+    assert.equal(lesson.body.lesson.courseSlug, "4e-mathematiques");
+    assert.ok(lesson.body.lesson.content.length > 40);
+    const quizLesson = course.body.lessons.find((entry) => entry.hasQuiz);
+    const quiz = await api(`/api/lessons/${quizLesson.id}/quiz`);
+    assert.equal(quiz.status, 200);
+    assert.equal(quiz.body.quiz.questions.length, 10);
+    assert.equal(quiz.body.quiz.questions[0].choices.length, 4);
+
+    const option = result.body.data.find((subject) => subject.slug === "latin");
+    assert.equal(option.optional, true);
+    assert.equal(option.contentReady, false);
+    const optionCourse = await api("/api/courses/4e-latin");
+    assert.equal(optionCourse.body.course.contentReady, false);
+    assert.equal(optionCourse.body.lessons.length, 0);
+    assert.ok(optionCourse.body.course.outline.length > 0);
+  });
+
   it("publie les leçons de 3e et laisse les options sans contenu", async () => {
     const grades = await api("/api/grades");
     const troisieme = grades.body.data.find((grade) => grade.slug === "3e");
@@ -147,6 +190,62 @@ describe("spécificités Académie", () => {
     assert.equal(quiz.status, 200);
     assert.ok(quiz.body.quiz.questions.length >= 1);
     assert.equal(quiz.body.quiz.questions[0].choices[0].correct, undefined);
+  });
+
+  it("publie les leçons rédigées des Secondes C, E et TI", async () => {
+    const grades = await api("/api/grades");
+    const seconde = grades.body.data.find((grade) => grade.slug === "2nde");
+    assert.equal(seconde.exam, null);
+    assert.equal(seconde.cycleLabel, "Second cycle");
+
+    const series = await api("/api/grades/2nde/series");
+    assert.equal(series.status, 200);
+    assert.equal(series.body.data.some((item) => item.slug === "d"), false);
+
+    const cases = [
+      { series: "c", ready: 10, subject: "mathematiques", slug: "2nde-c-mathematiques", lessons: 39, option: "travail-manuel-artisanat" },
+      { series: "e", ready: 7, subject: "mathematiques", slug: "2nde-e-mathematiques", lessons: 39, option: null },
+      { series: "ti", ready: 3, subject: "anglais", slug: "2nde-ti-anglais", lessons: 59, option: "travail-manuel-artisanat" },
+    ];
+
+    for (const item of cases) {
+      const subjects = await api(`/api/grades/2nde/series/${item.series}/subjects`);
+      assert.equal(subjects.status, 200);
+      assert.equal(subjects.body.data.filter((subject) => subject.contentReady).length, item.ready);
+
+      const card = subjects.body.data.find((subject) => subject.slug === item.subject);
+      assert.equal(card.courseSlug, item.slug);
+      assert.equal(card.contentReady, true);
+      assert.equal(card.lessonCount, item.lessons);
+      assert.match(card.imageUrl, /^\/covers\/[a-z0-9-]+\.webp$/);
+
+      const course = await api(`/api/courses/${item.slug}`);
+      assert.equal(course.status, 200);
+      assert.equal(course.body.course.grade, "2nde");
+      assert.equal(course.body.course.series, item.series);
+      assert.equal(course.body.course.contentReady, true);
+      assert.equal(course.body.lessons.length, item.lessons);
+      const lesson = await api(`/api/lessons/${course.body.lessons[0].id}`);
+      assert.equal(lesson.status, 200);
+      assert.equal(lesson.body.lesson.courseSlug, item.slug);
+      assert.ok(lesson.body.lesson.content.length > 40);
+      const quizLesson = course.body.lessons.find((entry) => entry.hasQuiz);
+      const quiz = await api(`/api/lessons/${quizLesson.id}/quiz`);
+      assert.equal(quiz.status, 200);
+      assert.equal(quiz.body.quiz.questions.length, 10);
+      assert.equal(quiz.body.quiz.questions[0].choices.length, 4);
+      assert.equal(quiz.body.quiz.questions[0].choices[0].correct, undefined);
+
+      if (item.option) {
+        const manual = subjects.body.data.find((subject) => subject.slug === item.option);
+        assert.equal(manual.contentReady, false);
+        assert.equal(manual.optional, true);
+        const manualCourse = await api(`/api/courses/2nde-${item.series}-${item.option}`);
+        assert.equal(manualCourse.body.course.contentReady, false);
+        assert.equal(manualCourse.body.lessons.length, 0);
+        assert.ok(manualCourse.body.course.outline.length > 0);
+      }
+    }
   });
 
   it("publie les leçons rédigées de la Première C", async () => {
