@@ -19,8 +19,12 @@ const PACKS = {
     ti: JSON.parse(readFileSync(path.join(dir, "curriculum/premiere-ti-pack.json"), "utf8")),
   },
   "2nde": {
+    a: JSON.parse(readFileSync(path.join(dir, "curriculum/seconde-a-pack.json"), "utf8")),
+    abi: JSON.parse(readFileSync(path.join(dir, "curriculum/seconde-abi-pack.json"), "utf8")),
+    ac: JSON.parse(readFileSync(path.join(dir, "curriculum/seconde-ac-pack.json"), "utf8")),
     c: JSON.parse(readFileSync(path.join(dir, "curriculum/seconde-c-pack.json"), "utf8")),
     e: JSON.parse(readFileSync(path.join(dir, "curriculum/seconde-e-pack.json"), "utf8")),
+    sh: JSON.parse(readFileSync(path.join(dir, "curriculum/seconde-sh-pack.json"), "utf8")),
     ti: JSON.parse(readFileSync(path.join(dir, "curriculum/seconde-ti-pack.json"), "utf8")),
   },
   "5e": JSON.parse(readFileSync(path.join(dir, "curriculum/5e-pack.json"), "utf8")),

@@ -192,7 +192,7 @@ describe("spécificités Académie", () => {
     assert.equal(quiz.body.quiz.questions[0].choices[0].correct, undefined);
   });
 
-  it("publie les leçons rédigées des Secondes C, E et TI", async () => {
+  it("publie les leçons rédigées des Secondes", async () => {
     const grades = await api("/api/grades");
     const seconde = grades.body.data.find((grade) => grade.slug === "2nde");
     assert.equal(seconde.exam, null);
@@ -206,6 +206,10 @@ describe("spécificités Académie", () => {
       { series: "c", ready: 10, subject: "mathematiques", slug: "2nde-c-mathematiques", lessons: 39, option: "travail-manuel-artisanat" },
       { series: "e", ready: 7, subject: "mathematiques", slug: "2nde-e-mathematiques", lessons: 39, option: null },
       { series: "ti", ready: 3, subject: "anglais", slug: "2nde-ti-anglais", lessons: 59, option: "travail-manuel-artisanat" },
+      { series: "sh", ready: 11, subject: "mathematiques", slug: "2nde-sh-mathematiques", lessons: 23, option: "langues-nationales" },
+      { series: "a", ready: 12, subject: "mathematiques", slug: "2nde-a-mathematiques", lessons: 23, option: "allemand" },
+      { series: "abi", ready: 11, subject: "literature-awareness", slug: "2nde-abi-literature-awareness", lessons: 24, option: "allemand" },
+      { series: "ac", ready: 10, subject: "histoire-du-cinema", slug: "2nde-ac-histoire-du-cinema", lessons: 20, option: "langues-nationales" },
     ];
 
     for (const item of cases) {
