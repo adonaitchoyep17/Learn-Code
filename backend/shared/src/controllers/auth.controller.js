@@ -110,6 +110,10 @@ export async function login(req, res) {
     throw errors.unauthorized("E-mail ou mot de passe incorrect.");
   }
 
+  if (userRow.suspended_at) {
+    throw errors.forbidden("Compte suspendu.");
+  }
+
   if (isLocked(userRow)) {
     await insertLoginEvent({
       userId: userRow.id,
@@ -165,6 +169,9 @@ export async function verifyTwoFactor(req, res) {
   const userRow = await findAuthUserById(Number(payload.sub));
   if (!userRow || !userRow.totp_enabled || !userRow.totp_secret_enc) {
     throw errors.unauthorized("Jeton 2FA invalide ou expiré.");
+  }
+  if (userRow.suspended_at) {
+    throw errors.forbidden("Compte suspendu.");
   }
   if (isLocked(userRow)) {
     throw errors.unauthorized("Compte temporairement verrouillé. Réessaie plus tard.");

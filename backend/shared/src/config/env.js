@@ -100,6 +100,13 @@ export const env = {
   netlifySiteUrl: process.env.NETLIFY_SITE_URL || "",
   cronSecret: process.env.CRON_SECRET || "",
   allowDemoSeed: process.env.ALLOW_DEMO_SEED === "true",
+  adminEmails: String(process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+  chatMessageMaxLength: Math.min(500, Math.max(40, readNumber(process.env.CHAT_MESSAGE_MAX_LENGTH, 500))),
+  chatRateLimitWindowMs: readNumber(process.env.CHAT_RATE_LIMIT_WINDOW_MS, 30_000),
+  chatRateLimitMax: readNumber(process.env.CHAT_RATE_LIMIT_MAX, 8),
   seedDataPath: process.env.SEED_DATA_PATH || "",
   db: {
     host: process.env.DB_HOST || "127.0.0.1",

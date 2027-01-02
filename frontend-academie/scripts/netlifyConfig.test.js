@@ -30,6 +30,10 @@ describe("configuration Netlify Académie", () => {
     for (const route of [
       "/tableau-de-bord",
       "/tableau-de-bord/",
+      "/chat",
+      "/chat/",
+      "/admin/chat",
+      "/admin/chat/",
       "/:level/:subject/lecons/:lessonId",
       "/:level/:subject/lecons/:lessonId/",
       "/:level/:subject/lecons/:lessonId/quiz",
@@ -51,6 +55,10 @@ describe("configuration Netlify Académie", () => {
         "/:level/:series/:subject/lecons/:lessonId/quiz/  /spa.html  200",
         "/:level/:series/:subject/lecons/:lessonId  /spa.html  200",
         "/:level/:series/:subject/lecons/:lessonId/  /spa.html  200",
+        "/chat  /spa.html  200",
+        "/chat/  /spa.html  200",
+        "/admin/chat  /spa.html  200",
+        "/admin/chat/  /spa.html  200",
       ].join("\n"),
     );
   });

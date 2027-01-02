@@ -3,12 +3,12 @@ import { query } from "../config/db.js";
 const USER_AUTH_COLUMNS = `
   id, name, email, password_hash, role, grade, series, created_at, updated_at,
   totp_enabled, totp_secret_enc, totp_pending_secret_enc, token_version,
-  failed_login_count, locked_until, password_changed_at, last_login_at
+  failed_login_count, locked_until, password_changed_at, last_login_at, suspended_at
 `;
 
 const USER_PUBLIC_COLUMNS = `
   id, name, email, role, grade, series, created_at, updated_at,
-  totp_enabled, password_changed_at, last_login_at, token_version
+  totp_enabled, password_changed_at, last_login_at, token_version, suspended_at
 `;
 
 export async function findUserByEmail(email) {
