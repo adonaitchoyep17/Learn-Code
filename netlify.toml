@@ -1,0 +1,26 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Learn & Code — site vitrine Académie (frontend/, PR #9, commit 19462c0)
+# Équivalent Netlify de frontend/vercel.json
+# Fichier à la racine : `base = "frontend"` n'est lu que dans un netlify.toml racine.
+# Si ce fichier était dans frontend/ alors que l'UI a déjà base = frontend,
+# Netlify chercherait frontend/frontend.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-rXLRtRLuvEzFezWD8f/wF1UTJMvie9MUKTq13Y1HVm8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://learn-code-app-opal.vercel.app; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
