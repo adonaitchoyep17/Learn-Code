@@ -32,11 +32,17 @@ jobs:
       - name: Test Académie
         run: npm run test:frontend-academie
 
+      - name: Test admin Académie
+        run: npm run test:admin-academie
+
       - name: Build Learn & Code
         run: npm run build:frontend
 
       - name: Build Académie
         run: npm run build:academie
+
+      - name: Build admin Académie
+        run: npm run build:admin-academie
 
   backend:
     name: Backend

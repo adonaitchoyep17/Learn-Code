@@ -49,7 +49,7 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || origin === env.frontendUrl) {
+        if (!origin || env.frontendUrls.includes(origin)) {
           callback(null, true);
           return;
         }

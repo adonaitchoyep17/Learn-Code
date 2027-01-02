@@ -92,6 +92,7 @@ export default function DashboardPage() {
             <Link to="/tableau-de-bord" aria-current="page">
               Tableau de bord
             </Link>
+            <Link to="/chat">Chat de classe</Link>
             <p className="side-group">Mes matières</p>
             {subjects.map((subject) => (
               <Link key={subject.courseSlug} className={SUBJECT_CLASS[subject.subject] || ""} to={user?.series ? `/${subject.grade || user?.grade}/${user.series}/${subject.slug}` : `/${subject.grade || user?.grade}/${subject.slug}`}>
@@ -124,6 +125,9 @@ export default function DashboardPage() {
                   to={user?.grade ? (user.series ? `/${user.grade}/${user.series}` : `/${user.grade}`) : "/"}
                 >
                   Ma classe
+                </Link>
+                <Link className="btn btn-secondary" to="/chat">
+                  Chat de classe
                 </Link>
               </div>
             </section>

@@ -44,6 +44,8 @@ const serviceDefaults = SERVICE_DEFAULTS[serviceId] || {
 
 const frontendUrl =
   process.env.FRONTEND_URL || process.env.CORS_ORIGIN || serviceDefaults.frontendUrl;
+const adminFrontendUrl = String(process.env.ADMIN_FRONTEND_URL || "").replace(/\/$/, "");
+const frontendUrls = [...new Set([frontendUrl, adminFrontendUrl].filter(Boolean))];
 
 const nodeEnv = process.env.NODE_ENV || "development";
 
@@ -80,6 +82,7 @@ export const env = {
   totpIssuer: process.env.TOTP_ISSUER || serviceDefaults.totpIssuer,
   port: readNumber(process.env.PORT, serviceDefaults.port),
   frontendUrl,
+  frontendUrls,
   corsOrigin: frontendUrl,
   jwtSecret: process.env.JWT_SECRET || "",
   jwtIssuer: process.env.JWT_ISSUER || serviceDefaults.jwtIssuer,
@@ -100,6 +103,13 @@ export const env = {
   netlifySiteUrl: process.env.NETLIFY_SITE_URL || "",
   cronSecret: process.env.CRON_SECRET || "",
   allowDemoSeed: process.env.ALLOW_DEMO_SEED === "true",
+  adminEmails: String(process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+  chatMessageMaxLength: Math.min(500, Math.max(40, readNumber(process.env.CHAT_MESSAGE_MAX_LENGTH, 500))),
+  chatRateLimitWindowMs: readNumber(process.env.CHAT_RATE_LIMIT_WINDOW_MS, 30_000),
+  chatRateLimitMax: readNumber(process.env.CHAT_RATE_LIMIT_MAX, 8),
   seedDataPath: process.env.SEED_DATA_PATH || "",
   db: {
     host: process.env.DB_HOST || "127.0.0.1",

@@ -11,6 +11,7 @@ import progressRoutes from "./progress.routes.js";
 import statsRoutes from "./stats.routes.js";
 import adminRoutes from "./admin.routes.js";
 import academyRoutes from "./academy.routes.js";
+import chatRoutes from "./chat.routes.js";
 
 const router = Router();
 
@@ -26,6 +27,7 @@ router.use(statsRoutes);
 router.use(adminRoutes);
 if (env.serviceId === "academie") {
   router.use(academyRoutes);
+  router.use(chatRoutes);
 }
 
 export default router;

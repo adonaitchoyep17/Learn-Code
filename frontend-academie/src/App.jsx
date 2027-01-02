@@ -5,6 +5,7 @@ import AcademyLessonPage from "./pages/AcademyLessonPage.jsx";
 import AcademyLevelPage from "./pages/AcademyLevelPage.jsx";
 import AcademyQuizPage from "./pages/AcademyQuizPage.jsx";
 import AcademySubjectPage from "./pages/AcademySubjectPage.jsx";
+import ChatPage from "./pages/ChatPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -23,6 +24,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="chat"
+          element={
+            <ProtectedRoute>
+              <ChatPage />
             </ProtectedRoute>
           }
         />

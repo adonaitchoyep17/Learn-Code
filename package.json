@@ -7,6 +7,7 @@
   "workspaces": [
     "frontend",
     "frontend-academie",
+    "frontend-admin-academie",
     "backend/shared",
     "backend/learncode",
     "backend/academie"
@@ -18,9 +19,11 @@
     "dev:academie": "npm run dev -w academie-api",
     "dev:frontend": "npm run dev -w frontend",
     "dev:frontend-academie": "npm run dev -w frontend-academie",
+    "dev:admin-academie": "npm run dev -w frontend-admin-academie",
     "build": "npm run build -w frontend && npm run build -w frontend-academie",
     "build:frontend": "npm run build -w frontend",
     "build:academie": "npm run build -w frontend-academie",
+    "build:admin-academie": "npm run build -w frontend-admin-academie",
     "lint": "npm run lint -w @learn-code/api-core",
     "test": "npm run test:backend && npm run test:frontend && npm run test:frontend-academie",
     "test:backend": "npm run test:learncode && npm run test:academie && npm run test:isolation",
@@ -29,6 +32,7 @@
     "test:isolation": "node --test --test-concurrency=1 backend/tests/isolation.test.js",
     "test:frontend": "npm run test -w frontend",
     "test:frontend-academie": "npm run test -w frontend-academie",
+    "test:admin-academie": "npm run test -w frontend-admin-academie",
     "migrate": "npm run migrate:learncode && npm run migrate:academie",
     "migrate:learncode": "npm run migrate -w learncode-api",
     "migrate:academie": "npm run migrate -w academie-api",

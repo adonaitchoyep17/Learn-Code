@@ -46,6 +46,10 @@ async function loadUserFromToken(token) {
     await touchSession(payload.sid);
   }
 
+  if (userRow.suspended_at) {
+    throw errors.forbidden("Compte suspendu.");
+  }
+
   const user = toPublicUser(userRow);
   user.tokenVersion = Number(userRow.token_version ?? 0);
   return { user, sessionId: payload.sid || null };

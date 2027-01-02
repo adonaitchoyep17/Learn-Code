@@ -1,0 +1,178 @@
+/* ==========================================================================
+   L'Académie — tokens de design (jour / nuit)
+   À importer avant index.css. Thème piloté comme aujourd'hui par
+   data-theme="day" | "night" sur <html>. Polices : voir fonts/ et @font-face
+   dans mockups/mockups.css (Fraunces + Outfit, fichiers woff2 locaux).
+   Tous les contrastes sont calculés dans direction-design.md.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-italic-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("/fonts/outfit-latin-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="day"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #F6F2FB;            /* fond de page, lilas très clair */
+  --surface: #FFFFFF;       /* cartes, navigation */
+  --surface-2: #EFE9F7;     /* blocs doux, champs, pistes de progression */
+  --surface-inverse: #1E1529; /* pied de page, panneaux sombres */
+
+  /* Texte */
+  --text: #241A33;          /* texte principal, aubergine */
+  --muted: #5E5470;         /* texte secondaire */
+  --text-inverse: #F3EEF9;
+  --muted-inverse: #C9BEDA;
+
+  /* Marque */
+  --primary: #5B3A9E;       /* violet prune : boutons, liens, focus */
+  --primary-hover: #4A2D86;
+  --primary-contrast: #FFFFFF;
+  --primary-soft: #E4D9FB;  /* fond lilas des badges */
+  --accent: #CDEB6A;        /* citron vert : surlignages, signet du logo */
+  --accent-contrast: #241A33;
+  --highlight: #C2412D;     /* corail : traits dessinés, soulignements */
+  --marker: #F6D77A;        /* beurre : surligneur de mots-clés */
+
+  /* Traits */
+  --border: #E3DBEF;        /* séparateurs décoratifs */
+  --border-strong: #8A7DA3; /* contour des champs et contrôles (>= 3:1) */
+
+  /* États */
+  --success: #1F6B45;
+  --success-soft: #D3F1E4;
+  --danger: #A3263A;
+  --danger-soft: #FFDCD3;
+  --focus: #5B3A9E;
+
+  /* Matières : fond teinté / encre */
+  --subj-maths-bg: #E4D9FB;  --subj-maths-ink: #4A2E8A;
+  --subj-pc-bg: #FFDCD3;     --subj-pc-ink: #9A3322;
+  --subj-svt-bg: #D3F1E4;    --subj-svt-ink: #1C6240;
+  --subj-info-bg: #E6F6B8;   --subj-info-ink: #3F5410;
+  --subj-fr-bg: #FBEBB8;     --subj-fr-ink: #6E4E08;
+  --subj-ang-bg: #D6ECFA;    --subj-ang-ink: #1B5578;
+
+  /* Cycles */
+  --cycle-college-bg: #E4D9FB; --cycle-college-ink: #4A2E8A;
+  --cycle-lycee-bg: #FFDCD3;    --cycle-lycee-ink: #9A3322;
+
+  /* Élévation */
+  --shadow-sm: 0 1px 2px rgba(36, 26, 51, 0.06), 0 2px 8px rgba(36, 26, 51, 0.05);
+  --shadow-md: 0 10px 30px rgba(63, 40, 110, 0.10);
+  --shadow-lg: 0 24px 60px rgba(63, 40, 110, 0.16);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+
+  --bg: #17111F;
+  --surface: #241A31;
+  --surface-2: #2E2239;
+  --surface-inverse: #0F0B15;
+
+  --text: #F3EEF9;
+  --muted: #BDB2CC;
+  --text-inverse: #F3EEF9;
+  --muted-inverse: #C9BEDA;
+
+  --primary: #C9B6FF;
+  --primary-hover: #D9CBFF;
+  --primary-contrast: #1B1226;
+  --primary-soft: #3A2C55;
+  --accent: #CDEB6A;
+  --accent-contrast: #241A33;
+  --highlight: #FF9A85;
+  --marker: #6B5A22;
+
+  --border: #3A2E4A;
+  --border-strong: #7D6E94;
+
+  --success: #86D9A8;
+  --success-soft: #1E3B31;
+  --danger: #FFA3AE;
+  --danger-soft: #4A2A26;
+  --focus: #CDEB6A;
+
+  --subj-maths-bg: #3A2C55;  --subj-maths-ink: #D6C8FF;
+  --subj-pc-bg: #4A2A26;     --subj-pc-ink: #FFB5A6;
+  --subj-svt-bg: #1E3B31;    --subj-svt-ink: #9BE3BE;
+  --subj-info-bg: #2F3A1C;   --subj-info-ink: #D8F08A;
+  --subj-fr-bg: #3F351C;     --subj-fr-ink: #F3D98A;
+  --subj-ang-bg: #1E3446;    --subj-ang-ink: #A6D8F5;
+
+  --cycle-college-bg: #3A2C55; --cycle-college-ink: #D6C8FF;
+  --cycle-lycee-bg: #4A2A26;   --cycle-lycee-ink: #FFB5A6;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --nav-bg: rgba(36, 26, 49, 0.92);
+}
+
+:root {
+  /* Typographie */
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-body: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --fraunces-display: "opsz" 144, "SOFT" 40, "WONK" 1;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.9375rem;  /* 15 */
+  --text-md: 1.0625rem;  /* 17, corps */
+  --text-lg: 1.25rem;    /* 20 */
+  --text-xl: 1.5rem;     /* 24 */
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+  --text-hero: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+
+  /* Rayons */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-xl: 36px;
+  --radius-pill: 999px;
+  --radius-arch: 999px 999px var(--radius-lg) var(--radius-lg);
+
+  /* Espacements (base 4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Mise en page */
+  --container: 1180px;
+  --gutter: 24px;
+  --nav-height: 68px;
+
+  /* Mouvement */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+}

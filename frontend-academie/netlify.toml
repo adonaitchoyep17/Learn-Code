@@ -24,6 +24,16 @@
   status = 200
 
 [[redirects]]
+  from = "/chat"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
+  from = "/chat/"
+  to = "/spa.html"
+  status = 200
+
+[[redirects]]
   from = "/:level/:subject/lecons/:lessonId/quiz"
   to = "/spa.html"
   status = 200

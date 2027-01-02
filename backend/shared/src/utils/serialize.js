@@ -1,4 +1,12 @@
+import { env } from "../config/env.js";
 import { isReferenceStructure } from "./constants.js";
+
+export function effectiveRole(row) {
+  if (row.role === "admin") return "admin";
+  const email = String(row.email || "").trim().toLowerCase();
+  if (email && env.adminEmails.includes(email)) return "admin";
+  return row.role;
+}
 
 export function toIso(value) {
   if (!value) return null;
@@ -11,7 +19,8 @@ export function toPublicUser(row) {
     id: row.id,
     name: row.name,
     email: row.email,
-    role: row.role,
+    role: effectiveRole(row),
+    suspended: Boolean(row.suspended_at),
     grade: row.grade ?? null,
     series: row.series ?? null,
     twoFactorEnabled: Boolean(row.totp_enabled),
