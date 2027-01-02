@@ -58,6 +58,15 @@ export function applySeo(seo) {
   upsertMeta('meta[name="twitter:description"]', { name: "twitter:description", content: description });
   upsertMeta('meta[name="twitter:image"]', { name: "twitter:image", content: image });
   upsertJsonLd(seo.jsonLd || []);
+  document.head.querySelectorAll('link[rel="preload"][data-academie-fond]').forEach((node) => node.remove());
+  if (seo.preload) {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = seo.preload;
+    link.dataset.academieFond = "1";
+    document.head.appendChild(link);
+  }
 }
 
 export default function Seo(props) {
@@ -70,6 +79,7 @@ export default function Seo(props) {
     type: props.type,
     noindex: props.noindex,
     jsonLd: props.jsonLd,
+    preload: props.preload,
   };
 
   if (bag) bag.current = seo;
@@ -77,7 +87,7 @@ export default function Seo(props) {
   useEffect(() => {
     applySeo(seo);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seo.title, seo.description, seo.path, seo.noindex, JSON.stringify(seo.jsonLd || [])]);
+  }, [seo.title, seo.description, seo.path, seo.noindex, seo.preload, JSON.stringify(seo.jsonLd || [])]);
 
   return null;
 }

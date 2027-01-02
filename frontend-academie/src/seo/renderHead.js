@@ -38,6 +38,7 @@ export function renderHead(seo) {
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
     <meta name="twitter:image" content="${escapeHtml(image)}" />
+    ${seo?.preload ? `<link rel="preload" as="image" href="${escapeHtml(seo.preload)}" />` : ""}
     ${jsonLd}
   `;
 }

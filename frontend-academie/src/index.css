@@ -223,6 +223,49 @@ button { font: inherit; }
 .crumbs .sep { opacity: 0.6; }
 
 /* ---------- Page classe : cartes matières ---------- */
+.page-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) auto;
+  gap: 24px;
+  align-items: end;
+  min-height: 280px;
+  margin-top: 18px;
+  padding: 36px 40px;
+  border-radius: var(--radius-xl, 28px);
+  overflow: hidden;
+  background-color: var(--surface);
+  background-image: var(--fond);
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  aspect-ratio: 16 / 7;
+}
+.page-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 48%, transparent 72%);
+  pointer-events: none;
+}
+.page-banner-copy, .page-banner-aside { position: relative; z-index: 1; }
+.page-banner h1 { font-size: var(--text-3xl); margin-top: 12px; }
+.page-banner .lede { margin-top: 10px; color: var(--text); font-size: 1.12rem; max-width: 46ch; }
+.page-banner { border: 1px solid var(--border); }
+.page-banner.tone-college { border-left: 6px solid var(--cycle-college-ink); }
+.page-banner.tone-lycee { border-left: 6px solid var(--cycle-lycee-ink); }
+.page-banner.s-maths { border-left: 6px solid var(--subj-maths-ink); }
+.page-banner.s-pc { border-left: 6px solid var(--subj-pc-ink); }
+.page-banner.s-svt { border-left: 6px solid var(--subj-svt-ink); }
+.page-banner.s-info { border-left: 6px solid var(--subj-info-ink); }
+.page-banner.s-fr { border-left: 6px solid var(--subj-fr-ink); }
+.page-banner.s-ang { border-left: 6px solid var(--subj-ang-ink); }
+[data-theme="night"] .page-banner.has-fond::before {
+  background: linear-gradient(90deg, rgba(15, 11, 21, 0.92) 0%, rgba(15, 11, 21, 0.58) 46%, rgba(15, 11, 21, 0.12) 74%);
+}
+[data-theme="night"] .page-banner h1,
+[data-theme="night"] .page-banner .lede { color: #F3EEF9; }
+.lesson-panel-solo { grid-template-columns: 1fr; margin-top: 28px; }
 .page-head { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding: 22px 0 8px; }
 .page-head h1 { font-size: var(--text-3xl); margin-top: 12px; }
 .page-head .lede { margin-top: 10px; color: var(--muted); font-size: 1.12rem; max-width: 56ch; }
@@ -550,7 +593,36 @@ body.mobile .float-chip { bottom: -54px; }
   .nav-links, .nav-actions .btn, .nav-actions .login { display: none; }
   .nav-toggle { display: inline-flex; }
   .nav-actions { margin-left: auto; }
-  .hero, .auth, .lesson-panel, .dash, .page-head, .cta-band { grid-template-columns: 1fr; }
+  .hero, .auth, .lesson-panel, .dash, .page-head, .page-banner, .cta-band { grid-template-columns: 1fr; }
+  .page-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: 0;
+    background-image: none;
+    background-color: var(--bg);
+  }
+  .page-banner.has-fond::before { display: none; }
+  .page-banner.has-fond::after {
+    content: "";
+    display: block;
+    order: -1;
+    height: 200px;
+    background-image: var(--fond);
+    background-size: cover;
+    background-position: right center;
+    background-repeat: no-repeat;
+  }
+  .page-banner-copy, .page-banner-aside {
+    padding: 16px 18px 8px;
+    background: var(--bg);
+    max-width: 100%;
+  }
+  .page-banner-aside { padding-top: 0; padding-bottom: 18px; }
+  .page-banner .lede { max-width: none; }
+  .level-switch { flex-wrap: wrap; max-width: 100%; }
   .class-grid.college, .class-grid.lycee, .subject-grid, .steps, .stats { grid-template-columns: repeat(2, 1fr); }
   .bento, .progress-card, .stat-tile, .welcome, .ring-card, .resume, .bento-title, .account-danger { grid-column: auto; }
   .bento { grid-template-columns: 1fr; }
