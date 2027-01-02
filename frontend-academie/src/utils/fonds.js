@@ -1,3 +1,5 @@
+import SUBJECT_TABLE from "./mapping-matieres.json" with { type: "json" };
+
 const CLASS_FONDS = {
   "6e": "/fonds/classe-6e.webp",
   "5e": "/fonds/classe-5e.webp",
@@ -45,9 +47,14 @@ export function subjectFamily(subjectSlug, title = "") {
 }
 
 export function subjectFond(subjectSlug, title, levelSlug) {
+  if (SUBJECT_TABLE[subjectSlug]) return SUBJECT_TABLE[subjectSlug];
   const family = subjectFamily(subjectSlug, title);
   if (family) return SUBJECT_FONDS[family];
   return classFond(levelSlug);
+}
+
+export function mappedSubjectFonds() {
+  return SUBJECT_TABLE;
 }
 
 export function subjectToneClass(subjectSlug, title) {
