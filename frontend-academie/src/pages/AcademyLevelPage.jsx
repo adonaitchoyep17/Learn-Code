@@ -5,7 +5,9 @@ import StatusMessage from "../components/StatusMessage.jsx";
 import { useAsync } from "../hooks/useAsync.js";
 import { siteUrl } from "../seo/site.js";
 import { GRADE_OPTIONS, GRADE_VALUES } from "../utils/grades.js";
+import PageBanner from "../components/PageBanner.jsx";
 import SubjectGlyph from "../components/SubjectGlyph.jsx";
+import { classFond } from "../utils/fonds.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
 const SUBJECT_CLASS = {
@@ -42,6 +44,7 @@ export default function AcademyLevelPage() {
             title={`Académie ${title}`}
             description={data.level.description}
             path={`/${levelSlug}`}
+            preload={classFond(levelSlug)}
             jsonLd={[
               {
                 "@context": "https://schema.org",
@@ -61,28 +64,31 @@ export default function AcademyLevelPage() {
             <span className="sep">/</span>
             <span>{data.level.label}</span>
           </nav>
-          <div className="page-head">
-            <div>
-              <span className={`badge ${data.level.cycle === "lycee" ? "badge-lycee" : "badge-college"}`}>
-                {data.level.cycleLabel}
-              </span>
-              <h1>
-                {data.level.name} <em className="display-italic">({data.level.label})</em>
-              </h1>
-              <p className="lede">{data.level.description}</p>
-            </div>
-            <nav className="level-switch" aria-label="Changer de classe">
-              {GRADE_OPTIONS.map((option) => (
-                <Link
-                  key={option.value}
-                  to={`/${option.value}`}
-                  aria-current={option.value === levelSlug ? "page" : undefined}
-                >
-                  {option.registerLabel || option.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <PageBanner
+            image={classFond(levelSlug)}
+            tone={data.level.cycle === "lycee" ? "tone-lycee" : "tone-college"}
+            aside={
+              <nav className="level-switch" aria-label="Changer de classe">
+                {GRADE_OPTIONS.map((option) => (
+                  <Link
+                    key={option.value}
+                    to={`/${option.value}`}
+                    aria-current={option.value === levelSlug ? "page" : undefined}
+                  >
+                    {option.registerLabel || option.label}
+                  </Link>
+                ))}
+              </nav>
+            }
+          >
+            <span className={`badge ${data.level.cycle === "lycee" ? "badge-lycee" : "badge-college"}`}>
+              {data.level.cycleLabel}
+            </span>
+            <h1>
+              {data.level.name} <em className="display-italic">({data.level.label})</em>
+            </h1>
+            <p className="lede">{data.level.description}</p>
+          </PageBanner>
           {data.series?.length ? (
             <div className="subject-grid">
               {data.series.map((series) => (

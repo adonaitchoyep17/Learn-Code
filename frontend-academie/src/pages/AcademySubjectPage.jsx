@@ -2,7 +2,9 @@ import { Link, useParams } from "react-router";
 import { getAcademySeries, getAcademySubject } from "../api/academy.js";
 import Seo from "../components/Seo.jsx";
 import StatusMessage from "../components/StatusMessage.jsx";
+import PageBanner from "../components/PageBanner.jsx";
 import SubjectGlyph from "../components/SubjectGlyph.jsx";
+import { classFond, subjectFond, subjectToneClass } from "../utils/fonds.js";
 import { useAsync } from "../hooks/useAsync.js";
 import { keepColon } from "../utils/frTypography.js";
 import { lessonMeta } from "../utils/lessonMeta.js";
@@ -48,6 +50,7 @@ export default function AcademySubjectPage() {
               title={`${data.level.label} ${data.series.label}`}
               description={`Série ${data.series.label} — ${data.series.name}. Programme officiel.`}
               path={`/${levelSlug}/${resolvedSeries}`}
+              preload={classFond(levelSlug)}
             />
             <nav className="crumbs" aria-label="Fil d'Ariane">
               <Link to="/">Accueil</Link>
@@ -56,17 +59,15 @@ export default function AcademySubjectPage() {
               <span className="sep">/</span>
               <span>Série {data.series.label}</span>
             </nav>
-            <div className="page-head">
-              <div>
-                <span className="badge badge-lycee">{data.level.exam || data.level.cycleLabel}</span>
-                <h1>
-                  Série {data.series.label} <em className="display-italic">{data.series.name}</em>
-                </h1>
-                <p className="lede">
-                  {data.level.name}. Choisis une matière du programme officiel.
-                </p>
-              </div>
-            </div>
+            <PageBanner image={classFond(levelSlug)} tone="tone-lycee">
+              <span className="badge badge-lycee">{data.level.exam || data.level.cycleLabel}</span>
+              <h1>
+                Série {data.series.label} <em className="display-italic">{data.series.name}</em>
+              </h1>
+              <p className="lede">
+                {data.level.name}. Choisis une matière du programme officiel.
+              </p>
+            </PageBanner>
             <div className="subject-grid">
               {data.subjects.map((subject) => (
                 <Link
@@ -113,6 +114,7 @@ export default function AcademySubjectPage() {
             description={subjectSeoDescription(data)}
             path={base}
             type="article"
+            preload={subjectFond(data.subject.slug, data.subject.title, levelSlug)}
           />
           <nav className="crumbs" aria-label="Fil d'Ariane">
             <Link to="/">Accueil</Link>
@@ -127,19 +129,22 @@ export default function AcademySubjectPage() {
             <span className="sep">/</span>
             <span>{data.subject.title}</span>
           </nav>
-          <div className="lesson-panel">
-            <aside className="lesson-intro">
-              <span className="badge">
-                {data.level.name} · {data.level.label}
-                {data.series ? ` · ${data.series.label}` : ""}
-              </span>
-              <h1>{data.subject.title}</h1>
-              {data.course.referenceStructure || data.subject.referenceStructure ? (
-                <p className="badge">Structure de référence, non officielle</p>
-              ) : null}
-              <p>{data.course.description}</p>
-              {data.course.contentReady ? null : <p className="badge">Bientôt disponible</p>}
-            </aside>
+          <PageBanner
+            image={subjectFond(data.subject.slug, data.subject.title, levelSlug)}
+            tone={subjectToneClass(data.subject.slug, data.subject.title) || (data.level.cycle === "lycee" ? "tone-lycee" : "tone-college")}
+          >
+            <span className="badge">
+              {data.level.name} · {data.level.label}
+              {data.series ? ` · ${data.series.label}` : ""}
+            </span>
+            <h1>{data.subject.title}</h1>
+            {data.course.referenceStructure || data.subject.referenceStructure ? (
+              <p className="badge">Structure de référence, non officielle</p>
+            ) : null}
+            <p className="lede">{data.course.description}</p>
+            {data.course.contentReady ? null : <p className="badge">Bientôt disponible</p>}
+          </PageBanner>
+          <div className="lesson-panel lesson-panel-solo">
             {data.course.contentReady ? (
               <ol className="lesson-list">
                 {data.course.lessons.map((lesson) => (

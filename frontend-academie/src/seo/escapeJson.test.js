@@ -51,4 +51,14 @@ describe("renderHead JSON-LD", () => {
     assert.ok(match);
     assert.equal(JSON.parse(match[1]).name, "Titre </script><script>alert(1)</script>");
   });
+
+  it("précharge le fond illustré du bandeau", () => {
+    const html = renderHead({
+      title: "3e",
+      description: "Classe",
+      path: "/3e",
+      preload: "/fonds/classe-3e.webp",
+    });
+    assert.match(html, /<link rel="preload" as="image" href="\/fonds\/classe-3e\.webp" \/>/);
+  });
 });

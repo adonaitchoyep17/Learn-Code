@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "node scripts/build-public-catalog.mjs && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "node --test src/utils/safeNext.test.js src/utils/safeUrl.test.js src/utils/lessonMeta.test.js src/utils/chatText.test.js src/utils/markdown.test.js src/api/session.test.js src/api/account.test.js src/seo/site.test.js src/seo/escapeJson.test.js src/api/errors.test.js src/ssr/boot.test.js scripts/inlineScripts.test.js scripts/netlifyConfig.test.js"
+    "test": "node --test src/utils/safeNext.test.js src/utils/safeUrl.test.js src/utils/lessonMeta.test.js src/utils/chatText.test.js src/utils/fonds.test.js src/utils/markdown.test.js src/api/session.test.js src/api/account.test.js src/seo/site.test.js src/seo/escapeJson.test.js src/api/errors.test.js src/ssr/boot.test.js scripts/inlineScripts.test.js scripts/netlifyConfig.test.js"
   },
   "dependencies": {
     "katex": "^0.19.4",
