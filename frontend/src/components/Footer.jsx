@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { ACADEMIE_URL } from "../api/config.js";
 import { SITE_SLOGAN } from "../seo/site.js";
+import { academieHref } from "../utils/academieLinks.js";
 import Logo from "./Logo.jsx";
 
 const COLUMNS = [
@@ -59,8 +60,23 @@ export default function Footer() {
             <h2>Académie</h2>
             <ul>
               <li>
-                <a href={ACADEMIE_URL} rel="noopener noreferrer">
-                  L'Académie, de la 6e à la Terminale
+                <a href={academieHref(ACADEMIE_URL)} rel="noopener noreferrer">
+                  Toutes les classes
+                </a>
+              </li>
+              <li>
+                <a href={academieHref(ACADEMIE_URL, "/6e")} rel="noopener noreferrer">
+                  Sixième
+                </a>
+              </li>
+              <li>
+                <a href={academieHref(ACADEMIE_URL, "/3e")} rel="noopener noreferrer">
+                  Troisième
+                </a>
+              </li>
+              <li>
+                <a href={academieHref(ACADEMIE_URL, "/terminale")} rel="noopener noreferrer">
+                  Terminale
                 </a>
               </li>
             </ul>

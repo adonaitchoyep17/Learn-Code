@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { NavLink, Link } from "react-router";
 import { ACADEMIE_URL } from "../api/config.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { academieHref } from "../utils/academieLinks.js";
 import Logo from "./Logo.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 
@@ -53,7 +54,7 @@ export default function Header() {
             <li>
               <a
                 className="nav-academie"
-                href={ACADEMIE_URL}
+                href={academieHref(ACADEMIE_URL)}
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
               >
