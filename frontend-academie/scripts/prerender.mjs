@@ -227,7 +227,7 @@ ${sitemap.map((route) => `  <url><loc>${base}${route === "/" ? "/" : route}</loc
   await writeFile(path.join(dist, "sitemap.xml"), sitemapXml);
   await writeFile(
     path.join(dist, "robots.txt"),
-    `User-agent: *\nAllow: /\nDisallow: /tableau-de-bord\nDisallow: /chat\nDisallow: /admin\nDisallow: /connexion\nDisallow: /inscription\nSitemap: ${base}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\nDisallow: /tableau-de-bord\nDisallow: /chat\nDisallow: /connexion\nDisallow: /inscription\nSitemap: ${base}/sitemap.xml\n`,
   );
 
   console.log(`Prérendu de ${routes.length} pages, spa.html, 404.html, sitemap et robots.txt générés.`);

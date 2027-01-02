@@ -184,6 +184,16 @@ export async function setMessageStatus(id, status, { clearBody = false } = {}) {
   await query("UPDATE chat_messages SET status = ? WHERE id = ?", [status, id]);
 }
 
+export async function listSuspendedStudents() {
+  return query(
+    `SELECT id, name
+     FROM users
+     WHERE role = 'student' AND suspended_at IS NOT NULL
+     ORDER BY suspended_at DESC, id DESC
+     LIMIT 100`,
+  );
+}
+
 export async function setSuspended(userId, suspended) {
   await query(
     "UPDATE users SET suspended_at = ? WHERE id = ?",

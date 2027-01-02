@@ -93,7 +93,6 @@ export default function DashboardPage() {
               Tableau de bord
             </Link>
             <Link to="/chat">Chat de classe</Link>
-            {user?.role === "admin" ? <Link to="/admin/chat">Modération du chat</Link> : null}
             <p className="side-group">Mes matières</p>
             {subjects.map((subject) => (
               <Link key={subject.courseSlug} className={SUBJECT_CLASS[subject.subject] || ""} to={user?.series ? `/${subject.grade || user?.grade}/${user.series}/${subject.slug}` : `/${subject.grade || user?.grade}/${subject.slug}`}>

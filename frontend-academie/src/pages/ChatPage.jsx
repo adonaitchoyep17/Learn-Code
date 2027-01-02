@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router";
 import {
   blockPeer,
   getChatPeers,
@@ -12,7 +11,6 @@ import {
   unblockPeer,
 } from "../api/chat.js";
 import Seo from "../components/Seo.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
 import { visibleChatBody } from "../utils/chatText.js";
 
 function mergeMessages(current, incoming) {
@@ -25,7 +23,6 @@ function mergeMessages(current, incoming) {
 }
 
 export default function ChatPage() {
-  const { user } = useAuth();
   const [tab, setTab] = useState("salon");
   const [room, setRoom] = useState(null);
   const [rules, setRules] = useState([]);
@@ -152,11 +149,6 @@ export default function ChatPage() {
             <h1>{room ? `Salon ${room.label}` : "Chat de classe"}</h1>
             <p>Texte seul, entre élèves de la même classe. Un modérateur peut intervenir.</p>
           </div>
-          {user?.role === "admin" ? (
-            <Link className="btn btn-secondary" to="/admin/chat">
-              Modération
-            </Link>
-          ) : null}
         </header>
 
         <section className="chat-rules" aria-labelledby="chat-rules-title">

@@ -44,6 +44,8 @@ const serviceDefaults = SERVICE_DEFAULTS[serviceId] || {
 
 const frontendUrl =
   process.env.FRONTEND_URL || process.env.CORS_ORIGIN || serviceDefaults.frontendUrl;
+const adminFrontendUrl = String(process.env.ADMIN_FRONTEND_URL || "").replace(/\/$/, "");
+const frontendUrls = [...new Set([frontendUrl, adminFrontendUrl].filter(Boolean))];
 
 const nodeEnv = process.env.NODE_ENV || "development";
 
@@ -80,6 +82,7 @@ export const env = {
   totpIssuer: process.env.TOTP_ISSUER || serviceDefaults.totpIssuer,
   port: readNumber(process.env.PORT, serviceDefaults.port),
   frontendUrl,
+  frontendUrls,
   corsOrigin: frontendUrl,
   jwtSecret: process.env.JWT_SECRET || "",
   jwtIssuer: process.env.JWT_ISSUER || serviceDefaults.jwtIssuer,

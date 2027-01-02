@@ -21,6 +21,7 @@ import {
   listDirectMessages,
   listModerationLog,
   listOpenReports,
+  listSuspendedStudents,
   listRoomMessages,
   markReportsReviewed,
   removeBlock,
@@ -346,6 +347,13 @@ export async function unsuspendAdminUser(req, res) {
     detail: "compte réactivé",
   });
   res.json({ ok: true });
+}
+
+export async function getAdminSuspended(_req, res) {
+  const rows = await listSuspendedStudents();
+  res.json({
+    data: rows.map((row) => ({ id: row.id, displayName: chatDisplayName(row.name) })),
+  });
 }
 
 export async function getAdminLog(_req, res) {

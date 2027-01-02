@@ -40,6 +40,7 @@ function serviceEnv(service) {
     SERVICE_ID: "academie",
     PORT: String(ACADEMIE_PORT),
     FRONTEND_URL: "http://localhost:5174",
+    ADMIN_FRONTEND_URL: "http://localhost:5175",
     JWT_SECRET: "test-jwt-secret-academie",
     JWT_ISSUER: "academie",
     JWT_AUDIENCE: "academie-api",
@@ -317,5 +318,10 @@ describe("isolation Learn & Code / Académie", () => {
       "http://localhost:5174",
     );
     assert.equal(academieDenied.headers.get("access-control-allow-origin"), null);
+
+    const academieAdmin = await api(ACADEMIE_URL, "/api/health", {
+      origin: "http://localhost:5175",
+    });
+    assert.equal(academieAdmin.headers.get("access-control-allow-origin"), "http://localhost:5175");
   });
 });

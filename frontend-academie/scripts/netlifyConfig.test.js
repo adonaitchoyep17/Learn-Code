@@ -32,8 +32,6 @@ describe("configuration Netlify Académie", () => {
       "/tableau-de-bord/",
       "/chat",
       "/chat/",
-      "/admin/chat",
-      "/admin/chat/",
       "/:level/:subject/lecons/:lessonId",
       "/:level/:subject/lecons/:lessonId/",
       "/:level/:subject/lecons/:lessonId/quiz",
@@ -57,9 +55,9 @@ describe("configuration Netlify Académie", () => {
         "/:level/:series/:subject/lecons/:lessonId/  /spa.html  200",
         "/chat  /spa.html  200",
         "/chat/  /spa.html  200",
-        "/admin/chat  /spa.html  200",
-        "/admin/chat/  /spa.html  200",
       ].join("\n"),
     );
+    assert.doesNotMatch(toml, /admin\/chat/);
+    assert.doesNotMatch(redirects, /admin\/chat/);
   });
 });

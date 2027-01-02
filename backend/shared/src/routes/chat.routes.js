@@ -4,6 +4,7 @@ import {
   deleteBlock,
   getAdminLog,
   getAdminReports,
+  getAdminSuspended,
   getBlocks,
   getChatRoom,
   getDirectMessages,
@@ -39,5 +40,6 @@ router.delete("/admin/chat/messages/:id", requireAuth, requireRole("admin"), asy
 router.post("/admin/chat/users/:id/suspend", requireAuth, requireRole("admin"), asyncHandler(suspendAdminUser));
 router.post("/admin/chat/users/:id/unsuspend", requireAuth, requireRole("admin"), asyncHandler(unsuspendAdminUser));
 router.get("/admin/chat/log", requireAuth, requireRole("admin"), asyncHandler(getAdminLog));
+router.get("/admin/chat/suspended", requireAuth, requireRole("admin"), asyncHandler(getAdminSuspended));
 
 export default router;

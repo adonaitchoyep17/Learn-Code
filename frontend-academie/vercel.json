@@ -4,8 +4,6 @@
     { "source": "/tableau-de-bord/", "destination": "/spa.html" },
     { "source": "/chat", "destination": "/spa.html" },
     { "source": "/chat/", "destination": "/spa.html" },
-    { "source": "/admin/chat", "destination": "/spa.html" },
-    { "source": "/admin/chat/", "destination": "/spa.html" },
     { "source": "/:level/:subject/lecons/:lessonId", "destination": "/spa.html" },
     { "source": "/:level/:subject/lecons/:lessonId/", "destination": "/spa.html" },
     { "source": "/:level/:subject/lecons/:lessonId/quiz", "destination": "/spa.html" },

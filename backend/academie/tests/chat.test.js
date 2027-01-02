@@ -147,10 +147,22 @@ describe("chat élèves", () => {
     const bobAgain = await api("/api/chat/room", { token: bob.token });
     assert.equal(bobAgain.status, 403);
 
+    const suspendedList = await api("/api/admin/chat/suspended", { token: admin.token });
+    assert.equal(suspendedList.status, 200);
+    assert.ok(suspendedList.body.data.some((item) => item.id === bob.user.id));
+    assert.equal(JSON.stringify(suspendedList.body).includes("@"), false);
+
+    const restored = await api(`/api/admin/chat/users/${bob.user.id}/unsuspend`, {
+      method: "POST",
+      token: admin.token,
+    });
+    assert.equal(restored.status, 200);
+
     const log = await api("/api/admin/chat/log", { token: admin.token });
     assert.equal(log.status, 200);
     assert.ok(log.body.data.some((item) => item.action === "hide_message"));
     assert.ok(log.body.data.some((item) => item.action === "suspend_user"));
+    assert.ok(log.body.data.some((item) => item.action === "unsuspend_user"));
     assert.ok(log.body.data.some((item) => item.action === "filter_block"));
   });
 });

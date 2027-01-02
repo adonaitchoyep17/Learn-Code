@@ -39,23 +39,3 @@ export function reportMessage(messageId, reason) {
     body: { reason },
   });
 }
-
-export function getAdminReports() {
-  return apiRequest("/admin/chat/reports", { auth: true });
-}
-
-export function hideAdminMessage(messageId) {
-  return apiRequest(`/admin/chat/messages/${messageId}/hide`, { method: "POST", auth: true });
-}
-
-export function deleteAdminMessage(messageId) {
-  return apiRequest(`/admin/chat/messages/${messageId}`, { method: "DELETE", auth: true });
-}
-
-export function suspendAdminUser(userId) {
-  return apiRequest(`/admin/chat/users/${userId}/suspend`, { method: "POST", auth: true });
-}
-
-export function getAdminChatLog() {
-  return apiRequest("/admin/chat/log", { auth: true });
-}
